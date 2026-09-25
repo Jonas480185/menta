@@ -1,5 +1,5 @@
 {
-  "id": "5aa3a16c-4e05-4dba-a006-2676ffdddf81",
+  "id": "b9cb8cdd-20f3-4f18-8bf0-328ba0994ebe",
   "prevId": "dd56d0ab-8695-4803-92fe-ec79f1120d04",
   "version": "7",
   "dialect": "postgresql",
@@ -699,10 +699,6 @@
         "daily_nutrition_targets_non_negative": {
           "name": "daily_nutrition_targets_non_negative",
           "value": "\"daily_nutrition\".\"target_protein_g\" >= 0 and \"daily_nutrition\".\"target_carbs_g\" >= 0 and \"daily_nutrition\".\"target_fat_g\" >= 0\n        and coalesce(\"daily_nutrition\".\"target_fiber_g\", 0) >= 0"
-        },
-        "daily_nutrition_override_has_profile": {
-          "name": "daily_nutrition_override_has_profile",
-          "value": "not \"daily_nutrition\".\"profile_overridden\" or \"daily_nutrition\".\"goal_profile_id\" is not null"
         }
       },
       "isRLSEnabled": false
@@ -1360,7 +1356,7 @@
             {
               "expression": "last_used_at",
               "isExpression": false,
-              "asc": false,
+              "asc": true,
               "nulls": "last"
             }
           ],
@@ -1381,7 +1377,7 @@
             {
               "expression": "use_count",
               "isExpression": false,
-              "asc": false,
+              "asc": true,
               "nulls": "last"
             }
           ],
@@ -1729,7 +1725,7 @@
           "primaryKey": false,
           "notNull": false,
           "generated": {
-            "as": "setweight(to_tsvector('simple'::regconfig, coalesce(name_normalized, '')), 'A') || setweight(to_tsvector('simple'::regconfig, coalesce(brand_normalized, '')), 'B') || setweight(to_tsvector('simple'::regconfig, coalesce(category, '')), 'C')",
+            "as": "setweight(to_tsvector('simple'::regconfig, coalesce(name_normalized, '')), 'A') || setweight(to_tsvector('simple'::regconfig, coalesce(brand_normalized, '')), 'B') || setweight(to_tsvector('simple'::regconfig, translate(replace(lower(coalesce(category, '')), 'ß', 'ss'), 'àáâãäåçèéêëìíîïñòóôõöøùúûüýÿ', 'aaaaaaceeeeiiiinoooooouuuuyy')), 'C')",
             "type": "stored"
           }
         },
@@ -1831,7 +1827,7 @@
             {
               "expression": "popularity",
               "isExpression": false,
-              "asc": false,
+              "asc": true,
               "nulls": "last"
             }
           ],
@@ -2304,7 +2300,7 @@
             "id",
             "user_id"
           ],
-          "onDelete": "restrict",
+          "onDelete": "no action",
           "onUpdate": "no action"
         }
       },
@@ -2594,7 +2590,7 @@
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
+          "onDelete": "no action",
           "onUpdate": "no action"
         },
         "recipe_ingredients_serving_id_food_servings_id_fk": {
