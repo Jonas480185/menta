@@ -5,6 +5,8 @@ import { describe, expect, it } from "vitest";
 import { computeDayBand } from "@/domain/day-band";
 
 import { BandBalance } from "./band-balance";
+import { BandTrack } from "./band-track";
+import { MacroMeters } from "./macro-meters";
 import { describeBand, Tagesband } from "./tagesband";
 
 const meals = [
@@ -50,11 +52,22 @@ describe("Tagesband", () => {
     expect(text(container)).toContain("1.179 gegessen");
   });
 
-  it("names every segment without its own label in the legend", () => {
+  it("names every segment without its own label in the legend, under its position number", () => {
     const geometry = computeDayBand({ meals: [...meals, { id: "s", label: "Snacks", kcal: 2 }], targetKcal: 2200 });
     const { container } = render(<Tagesband geometry={geometry} />);
     const legend = container.querySelector('[data-slot="tagesband-legend"]')!;
-    expect(text(legend.querySelector('[data-segment="s"]')!)).toBe("Snacks2");
+    expect(text(legend.querySelector('[data-segment="s"]')!)).toBe("3Snacks2");
+    const numbers = [...container.querySelectorAll('[data-slot="tagesband-number"]')].map(text);
+    expect(numbers).toContain("3");
+  });
+
+  it("keeps a visible end past the mark on an upright track that is barely over", () => {
+    const geometry = computeDayBand({ meals, targetKcal: 1175 });
+    const { container } = render(<BandTrack geometry={geometry} orientation="vertical" />);
+    const over = container.querySelectorAll<HTMLElement>('[data-slot="band-track-over"]');
+    // The last segment turns orange from the mark, which sits well below the top.
+    const last = over[over.length - 1]!;
+    expect(parseFloat(last.style.bottom)).toBeLessThan(90);
   });
 
   it("states the balance, and the overshoot once past the target", () => {
@@ -62,5 +75,16 @@ describe("Tagesband", () => {
     expect(text(container)).toBe("1.021kcal übrig");
     rerender(<BandBalance geometry={computeDayBand({ meals, targetKcal: 1000 })} />);
     expect(text(container)).toBe("179kcal über dem Ziel");
+  });
+});
+
+describe("MacroMeters", () => {
+  const targets = { proteinG: 140, carbsG: 253, fatG: 70 };
+
+  it("marks the target and says by how much only when a macro is over", () => {
+    const { container } = render(<MacroMeters values={{ proteinG: 140, carbsG: 100, fatG: 121 }} targets={targets} />);
+    expect(container.querySelectorAll('[data-slot="macro-target"]')).toHaveLength(1);
+    expect(text(container)).toContain("+51 g");
+    expect(text(container)).not.toContain("+0 g");
   });
 });

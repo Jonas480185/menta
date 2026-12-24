@@ -1,4 +1,4 @@
-export { BAND_WIDTH_TIERS, segmentLabel, type SegmentLabel } from "./labels";
+export { BAND_WIDTH_TIERS, segmentLabel } from "./labels";
 
 /**
  * Geometry of the "Tagesband": one horizontal band is the calorie budget of a day, each meal is a

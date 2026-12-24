@@ -155,6 +155,10 @@
   --band-ink: var(--ink-950);
   --band-free: #e5e9e7;
   --band-mark: var(--ink-950);
+  /* The part of a macro meter past its target: a darker step of the same hue. */
+  --protein-deep: color-mix(in oklab, var(--protein) 58%, var(--ink-950));
+  --carbs-deep: color-mix(in oklab, var(--carbs) 58%, var(--ink-950));
+  --fat-deep: color-mix(in oklab, var(--fat) 58%, var(--ink-950));
 
   /*
    * Nutrition semantics: three shades each:
@@ -359,6 +363,9 @@
   --color-band-over-1: var(--band-over-1);
   --color-band-over-2: var(--band-over-2);
   --color-band-ink: var(--band-ink);
+  --color-protein-deep: var(--protein-deep);
+  --color-carbs-deep: var(--carbs-deep);
+  --color-fat-deep: var(--fat-deep);
   --color-band-free: var(--band-free);
   --color-band-mark: var(--band-mark);
   --color-overlay: var(--overlay);

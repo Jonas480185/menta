@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeDayBand, distribute, segmentLabel } from "./index";
+import { BAND_WIDTH_TIERS, computeDayBand, distribute, segmentLabel } from "./index";
 
 const meal = (id: string, kcal: number) => ({ id, label: id, kcal });
 const sum = (ns: number[]) => ns.reduce((a, b) => a + b, 0);
@@ -89,16 +89,13 @@ describe("computeDayBand", () => {
 });
 
 describe("segmentLabel", () => {
-  it("falls back to the short meal name before giving up", () => {
-    const label = segmentLabel(0.16, "Frühstück", "490");
-    expect(label.short).toBe("Früh");
-    expect(label.from).toBe(0);
-    expect(label.fullFrom).toBeGreaterThan(0);
+  it("fits Frühstück at 22 % on a 390 px phone without abbreviating it", () => {
+    expect(BAND_WIDTH_TIERS[segmentLabel(490 / 2200, "Frühstück", "490")!]).toBeLessThanOrEqual(350);
   });
 
   it("labels a sliver only once the band is wide enough, or never", () => {
-    expect(segmentLabel(0.07, "Snacks", "2").from).toBeGreaterThan(0);
-    expect(segmentLabel(0.07, "Zwischenmahlzeit am Schreibtisch", "260")).toEqual({ short: null, from: null, fullFrom: null });
+    expect(segmentLabel(0.07, "Snacks", "2")).toBeGreaterThan(0);
+    expect(segmentLabel(0.07, "Zwischenmahlzeit am Schreibtisch", "260")).toBeNull();
   });
 });
 
