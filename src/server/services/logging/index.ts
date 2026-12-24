@@ -3,7 +3,7 @@ import { z } from "zod";
 import { inTransaction, type ServiceContext } from "@/server/context";
 import { foods, foodServings, mealEntries, meals, recipes } from "@/server/db/schema";
 import { computeEntryNutrients } from "@/domain/nutrition";
-import { ISO_DATE_RE } from "@/lib/dates";
+import { isIsoDate } from "@/lib/dates";
 import { AppError, notFound } from "@/lib/errors";
 import { ensureDailyNutrition } from "@/server/services/nutrition";
 import { recordFoodUsage } from "@/server/services/foods";
@@ -11,7 +11,7 @@ import { recordFoodUsage } from "@/server/services/foods";
 type Tx = ServiceContext;
 type EntryRow = typeof mealEntries.$inferSelect;
 
-const isoDate = z.string().regex(ISO_DATE_RE, "Ungültiges Datum");
+const isoDate = z.string().refine(isIsoDate, "Ungültiges Datum");
 
 export const entryInputSchema = z.object({
   date: isoDate,
@@ -128,10 +128,16 @@ export async function updateEntry(
     if (patch.mealId) await assertMeal(tx, mealId);
     const servingId = patch.servingId !== undefined ? patch.servingId : cur.servingId;
     const quantity = patch.quantity ?? cur.quantity;
-    // Recompute from the food when it still exists; otherwise scale the old snapshot.
-    const snap = cur.foodId
-      ? await buildSnapshot(tx, cur.foodId, servingId, quantity)
-      : scaleSnapshot(cur, quantity);
+    // Only a changed amount touches the snapshot: moving an entry must not rewrite what was eaten
+    // just because the food was edited or refreshed since.
+    let snap = {};
+    if (servingId !== cur.servingId || quantity !== cur.quantity) {
+      // A deleted serving leaves a null id behind; reading that as "100 g" would change the portion.
+      const portionGone = servingId === null && cur.servingId === null && cur.servingGrams !== 100;
+      snap = cur.foodId && !portionGone
+        ? await buildSnapshot(tx, cur.foodId, servingId, quantity)
+        : scaleSnapshot(cur, quantity);
+    }
     const [row] = await tx.db
       .update(mealEntries)
       .set({ ...snap, mealId, date })
@@ -166,9 +172,51 @@ export async function deleteEntry(ctx: ServiceContext, id: string): Promise<Entr
   return row;
 }
 
-export async function restoreEntry(ctx: ServiceContext, row: EntryRow): Promise<void> {
+const amount = z.number().nonnegative().max(10_000_000);
+/** A deleted row on its way back. It travels through the client, so nothing in it is trusted. */
+const restoreSchema = z.object({
+  id: z.uuid(),
+  userId: z.string(),
+  date: isoDate,
+  mealId: z.uuid(),
+  foodId: z.uuid().nullable(),
+  recipeId: z.uuid().nullable(),
+  servingId: z.uuid().nullable(),
+  foodName: z.string().trim().min(1).max(500),
+  brandName: z.string().max(500).nullable(),
+  servingLabel: z.string().max(200),
+  servingGrams: amount,
+  quantity: z.number().positive().max(10_000),
+  grams: amount,
+  kcal: amount,
+  proteinG: amount,
+  carbsG: amount,
+  fatG: amount,
+  fiberG: amount.nullable(),
+  sugarG: amount.nullable(),
+  saturatedFatG: amount.nullable(),
+  sodiumMg: amount.nullable(),
+  sortOrder: z.number().int().min(0).max(1_000_000),
+  loggedAt: z.date(),
+  createdAt: z.date(),
+  updatedAt: z.date(),
+});
+
+export async function restoreEntry(ctx: ServiceContext, input: EntryRow): Promise<void> {
+  const row = restoreSchema.parse(input);
   if (row.userId !== ctx.userId) throw notFound("Eintrag");
   await assertMeal(ctx, row.mealId);
+  if (row.foodId) {
+    const [food] = await ctx.db.select({ owner: foods.ownerUserId }).from(foods).where(eq(foods.id, row.foodId));
+    if (!food || (food.owner && food.owner !== ctx.userId)) throw notFound("Lebensmittel");
+  }
+  if (row.recipeId) {
+    const [recipe] = await ctx.db
+      .select({ id: recipes.id })
+      .from(recipes)
+      .where(and(eq(recipes.id, row.recipeId), eq(recipes.userId, ctx.userId)));
+    if (!recipe) throw notFound("Rezept");
+  }
   await ctx.db.insert(mealEntries).values(row).onConflictDoNothing();
 }
 
@@ -194,12 +242,26 @@ export async function copyEntries(
   return inTransaction(ctx, async (tx) => {
     const where = [eq(mealEntries.userId, tx.userId), eq(mealEntries.date, from.date)];
     if (from.mealId) where.push(eq(mealEntries.mealId, from.mealId));
-    const src = await tx.db.select().from(mealEntries).where(and(...where)).orderBy(asc(mealEntries.sortOrder));
+    const src = await tx.db
+      .select()
+      .from(mealEntries)
+      .where(and(...where))
+      .orderBy(asc(mealEntries.sortOrder), asc(mealEntries.loggedAt));
     if (!src.length) return 0;
     if (to.mealId) await assertMeal(tx, to.mealId);
+    // Append behind what the target day already holds instead of interleaving with it.
+    const taken = await tx.db
+      .select({ mealId: mealEntries.mealId, last: max(mealEntries.sortOrder) })
+      .from(mealEntries)
+      .where(and(eq(mealEntries.userId, tx.userId), eq(mealEntries.date, to.date)))
+      .groupBy(mealEntries.mealId);
+    const next = new Map(taken.map((t) => [t.mealId, (t.last ?? -1) + 1]));
     const values = src.map(({ id: _id, createdAt: _c, updatedAt: _u, loggedAt: _l, ...rest }) => {
       void [_id, _c, _u, _l];
-      return { ...rest, date: to.date, mealId: to.mealId ?? rest.mealId };
+      const mealId = to.mealId ?? rest.mealId;
+      const sortOrder = next.get(mealId) ?? 0;
+      next.set(mealId, sortOrder + 1);
+      return { ...rest, date: to.date, mealId, sortOrder };
     });
     await tx.db.insert(mealEntries).values(values);
     await ensureDailyNutrition(tx, to.date);

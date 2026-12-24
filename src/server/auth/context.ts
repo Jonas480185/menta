@@ -8,7 +8,7 @@ import type { ServiceContext } from "@/server/context";
 import { getDb } from "@/server/db/client";
 import { userProfiles } from "@/server/db/schema";
 import { bootstrapNewUser } from "@/server/services/account/bootstrap";
-import { keepDemoDataCurrent } from "@/server/services/demo/keep-current";
+import { keepDemoDataCurrent, pruneExpiredSessions } from "@/server/services/demo/keep-current";
 import { env } from "@/lib/env";
 import { todayInTimezone } from "@/lib/dates";
 import { logger } from "@/lib/logger";
@@ -101,12 +101,13 @@ export async function getServiceContext(): Promise<ServiceContext> {
 
 const globalForDemo = globalThis as unknown as { __demoCurrentOn?: string };
 
-/** Public demo: moves the shared diary to today on the first request of a day (per instance). */
+/** Public demo: daily upkeep on the first request of a day (per instance). */
 async function keepDemoCurrentOncePerDay(ctx: ServiceContext): Promise<void> {
   const today = todayInTimezone(ctx.timezone);
   if (globalForDemo.__demoCurrentOn === today) return;
   try {
     await keepDemoDataCurrent(ctx, today);
+    await pruneExpiredSessions(ctx);
     globalForDemo.__demoCurrentOn = today;
   } catch (err) {
     // Never block the demo over this: the diary just stays on its last day until the next try.

@@ -21,7 +21,7 @@ import {
   type MascotMessage,
   type Streak,
 } from "@/domain/engagement";
-import { addDays, todayInTimezone } from "@/lib/dates";
+import { addDays, hourInTimezone, todayInTimezone } from "@/lib/dates";
 import { logger } from "@/lib/logger";
 import { getDaySummary, getLoggedDates } from "@/server/services/nutrition";
 import { getWeightTrend } from "@/server/services/weight";
@@ -102,7 +102,7 @@ export async function listAchievements(ctx: ServiceContext) {
 /** Milo's message for the dashboard, based on today's data. */
 export async function getMascotMessage(ctx: ServiceContext): Promise<MascotMessage> {
   const today = todayInTimezone(ctx.timezone);
-  const hour = Number(new Intl.DateTimeFormat("de-DE", { hour: "numeric", hourCycle: "h23", timeZone: ctx.timezone }).format(new Date()));
+  const hour = hourInTimezone(ctx.timezone);
   const [day, streak, [profile], [water], trend, dismissed, newest, [anyEntry]] = await Promise.all([
     getDaySummary(ctx, today),
     getStreak(ctx),

@@ -13,6 +13,22 @@ export function todayInTimezone(timezone: string, now: Date = new Date()): IsoDa
   }).format(now);
 }
 
+/** Whether the string names a day that exists (the format alone lets "2026-02-31" through). */
+export function isIsoDate(value: string): boolean {
+  if (!ISO_DATE_RE.test(value)) return false;
+  const d = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
+}
+
+/**
+ * Current hour (0-23) in the given timezone. Read from the date parts: a formatted German hour
+ * is "8 Uhr", which Number() turns into NaN.
+ */
+export function hourInTimezone(timezone: string, now: Date = new Date()): number {
+  const parts = new Intl.DateTimeFormat("de-DE", { timeZone: timezone, hour: "2-digit", hourCycle: "h23" }).formatToParts(now);
+  return Number(parts.find((p) => p.type === "hour")?.value);
+}
+
 /** Adds days to an ISO date without timezone drift. */
 export function addDays(date: IsoDate, days: number): IsoDate {
   const d = new Date(`${date}T00:00:00Z`);

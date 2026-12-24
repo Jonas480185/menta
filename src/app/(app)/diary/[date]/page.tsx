@@ -9,7 +9,7 @@ import { DiaryMealMenu } from "@/components/diary/diary-meal-menu";
 import { MealIcon } from "@/components/dashboard/meal-icon";
 import { buildWeek, weekStart } from "@/components/dashboard/week";
 import { WeekStrip } from "@/components/dashboard/week-strip";
-import { addDays, ISO_DATE_RE, todayInTimezone } from "@/lib/dates";
+import { addDays, isIsoDate, todayInTimezone } from "@/lib/dates";
 import { formatNumber, formatRelativeDay } from "@/lib/format";
 import { getServiceContext } from "@/server/auth/context";
 import { getDailyTotals, getDaySummary } from "@/server/services/nutrition";
@@ -18,7 +18,7 @@ export const metadata: Metadata = { title: "Tagebuch" };
 
 export default async function DiaryPage({ params }: PageProps<"/diary/[date]">) {
   const { date } = await params;
-  if (!ISO_DATE_RE.test(date) || Number.isNaN(Date.parse(date))) notFound();
+  if (!isIsoDate(date)) notFound();
   const ctx = await getServiceContext();
   const today = todayInTimezone(ctx.timezone);
   const from = weekStart(date);

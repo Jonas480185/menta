@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, or, sql } from "drizzle-orm";
 import type { ServiceContext } from "@/server/context";
 import type { DbOrTx } from "@/server/db/create";
 import { externalLookupCache, favoriteFoods, foods, foodServings, foodUsage } from "@/server/db/schema";
@@ -55,6 +55,21 @@ export async function getFoodForUser(ctx: ServiceContext, id: string): Promise<F
     isFavorite: fav.length > 0,
     lastUsage: u ? { servingId: u.lastServingId, quantity: u.lastQuantity, mealId: u.lastMealId } : null,
   };
+}
+
+/**
+ * Portion for a one-tap repeat: the last one used, else one default serving. A null serving id in
+ * the last usage means the amount was entered in units of 100 g/ml, not in servings.
+ */
+export function quickPortion(food: Pick<FoodForUser, "servings" | "lastUsage">): {
+  servingId: string | null;
+  quantity: number;
+} {
+  const last = food.lastUsage;
+  if (last && (last.servingId === null || food.servings.some((s) => s.id === last.servingId))) {
+    return { servingId: last.servingId, quantity: last.quantity ?? 1 };
+  }
+  return { servingId: food.servings.find((s) => s.isDefault)?.id ?? null, quantity: 1 };
 }
 
 export async function toggleFavorite(ctx: ServiceContext, foodId: string): Promise<boolean> {
@@ -193,7 +208,7 @@ export async function searchFoods(
   const limit = opts.limit ?? 30;
 
   if (/^\d{8,14}$/.test(q)) {
-    const id = await findLocalBarcode(ctx.db, q);
+    const id = await findLocalBarcode(ctx, q);
     return { items: id ? await toListItems(ctx.db, [id], () => "database") : [], external: "skipped" };
   }
 
@@ -311,13 +326,20 @@ async function writeCache(db: DbOrTx, key: string, kind: string, ids: string[], 
 
 // ── Barcode ────────────────────────────────────────────────────────────────
 
-async function findLocalBarcode(db: DbOrTx, code: string): Promise<string | null> {
+/** Public foods and the user's own: a barcode on somebody else's private food must not resolve. */
+async function findLocalBarcode(ctx: ServiceContext, code: string): Promise<string | null> {
   const variants = barcodeLookupVariants(code);
   if (!variants.length) return null;
-  const [row] = await db
+  const [row] = await ctx.db
     .select({ id: foods.id })
     .from(foods)
-    .where(and(inArray(foods.barcode, variants), eq(foods.isArchived, false)))
+    .where(
+      and(
+        inArray(foods.barcode, variants),
+        eq(foods.isArchived, false),
+        or(eq(foods.visibility, "public"), eq(foods.ownerUserId, ctx.userId)),
+      ),
+    )
     .orderBy(desc(foods.popularity))
     .limit(1);
   return row?.id ?? null;
@@ -330,7 +352,7 @@ export async function lookupBarcode(
   provider?: Pick<OpenFoodFactsProvider, "getFoodByBarcode">,
 ): Promise<{ foodId: string | null; source: "local" | "cached" | "fetched" | "none" }> {
   const code = normalizeBarcode(input) ?? input.replace(/\D/g, "");
-  const local = await findLocalBarcode(ctx.db, code);
+  const local = await findLocalBarcode(ctx, code);
   if (local) return { foodId: local, source: "local" };
   if (!env.FOOD_EXTERNAL_PROVIDERS_ENABLED) return { foodId: null, source: "none" };
 

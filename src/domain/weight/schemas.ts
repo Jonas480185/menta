@@ -1,4 +1,4 @@
-import { ISO_DATE_RE } from "@/lib/dates";
+import { isIsoDate } from "@/lib/dates";
 import { z } from "@/lib/zod";
 
 /** Plausible body-weight range for entries (the DB allows 20-400 kg). */
@@ -8,7 +8,7 @@ export const BODY_FAT_MIN_PCT = 2;
 export const BODY_FAT_MAX_PCT = 70;
 export const WEIGHT_NOTE_MAX = 200;
 
-export const isoDateSchema = z.string().regex(ISO_DATE_RE, "Bitte ein gültiges Datum wählen.");
+export const isoDateSchema = z.string().refine(isIsoDate, "Bitte ein gültiges Datum wählen.");
 
 /** Input for logging / editing the weight of one day (shared by the form, the action and the service). */
 export const weightEntryInputSchema = z.object({

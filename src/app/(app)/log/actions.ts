@@ -12,7 +12,7 @@ import {
   updateEntry,
   type EntryInput,
 } from "@/server/services/logging";
-import { getFoodForUser, toggleFavorite } from "@/server/services/foods";
+import { getFoodForUser, quickPortion, toggleFavorite } from "@/server/services/foods";
 import { evaluateAchievementsSafe } from "@/server/services/engagement";
 
 function refresh() {
@@ -36,13 +36,7 @@ export async function quickAddAction(input: { foodId: string; date: string; meal
   return runAction(async () => {
     const ctx = await getServiceContext();
     const food = await getFoodForUser(ctx, input.foodId);
-    const serving =
-      food.servings.find((s) => s.id === food.lastUsage?.servingId) ?? food.servings.find((s) => s.isDefault);
-    const row = await addEntry(ctx, {
-      ...input,
-      servingId: serving?.id ?? null,
-      quantity: food.lastUsage?.quantity ?? 1,
-    });
+    const row = await addEntry(ctx, { ...input, ...quickPortion(food) });
     await evaluateAchievementsSafe(ctx);
     refresh();
     return { id: row.id, name: food.name, kcal: row.kcal };

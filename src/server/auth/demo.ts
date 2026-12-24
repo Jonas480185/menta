@@ -16,6 +16,8 @@ export const DEMO_DISABLED_AUTH_PATHS = [
   "/delete-user",
   "/request-password-reset",
   "/reset-password",
+  // Lists token, IP and browser of everybody else who is trying the demo right now.
+  "/list-sessions",
   "/revoke-session",
   "/revoke-sessions",
   "/revoke-other-sessions",
