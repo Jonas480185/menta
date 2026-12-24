@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
-  Area,
   CartesianGrid,
   ComposedChart,
   Line,
+  ReferenceDot,
   ReferenceLine,
   ResponsiveContainer,
   Tooltip,
@@ -166,8 +166,8 @@ export function describeWeightChart(points: readonly WeightTrendPoint[], goalKg?
 }
 
 /**
- * Weight chart: the smoothed trend is the hero (2.5 px line + soft area), daily readings are
- * faint dots, the 7-day average is optional, the goal a dashed line. Colours come from the
+ * Weight chart: the smoothed trend is the hero (2.5 px line, its latest value labelled), daily
+ * readings are faint dots, the 7-day average is optional, the goal a dashed line. Colours come from the
  * weight / chart tokens, so light and dark mode work without extra code.
  */
 export function WeightTrendChart({
@@ -180,7 +180,6 @@ export function WeightTrendChart({
   height,
   className,
 }: WeightTrendChartProps) {
-  const gradientId = useId().replace(/:/g, "");
   const reduceMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   // Draw-in on first render only; later updates (range switch) don't re-animate.
   const [firstRender, setFirstRender] = useState(true);
@@ -233,18 +232,14 @@ export function WeightTrendChart({
   }
 
   const measured = points.filter((p) => p.weightKg !== null);
+  const latest = showTrend ? rows.findLast((r) => r.trend !== null) : undefined;
 
   return (
-    <figure className={cn("flex flex-col gap-3 [--weight-area:0.12] dark:[--weight-area:0.2]", className)}>
-      <div role="img" aria-label={summary} style={{ height: plotHeight }} className="w-full">
+    <figure className={cn("flex flex-col gap-3", className)}>
+      {/* A group, not an image: the plot takes focus and the arrow keys step through the days. */}
+      <div role="group" aria-label={summary} style={{ height: plotHeight }} className="w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-            <defs>
-              <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={WEIGHT} style={{ stopOpacity: "var(--weight-area)" }} />
-                <stop offset="100%" stopColor={WEIGHT} stopOpacity={0} />
-              </linearGradient>
-            </defs>
+          <ComposedChart data={rows} margin={{ top: 20, right: 8, bottom: 0, left: 0 }}>
             <CartesianGrid vertical={false} stroke={chartColors.chrome.grid} strokeWidth={1} />
             <XAxis
               dataKey="date"
@@ -292,12 +287,11 @@ export function WeightTrendChart({
               />
             )}
             {showTrend && (
-              <Area
+              <Line
                 type="monotone"
                 dataKey="trend"
                 stroke={WEIGHT}
                 strokeWidth={2.5}
-                fill={`url(#${gradientId})`}
                 connectNulls
                 dot={false}
                 activeDot={{ r: 5, fill: WEIGHT, stroke: "var(--card)", strokeWidth: 2 }}
@@ -328,6 +322,26 @@ export function WeightTrendChart({
               activeDot={{ r: 4, fill: WEIGHT, fillOpacity: 0.8, stroke: "var(--card)", strokeWidth: 2 }}
               isAnimationActive={false}
             />
+            {latest && (
+              <ReferenceDot
+                x={latest.date}
+                y={latest.trend!}
+                r={4}
+                fill={WEIGHT}
+                stroke="var(--background)"
+                strokeWidth={2}
+                label={{
+                  value: formatWeightKg(latest.trend),
+                  position: "top",
+                  offset: 8,
+                  // Kept inside the plot: the latest point sits at its right edge.
+                  dx: -20,
+                  fill: "var(--foreground)",
+                  fontSize: 12,
+                  fontWeight: 600,
+                }}
+              />
+            )}
           </ComposedChart>
         </ResponsiveContainer>
       </div>

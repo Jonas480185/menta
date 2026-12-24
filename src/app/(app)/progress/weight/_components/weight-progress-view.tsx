@@ -6,15 +6,16 @@ import { toast } from "sonner";
 
 import { Milo } from "@/components/mascot/milo";
 import { Button } from "@/components/ui/button";
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { IconButton } from "@/components/ui/icon-button";
 import { Label } from "@/components/ui/label";
 import { ListGroup, ListItem } from "@/components/ui/list";
 import { PageHeader } from "@/components/ui/page-header";
+import { Section } from "@/components/ui/section";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Switch } from "@/components/ui/switch";
 import {
+  changeLabel,
   formatMonthYear,
   formatWeeklyRate,
   formatWeightDelta,
@@ -23,11 +24,17 @@ import {
   trendMessage,
 } from "@/components/weight/copy";
 import { LogWeightSheet, type EditableWeightEntry } from "@/components/weight/log-weight-sheet";
-import { WeightDeltaChip } from "@/components/weight/weight-delta-chip";
 import { WeightTrendChart } from "@/components/weight/weight-trend-chart";
 import { slicePoints, WEIGHT_RANGES, type WeightRange } from "@/domain/weight";
 import { addDays, type IsoDate } from "@/lib/dates";
-import { formatDateLong, formatNumber, formatPercent, formatRelativeDay, formatWeightKg } from "@/lib/format";
+import {
+  formatDateLong,
+  formatDateShort,
+  formatNumber,
+  formatPercent,
+  formatRelativeDay,
+  formatWeightKg,
+} from "@/lib/format";
 import { useAction } from "@/lib/use-action";
 import type { WeightEntry, WeightTrend } from "@/server/services/weight";
 
@@ -118,9 +125,9 @@ export function WeightProgressView({ trend, entries, today }: WeightProgressView
 
   if (visibleEntries.length === 0) {
     return (
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col">
         {header}
-        <Card>
+        <div className="border-y border-border">
           <EmptyState
             illustration={<Milo mood="encouraging" size={88} />}
             title="Noch kein Gewicht eingetragen."
@@ -137,7 +144,7 @@ export function WeightProgressView({ trend, entries, today }: WeightProgressView
               />
             }
           />
-        </Card>
+        </div>
       </div>
     );
   }
@@ -145,84 +152,80 @@ export function WeightProgressView({ trend, entries, today }: WeightProgressView
   const hasTrend = trend.entryCount >= MIN_ENTRIES_FOR_TREND && trend.trendCurrent !== null;
   const heroValue = hasTrend ? trend.trendCurrent : (latest?.weightKg ?? null);
   const message = trendMessage({ entryCount: trend.entryCount, change7d: trend.change7d, goal: trend.goal });
-  const direction = trend.goal?.direction ?? null;
+  const changes = hasTrend
+    ? [
+        trend.change7d === null ? null : changeLabel(trend.change7d, 7),
+        trend.change30d === null ? null : changeLabel(trend.change30d, 30),
+        trend.weeklyRate === null ? null : `≈ ${formatWeeklyRate(trend.weeklyRate)}`,
+      ].filter((c) => c !== null)
+    : [];
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col">
       {header}
 
-      {/* Hero: the smoothed trend weight, not the last reading. */}
-      <Card asChild>
-        <section aria-labelledby="weight-hero-label">
-          <CardContent className="flex flex-col gap-3">
-            <p id="weight-hero-label" className="text-body-sm font-medium text-muted-foreground">
-              {hasTrend ? "Trendgewicht" : "Letzte Messung"}
-            </p>
-            <p className="flex items-baseline gap-1.5">
-              <span className="numeric text-display text-foreground">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-y-section lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start lg:gap-x-12">
+        <div className="flex min-w-0 flex-col gap-section">
+          {/* The smoothed trend weight leads, not the last reading. */}
+          <section aria-labelledby="weight-hero-label" className="flex flex-col gap-2">
+            <p className="flex flex-wrap items-baseline gap-x-2.5">
+              <span className="numeric text-hero text-foreground lg:text-hero-lg">
                 {formatNumber(heroValue, { minFractionDigits: 1, maxFractionDigits: 1 })}
               </span>
-              <span className="text-heading text-muted-foreground">kg</span>
+              <span id="weight-hero-label" className="text-body font-medium text-muted-foreground">
+                kg {hasTrend ? "Trendgewicht" : "bei der letzten Messung"}
+              </span>
             </p>
-            {hasTrend && (
-              <div className="flex flex-wrap items-center gap-1.5">
-                <WeightDeltaChip kg={trend.change7d} days={7} direction={direction} />
-                <WeightDeltaChip kg={trend.change30d} days={30} direction={direction} />
-                {trend.weeklyRate !== null && (
-                  <span className="text-caption text-muted-foreground tabular">
-                    ≈ {formatWeeklyRate(trend.weeklyRate)}
-                  </span>
-                )}
-              </div>
+            {changes.length > 0 && (
+              <p className="tabular flex flex-wrap gap-x-4 gap-y-1 text-body-sm font-medium">
+                {changes.map((c) => (
+                  <span key={c}>{c}</span>
+                ))}
+              </p>
             )}
-            <p className="text-body text-pretty text-foreground">{message}</p>
+            <p className="max-w-[65ch] text-body text-pretty text-muted-foreground">{message}</p>
             {latest && hasTrend && (
-              <p className="text-caption text-muted-foreground tabular">
+              <p className="tabular text-caption text-muted-foreground">
                 Letzte Messung: {formatWeightKg(latest.weightKg)} · {formatRelativeDay(latest.date, today)}
               </p>
             )}
-          </CardContent>
-        </section>
-      </Card>
+          </section>
 
-      {trend.goal ? <GoalCard goal={trend.goal} /> : null}
+          <Section title="Verlauf">
+            <div className="flex flex-col gap-4">
+              <SegmentedControl
+                aria-label="Zeitraum"
+                options={WEIGHT_RANGES.map((r) => ({ value: r.value, label: r.label, ariaLabel: r.ariaLabel }))}
+                value={range}
+                onValueChange={setRange}
+                size="sm"
+                block
+              />
+              <RangeChart
+                points={trend.points}
+                range={range}
+                today={today}
+                goalKg={trend.goal?.targetKg ?? null}
+                showAverage={showAverage}
+                showTrend={hasTrend}
+              />
+              <div className="flex min-h-11 items-center justify-between gap-3 border-t border-border pt-1">
+                <Label htmlFor="weight-show-avg" className="font-normal text-muted-foreground">
+                  7-Tage-Durchschnitt anzeigen
+                </Label>
+                <Switch id="weight-show-avg" checked={showAverage} onCheckedChange={setShowAverage} />
+              </div>
+            </div>
+          </Section>
+        </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Verlauf</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          <SegmentedControl
-            aria-label="Zeitraum"
-            options={WEIGHT_RANGES.map((r) => ({ value: r.value, label: r.label, ariaLabel: r.ariaLabel }))}
-            value={range}
-            onValueChange={setRange}
-            size="sm"
-            block
-          />
-          <RangeChart
-            points={trend.points}
-            range={range}
-            today={today}
-            goalKg={trend.goal?.targetKg ?? null}
-            showAverage={showAverage}
-            showTrend={hasTrend}
-          />
-          <div className="flex min-h-11 items-center justify-between gap-3">
-            <Label htmlFor="weight-show-avg" className="font-normal text-muted-foreground">
-              7-Tage-Durchschnitt anzeigen
-            </Label>
-            <Switch id="weight-show-avg" checked={showAverage} onCheckedChange={setShowAverage} />
-          </div>
-        </CardContent>
-      </Card>
-
-      <section aria-labelledby="weight-entries" className="flex flex-col gap-4">
-        <h2 id="weight-entries" className="text-heading">
-          Einträge
-        </h2>
-        <EntryList entries={visibleEntries} today={today} onEdit={startEdit} onDelete={onDelete} />
-      </section>
+        <div className="flex min-w-0 flex-col gap-section">
+          {trend.goal ? <Goal goal={trend.goal} /> : null}
+          <Section title="Einträge">
+            <EntryList entries={visibleEntries} today={today} onEdit={startEdit} onDelete={onDelete} />
+          </Section>
+        </div>
+      </div>
 
       <LogWeightSheet
         today={today}
@@ -235,20 +238,15 @@ export function WeightProgressView({ trend, entries, today }: WeightProgressView
   );
 }
 
-function GoalCard({ goal }: { goal: NonNullable<WeightTrend["goal"]> }) {
+/** Start to goal as one band: how much of the way is done, both ends named. */
+function Goal({ goal }: { goal: NonNullable<WeightTrend["goal"]> }) {
   const { progress } = goal;
   const pct = progress.fraction === null ? null : Math.round(progress.fraction * 100);
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Ziel</CardTitle>
-        <CardAction>
-          <span className="numeric text-headline text-foreground">{formatWeightKg(goal.targetKg)}</span>
-        </CardAction>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-3">
+    <Section title="Ziel">
+      <div className="flex flex-col gap-2 border-t border-border pt-4">
         {pct !== null && (
-          <div className="flex flex-col gap-1.5">
+          <>
             <div
               role="progressbar"
               aria-label="Fortschritt zum Zielgewicht"
@@ -256,24 +254,29 @@ function GoalCard({ goal }: { goal: NonNullable<WeightTrend["goal"]> }) {
               aria-valuemax={100}
               aria-valuenow={pct}
               aria-valuetext={formatPercent(progress.fraction)}
-              className="h-2 overflow-hidden rounded-full bg-muted"
+              className="relative h-7"
             >
-              <div
-                className="h-full rounded-full bg-weight transition-[width] duration-500 ease-out motion-reduce:transition-none"
-                style={{ width: `${pct}%` }}
-              />
+              <div className="absolute inset-0 overflow-hidden rounded-control bg-band-free">
+                <div
+                  className="h-full bg-weight transition-[width] duration-300 ease-emphasized motion-reduce:transition-none"
+                  style={{ width: `${pct}%` }}
+                />
+              </div>
+              <span aria-hidden="true" className="absolute -inset-y-1.5 right-0 w-[3px] rounded-full bg-band-mark" />
             </div>
-            <div className="flex justify-between text-caption text-muted-foreground tabular">
+            <div className="tabular flex justify-between gap-3 text-caption text-muted-foreground">
               <span>Start {formatWeightKg(goal.startKg)}</span>
-              <span>{formatPercent(progress.fraction)}</span>
+              <span className="font-semibold text-foreground">{formatPercent(progress.fraction)} geschafft</span>
+              <span>Ziel {formatWeightKg(goal.targetKg)}</span>
             </div>
-          </div>
+          </>
         )}
         <p className="text-body-sm text-muted-foreground">
+          {pct === null && `Ziel ${formatWeightKg(goal.targetKg)}. `}
           {projectionText(goal.targetKg, goal.projectedDate, progress)}
         </p>
-      </CardContent>
-    </Card>
+      </div>
+    </Section>
   );
 }
 
@@ -307,6 +310,11 @@ function RangeChart({
   }
   return (
     <div className="flex flex-col gap-2">
+      <p className="tabular flex justify-between gap-3 text-caption text-muted-foreground">
+        <span>
+          {formatDateShort(visible[0]!.date, { withYear: true })} bis {formatDateShort(visible.at(-1)!.date, { withYear: true })}
+        </span>
+      </p>
       <WeightTrendChart
         key={range}
         points={visible}
@@ -352,7 +360,7 @@ function EntryList({
   return (
     <div className="flex flex-col gap-5">
       {groups.map((g) => (
-        <ListGroup key={g.month} title={g.month}>
+        <ListGroup key={g.month} title={g.month} variant="plain">
           {g.items.map((e) => {
             const details = [
               e.bodyFatPct !== null
