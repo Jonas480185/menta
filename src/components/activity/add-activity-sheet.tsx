@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, Dumbbell, Info, Plus, Search } from "lucide-react";
+import { ChevronLeft, Info, Plus, Search } from "lucide-react";
 import { useId, useMemo, useState } from "react";
 
 import { addActivityAction } from "@/app/(app)/activity/actions";
@@ -26,7 +26,7 @@ import { useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
 import type { ActivityEntry } from "@/server/services/activity";
 
-const TYPE_LABEL: Record<Exclude<ActivityType, "steps">, string> = {
+export const TYPE_LABEL: Record<Exclude<ActivityType, "steps">, string> = {
   cardio: "Ausdauer",
   strength: "Kraft",
   sport: "Sport",
@@ -136,7 +136,7 @@ function PickStep({ onPick }: { onPick: (selection: Selection) => void }) {
             description="Trage sie als eigene Aktivität mit selbst geschätzten Kalorien ein."
           />
         ) : (
-          <ul className="-mx-2 flex flex-col" aria-label="Aktivitäten">
+          <ul className="-mx-2 flex flex-col divide-y divide-border" aria-label="Aktivitäten">
             {results.map((met) => (
               <li key={met.key}>
                 <button
@@ -147,9 +147,6 @@ function PickStep({ onPick }: { onPick: (selection: Selection) => void }) {
                     focusRing,
                   )}
                 >
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-sm bg-activity-soft text-activity-strong">
-                    <Dumbbell className="size-5" aria-hidden="true" />
-                  </span>
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span className="truncate text-body font-medium text-foreground">{met.name}</span>
                     <span className="truncate text-body-sm text-muted-foreground">{TYPE_LABEL[met.type]}</span>

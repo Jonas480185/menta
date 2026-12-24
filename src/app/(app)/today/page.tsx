@@ -17,7 +17,7 @@ import { formatDateLong } from "@/lib/format";
 import { getCurrentUser, getServiceContext } from "@/server/auth/context";
 import { getActivitySummary } from "@/server/services/activity";
 import { getMascotMessage, getStreak } from "@/server/services/engagement";
-import { getDailyTotals, getDaySummary } from "@/server/services/nutrition";
+import { getCountedActivityByDate, getDailyTotals, getDaySummary } from "@/server/services/nutrition";
 import { getCurrentWeight } from "@/server/services/profile";
 import { suggestMealId } from "@/server/services/logging";
 import { getSuggestions } from "@/server/services/suggestions";
@@ -42,7 +42,7 @@ export default async function TodayPage() {
     if (!meal) return null;
     return { meal, suggestions: await getSuggestions(ctx, { date: today, mealId: meal.id }, dayQuery) };
   });
-  const [day, yesterday, message, streak, water, activity, trend, weight, weekRows, user, fits] =
+  const [day, yesterday, message, streak, water, activity, trend, weight, weekRows, weekActivity, user, fits] =
     await Promise.all([
       dayQuery,
       getDaySummary(ctx, addDays(today, -1)),
@@ -53,6 +53,7 @@ export default async function TodayPage() {
       trendQuery,
       getCurrentWeight(ctx),
       getDailyTotals(ctx, weekStart(today), today),
+      getCountedActivityByDate(ctx, weekStart(today), today),
       getCurrentUser(),
       suggestionQuery,
     ]);
@@ -66,6 +67,7 @@ export default async function TodayPage() {
     today,
     weekRows.map((r) => ({ date: r.date, kcal: r.totals.kcal, target: r.targets?.calories ?? null })),
     targets?.calories ?? null,
+    weekActivity,
   );
 
   const greeting = hour < 5 ? "Gute Nacht" : hour < 11 ? "Guten Morgen" : hour < 18 ? "Hallo" : "Guten Abend";

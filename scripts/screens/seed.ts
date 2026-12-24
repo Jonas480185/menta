@@ -11,7 +11,7 @@ import { createDatabase, type Db } from "../../src/server/db/create";
 import { foods, foodServings, meals, user, userProfiles } from "../../src/server/db/schema";
 import type { ServiceContext } from "../../src/server/context";
 import { addDays } from "../../src/lib/dates";
-import { addActivity, setDailySteps } from "../../src/server/services/activity";
+import { addActivity, setAddActivityCalories, setDailySteps } from "../../src/server/services/activity";
 import { evaluateAchievements } from "../../src/server/services/engagement";
 import { toggleFavorite } from "../../src/server/services/foods";
 import { createDerivedGoalProfile } from "../../src/server/services/goals";
@@ -185,6 +185,22 @@ async function main() {
   await eat(active, TODAY, [...BREAKFAST, ...LUNCH, ...DINNER]);
   await addActivity(active.ctx, { date: TODAY, metKey: "running_10", durationMin: 45 });
 
+  // Counts activity toward the budget: today under it, yesterday untouched, a past day over, a plan.
+  const counted = await account("counted", "Carla Rad");
+  await setAddActivityCalories(counted.ctx, true);
+  await history(counted, 6, { from: 3, gaps: false });
+  await eat(counted, addDays(TODAY, -2), [...BREAKFAST, ...LUNCH, ...DINNER, ...TREATS]);
+  await eat(counted, TODAY, [...BREAKFAST, ...LUNCH, ...DINNER, [3, "Apfel", 180], [3, "Mandeln", 25]]);
+  await eat(counted, addDays(TODAY, 1), BREAKFAST);
+  await addActivity(counted.ctx, { date: TODAY, metKey: "cycling_brisk", durationMin: 50, note: "Zur Arbeit" });
+  await addWater(counted.ctx, TODAY, 500);
+  await addWater(counted.ctx, TODAY, 330);
+  await setDailySteps(counted.ctx, TODAY, 6_400);
+
+  // For states that delete: every capture removes one of these, so no other persona changes.
+  const scratch = await account("scratch", "Sina Probe");
+  await eat(scratch, TODAY, [...BREAKFAST, ...Array<Item>(8).fill([3, "Apfel", 150])]);
+
   const full = await account("full", "Felix Sommer");
   await history(full, 6);
   await eat(full, TODAY, [...BREAKFAST, ...LUNCH, ...DINNER]);
@@ -354,7 +370,7 @@ async function main() {
     .set({ timezone: "Europe/Nirgendwo" })
     .where(eq(userProfiles.userId, broken.ctx.userId));
 
-  const accounts = { fresh, empty, tiny, partial, active, full, over, many, long, broken };
+  const accounts = { fresh, empty, tiny, partial, active, counted, scratch, full, over, many, long, broken };
   const fixtures: Fixtures = {
     personas: {
       ...(Object.fromEntries(

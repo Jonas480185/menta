@@ -1,4 +1,4 @@
-import { and, asc, eq, max } from "drizzle-orm";
+import { and, asc, eq, inArray, max } from "drizzle-orm";
 import { z } from "zod";
 import { inTransaction, type ServiceContext } from "@/server/context";
 import { foods, foodServings, mealEntries, meals, recipes } from "@/server/db/schema";
@@ -237,17 +237,27 @@ export async function copyEntries(
   from: { date: string; mealId?: string },
   to: { date: string; mealId?: string },
 ): Promise<number> {
+  return (await copyEntriesReturningIds(ctx, from, to)).length;
+}
+
+/** Like `copyEntries`, but also takes a single entry and returns the new ids, so a copy can be undone. */
+export async function copyEntriesReturningIds(
+  ctx: ServiceContext,
+  from: { date: string; mealId?: string; entryId?: string },
+  to: { date: string; mealId?: string },
+): Promise<string[]> {
   isoDate.parse(from.date);
   isoDate.parse(to.date);
   return inTransaction(ctx, async (tx) => {
     const where = [eq(mealEntries.userId, tx.userId), eq(mealEntries.date, from.date)];
     if (from.mealId) where.push(eq(mealEntries.mealId, from.mealId));
+    if (from.entryId) where.push(eq(mealEntries.id, from.entryId));
     const src = await tx.db
       .select()
       .from(mealEntries)
       .where(and(...where))
       .orderBy(asc(mealEntries.sortOrder), asc(mealEntries.loggedAt));
-    if (!src.length) return 0;
+    if (!src.length) return [];
     if (to.mealId) await assertMeal(tx, to.mealId);
     // Append behind what the target day already holds instead of interleaving with it.
     const taken = await tx.db
@@ -263,10 +273,20 @@ export async function copyEntries(
       next.set(mealId, sortOrder + 1);
       return { ...rest, date: to.date, mealId, sortOrder };
     });
-    await tx.db.insert(mealEntries).values(values);
+    const rows = await tx.db.insert(mealEntries).values(values).returning({ id: mealEntries.id });
     await ensureDailyNutrition(tx, to.date);
-    return values.length;
+    return rows.map((r) => r.id);
   });
+}
+
+/** Removes several of the user's entries at once (undo of a copy). Foreign ids are ignored. */
+export async function deleteEntries(ctx: ServiceContext, ids: string[]): Promise<number> {
+  if (!ids.length) return 0;
+  const rows = await ctx.db
+    .delete(mealEntries)
+    .where(and(inArray(mealEntries.id, ids), eq(mealEntries.userId, ctx.userId)))
+    .returning({ id: mealEntries.id });
+  return rows.length;
 }
 
 // ── Meal slots (Frühstück, …) ──────────────────────────────────────────────

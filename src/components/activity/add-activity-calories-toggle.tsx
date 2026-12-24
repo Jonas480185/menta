@@ -32,9 +32,9 @@ export function AddActivityCaloriesToggle({ enabled, className }: AddActivityCal
           onCheckedChange={(checked) => void execute({ enabled: checked })}
         />
       </div>
-      <p className="mt-1 text-body-sm text-muted-foreground">
-        Verbrannte Kalorien aus eingetragenen Aktivitäten erhöhen dann dein Kalorienziel für den Tag. Schritte
-        zählen nicht dazu, sie stecken schon in deinem Aktivitätslevel.
+      <p className="mt-1 max-w-lg text-body-sm text-muted-foreground">
+        Eingetragene Aktivitäten erhöhen dann dein Tagesziel. Schritte zählen nicht, sie stecken schon in deinem
+        Aktivitätslevel.
       </p>
     </div>
   );

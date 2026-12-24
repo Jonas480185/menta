@@ -2,8 +2,17 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { createTestDb, createTestUser } from "@/test/db";
 import { createTestFood, createTestGoalProfile } from "@/test/factories";
 import type { Db } from "@/server/db/create";
-import { addEntry, copyEntries, deleteEntry, restoreEntry, updateEntry } from "./index";
-import { getDaySummary } from "@/server/services/nutrition";
+import {
+  addEntry,
+  copyEntries,
+  copyEntriesReturningIds,
+  deleteEntries,
+  deleteEntry,
+  restoreEntry,
+  updateEntry,
+} from "./index";
+import { getCountedActivityByDate, getDaySummary } from "@/server/services/nutrition";
+import { addActivity, setAddActivityCalories } from "@/server/services/activity";
 import { getQuickPicks, searchFoods, toggleFavorite } from "@/server/services/foods";
 
 let db: Db;
@@ -53,6 +62,35 @@ describe("meal logging", () => {
     const res = await searchFoods(ctx, "skyr", { includeExternal: false });
     expect(res.items[0].id).toBe(a.id);
     expect(await toggleFavorite(ctx, a.id)).toBe(true);
+  });
+
+  it("copies one entry, returns the new ids and removes only the user's own", async () => {
+    const ctx = await createTestUser(db);
+    const other = await createTestUser(db);
+    const food = await createTestFood(db, { name: "Apfel", kcal: 52, proteinG: 0.3, carbsG: 14, fatG: 0.2 });
+    const base = { date: DATE, mealId: ctx.mealIds.snacks, foodId: food.id, servingId: null, quantity: 1 };
+    const first = await addEntry(ctx, base);
+    await addEntry(ctx, base);
+
+    const ids = await copyEntriesReturningIds(ctx, { date: DATE, entryId: first.id }, { date: "2026-03-05" });
+    expect(ids).toHaveLength(1);
+    expect((await getDaySummary(ctx, "2026-03-05")).entryCount).toBe(1);
+
+    expect(await copyEntriesReturningIds(other, { date: DATE, entryId: first.id }, { date: DATE })).toEqual([]);
+    expect(await deleteEntries(other, ids)).toBe(0);
+    expect(await deleteEntries(ctx, ids)).toBe(1);
+    expect((await getDaySummary(ctx, DATE)).entryCount).toBe(2);
+  });
+
+  it("reports activity per day only while the user counts it", async () => {
+    const ctx = await createTestUser(db);
+    const walk = { date: DATE, name: "Gartenarbeit", durationMin: 30, caloriesBurned: 150 };
+    await addActivity(ctx, walk);
+    await addActivity(ctx, walk);
+
+    expect(await getCountedActivityByDate(ctx, DATE, DATE)).toEqual({});
+    await setAddActivityCalories(ctx, true);
+    expect(await getCountedActivityByDate(ctx, DATE, DATE)).toEqual({ [DATE]: 300 });
   });
 
   it("rejects foreign meals", async () => {

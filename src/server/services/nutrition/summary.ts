@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, between, eq, sql } from "drizzle-orm";
 import {
   computeRemaining,
   dayNutrientStatus,
@@ -93,6 +93,26 @@ async function countedActivityKcal(ctx: ServiceContext, date: IsoDate): Promise<
     .where(eq(userProfiles.userId, ctx.userId))
     .limit(1);
   return row?.enabled ? row.burned : 0;
+}
+
+/**
+ * Activity kcal per day that extend the budget, empty when the user does not count them. Lets week
+ * views judge a day against the same budget as its Tagesband.
+ */
+export async function getCountedActivityByDate(
+  ctx: ServiceContext,
+  from: IsoDate,
+  to: IsoDate,
+): Promise<Record<IsoDate, number>> {
+  const rows = await ctx.db
+    .select({ date: activities.date, kcal: sql<number>`coalesce(sum(${activities.caloriesBurned}), 0)::float8`.mapWith(Number) })
+    .from(activities)
+    .innerJoin(userProfiles, eq(userProfiles.userId, activities.userId))
+    .where(
+      and(eq(activities.userId, ctx.userId), eq(userProfiles.addActivityCalories, true), between(activities.date, from, to)),
+    )
+    .groupBy(activities.date);
+  return Object.fromEntries(rows.map((r) => [r.date, r.kcal]));
 }
 
 /**

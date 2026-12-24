@@ -1,21 +1,18 @@
 "use client";
 
-import { Droplet, GlassWater, Pencil, Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useOptimistic, useState, useTransition } from "react";
 
 import { addWaterAction, deleteWaterAction, setWaterGoalAction } from "@/app/(app)/activity/actions";
 import { ValueSheet } from "@/components/activity/value-sheet";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { EmptyState } from "@/components/ui/empty-state";
 import { IconButton } from "@/components/ui/icon-button";
-import { ListGroup, ListItem, ListItemIcon } from "@/components/ui/list";
-import { ProgressRing } from "@/components/ui/progress-ring";
 import { toast, undoToast } from "@/components/ui/sonner";
 import { ACTIVITY_LIMITS } from "@/domain/activity";
 import type { IsoDate } from "@/lib/dates";
 import { formatMl } from "@/lib/format";
 import { NETWORK_ERROR } from "@/lib/use-action";
+import { cn } from "@/lib/utils";
 import type { WaterEntry } from "@/server/services/water";
 
 import { AddWaterButton } from "./add-water-button";
@@ -74,92 +71,93 @@ export function WaterPanel({ date, isToday, goalMl, entries, timezone }: WaterPa
         toast.error(result?.error.message ?? NETWORK_ERROR.message);
         return;
       }
-      undoToast(`${formatMl(entry.amountMl)} Wasser gelöscht.`, { onUndo: () => restore(result.data) });
+      undoToast(`${formatMl(entry.amountMl)} Wasser gelöscht`, { onUndo: () => restore(result.data) });
     });
   };
 
   return (
     <div className="flex flex-col gap-4">
-      <Card className="gap-5 px-card">
-        <div className="flex items-center gap-5">
-          <ProgressRing
-            value={total}
-            max={goalMl}
-            label="Wasser"
-            valueText={formatWaterProgress(total, goalMl)}
-            tone="water"
-            track="soft"
-            size={104}
-            strokeWidth={10}
-          >
-            <Droplet className="size-7 text-water-strong" aria-hidden="true" />
-          </ProgressRing>
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <p className="text-stat-sm text-foreground tabular" aria-live="polite">
-              {formatWaterAmount(total)}
+      <div>
+        <p className="tabular flex flex-wrap items-baseline gap-x-2" aria-live="polite">
+          <span className="text-stat">{formatWaterAmount(total)}</span>
+          <span className="text-body-sm text-muted-foreground">
+            {goalMl > 0 ? `von ${formatWaterAmount(goalMl)}` : "Kein Tagesziel gesetzt"}
+          </span>
+        </p>
+        {goalMl > 0 && (
+          <>
+            <div
+              role="progressbar"
+              aria-label="Wasser"
+              aria-valuemin={0}
+              aria-valuemax={goalMl}
+              aria-valuenow={Math.min(total, goalMl)}
+              aria-valuetext={formatWaterProgress(total, goalMl)}
+              className="mt-2.5 h-3 overflow-hidden rounded-full bg-band-free"
+            >
+              <div
+                className="h-full rounded-full bg-water transition-[width] duration-300 ease-emphasized"
+                style={{ width: `${Math.min(1, total / goalMl) * 100}%` }}
+              />
+            </div>
+            <p className="tabular mt-2 text-caption text-muted-foreground">
+              {reached ? "Wasserziel erreicht." : `Noch ${formatWaterAmount(remaining)}`}
             </p>
-            <p className="text-body-sm text-muted-foreground tabular">
-              {goalMl > 0 ? <>Ziel {formatWaterAmount(goalMl)}</> : "Kein Tagesziel gesetzt"}
-            </p>
-            <p className="text-body-sm font-medium text-water-strong tabular">
-              {reached ? "Wasserziel erreicht." : goalMl > 0 ? `Noch ${formatWaterAmount(remaining)}` : null}
-            </p>
-          </div>
-        </div>
+          </>
+        )}
+      </div>
 
-        <div className="grid grid-cols-3 gap-2" role="group" aria-label="Wasser schnell hinzufügen">
-          {WATER_QUICK_AMOUNTS.map((ml) => (
-            <AddWaterButton key={ml} date={date} amountMl={ml} onOptimisticAdd={optimisticAdd} size="md" block />
-          ))}
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <Button type="button" variant="ghost" size="sm" onClick={() => setCustomOpen(true)}>
-            <Plus aria-hidden="true" />
-            Andere Menge
-          </Button>
-          <Button type="button" variant="ghost" size="sm" onClick={() => setGoalOpen(true)}>
-            <Pencil aria-hidden="true" />
-            Ziel ändern
-          </Button>
-        </div>
-      </Card>
+      <div className="grid grid-cols-3 gap-2" role="group" aria-label="Wasser schnell hinzufügen">
+        {WATER_QUICK_AMOUNTS.map((ml) => (
+          <AddWaterButton
+            key={ml}
+            date={date}
+            amountMl={ml}
+            onOptimisticAdd={optimisticAdd}
+            variant="secondary"
+            size="md"
+            className="px-2 text-body-sm text-primary-strong"
+            block
+          />
+        ))}
+      </div>
+      <div className="-mx-3 -mt-2 flex flex-wrap items-center justify-between gap-2">
+        <Button type="button" variant="ghost" size="sm" onClick={() => setCustomOpen(true)}>
+          <Plus aria-hidden="true" />
+          Andere Menge
+        </Button>
+        <Button type="button" variant="ghost" size="sm" onClick={() => setGoalOpen(true)}>
+          <Pencil aria-hidden="true" />
+          Ziel ändern
+        </Button>
+      </div>
 
       {optimisticEntries.length === 0 ? (
-        <EmptyState
-          size="sm"
-          icon={<GlassWater />}
-          title={isToday ? "Heute noch kein Wasser eingetragen." : "An diesem Tag ist kein Wasser eingetragen."}
-          description={isToday ? "Ein Glas zwischendurch? Ein Tipp auf „+ 250 ml“ genügt." : undefined}
-        />
+        <p className="border-y border-border py-5 text-body-sm text-muted-foreground">
+          {isToday ? "Heute noch kein Wasser eingetragen." : "An diesem Tag ist kein Wasser eingetragen."}
+        </p>
       ) : (
-        <ListGroup title="Einträge">
+        <ul aria-label="Wassereinträge" className="divide-y divide-border border-y border-border">
           {[...optimisticEntries].reverse().map((entry) => {
             const pending = entry.id.startsWith("pending-");
             return (
-              <ListItem
-                key={entry.id}
-                leading={
-                  <ListItemIcon tone="water">
-                    <Droplet />
-                  </ListItemIcon>
-                }
-                title={<span className="tabular">{formatMl(entry.amountMl)}</span>}
-                description={timeFormat.format(new Date(entry.loggedAt))}
-                className={pending ? "opacity-60" : undefined}
-                action={
-                  <IconButton
-                    label={`${formatMl(entry.amountMl)} Wasser löschen`}
-                    size="sm"
-                    disabled={pending}
-                    onClick={() => remove(entry)}
-                  >
-                    <Trash2 />
-                  </IconButton>
-                }
-              />
+              <li key={entry.id} className={cn("flex min-h-12 items-center gap-3", pending && "opacity-60")}>
+                <span className="tabular min-w-0 flex-1 text-body">{formatMl(entry.amountMl)}</span>
+                <span className="tabular text-body-sm text-muted-foreground">
+                  {timeFormat.format(new Date(entry.loggedAt))} Uhr
+                </span>
+                <IconButton
+                  label={`${formatMl(entry.amountMl)} Wasser löschen`}
+                  className="rounded-control text-muted-foreground"
+                  disabled={pending}
+                  onClick={() => remove(entry)}
+                >
+                  <Trash2 />
+                </IconButton>
+              </li>
             );
           })}
-        </ListGroup>
+        </ul>
       )}
 
       <ValueSheet

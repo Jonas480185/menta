@@ -13,6 +13,10 @@ export interface TagesbandProps {
   size?: "lg" | "md";
   /** A segment that is not logged yet, drawn with a dashed frame. */
   pendingId?: string;
+  /** What an empty track says; a past or future day words it differently. */
+  emptyLabel?: string;
+  /** Off where the band itself already names what was eaten. */
+  eatenOnAxis?: boolean;
   className?: string;
 }
 
@@ -45,7 +49,15 @@ const showFrom = (tier: number | null) => (tier === null ? "hidden" : SHOW_FROM[
 const hideFrom = (tier: number | null) => (tier === null ? "" : HIDE_FROM[tier]);
 
 /** The full-width calorie budget of one day: meals in order, free rest, target mark. */
-export function Tagesband({ geometry, hrefFor, size = "lg", pendingId, className }: TagesbandProps) {
+export function Tagesband({
+  geometry,
+  hrefFor,
+  size = "lg",
+  pendingId,
+  emptyLabel = "Noch nichts eingetragen",
+  eatenOnAxis = true,
+  className,
+}: TagesbandProps) {
   const { segments, mark, activityStart, status } = geometry;
   const labels = segments.map((s) => segmentLabel(s.width, s.label, formatNumber(s.kcal)));
   // Under or on target the end of the band is the target, so a mark there would only look like a
@@ -79,7 +91,7 @@ export function Tagesband({ geometry, hrefFor, size = "lg", pendingId, className
           )}
           {status === "empty" && (
             <span aria-hidden className="absolute inset-0 flex items-center px-4 text-body-sm text-muted-foreground">
-              Noch nichts eingetragen
+              {emptyLabel}
             </span>
           )}
           <ol aria-label="Mahlzeiten im Tagesband" className="absolute inset-0 origin-left animate-band-in">
@@ -123,7 +135,7 @@ export function Tagesband({ geometry, hrefFor, size = "lg", pendingId, className
       </div>
 
       <BandLegend segments={segments} labels={labels} hrefFor={hrefFor} />
-      <BandAxis geometry={geometry} />
+      <BandAxis geometry={geometry} showEaten={eatenOnAxis} />
     </div>
   );
 }
@@ -249,7 +261,7 @@ function BandLegend({
 }
 
 /** Numbers under the band. When over, the target label sits at the mark itself. */
-function BandAxis({ geometry }: { geometry: DayBandGeometry }) {
+function BandAxis({ geometry, showEaten }: { geometry: DayBandGeometry; showEaten: boolean }) {
   const { mark, activityStart, budgetKcal, eatenKcal, status } = geometry;
   // Without a target the big number already says what was eaten.
   if (mark === null) return null;
@@ -259,7 +271,7 @@ function BandAxis({ geometry }: { geometry: DayBandGeometry }) {
     ? `Ziel ${formatNumber(budgetKcal - activity)} + ${formatNumber(activity)} Aktivität`
     : `Ziel ${formatNumber(budgetKcal)}`;
 
-  const eaten = `${formatNumber(eatenKcal)} gegessen`;
+  const eaten = showEaten ? `${formatNumber(eatenKcal)} gegessen` : "";
 
   if (status === "over") {
     // The row ends at the mark, so the target sits under it; with the mark far left the two

@@ -2,5 +2,5 @@
 export { ActivityList, type ActivityListProps } from "./activity-list";
 export { AddActivitySheet, type AddActivitySheetProps } from "./add-activity-sheet";
 export { AddActivityCaloriesToggle, type AddActivityCaloriesToggleProps } from "./add-activity-calories-toggle";
-export { StepsCard, type StepsCardProps } from "./steps-card";
+export { StepsRow, type StepsRowProps } from "./steps-row";
 export { ValueSheet, type ValueSheetProps } from "./value-sheet";

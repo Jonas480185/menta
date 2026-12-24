@@ -1,25 +1,18 @@
 "use client";
 
-import { Activity as ActivityIcon, Dumbbell, Sparkles, Trash2, Trophy } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { useOptimistic, useTransition } from "react";
 
-import { deleteActivityAction, addActivityAction } from "@/app/(app)/activity/actions";
-import { EmptyState } from "@/components/ui/empty-state";
+import { addActivityAction, deleteActivityAction } from "@/app/(app)/activity/actions";
 import { IconButton } from "@/components/ui/icon-button";
-import { ListGroup, ListItem, ListItemIcon } from "@/components/ui/list";
 import { toast, undoToast } from "@/components/ui/sonner";
-import type { ActivityType } from "@/domain/activity";
 import type { IsoDate } from "@/lib/dates";
-import { formatKcal, NBSP } from "@/lib/format";
+import { formatNumber, NBSP } from "@/lib/format";
 import { NETWORK_ERROR } from "@/lib/use-action";
+import { cn } from "@/lib/utils";
 import type { ActivityEntry } from "@/server/services/activity";
 
-const TYPE_ICON: Record<Exclude<ActivityType, "steps">, React.ComponentType<{ className?: string }>> = {
-  cardio: ActivityIcon,
-  strength: Dumbbell,
-  sport: Trophy,
-  other: Sparkles,
-};
+import { TYPE_LABEL } from "./add-activity-sheet";
 
 export interface ActivityListProps {
   date: IsoDate;
@@ -33,7 +26,18 @@ function reducer(list: ActivityEntry[], action: OptimisticAction): ActivityEntry
   return action.type === "add" ? [...list, action.entry] : list.filter((e) => e.id !== action.id);
 }
 
-/** Non-steps activities of the day, oldest first, with delete + undo. */
+/** Type, duration and note in one quiet line. */
+function details(entry: ActivityEntry): string {
+  return [
+    TYPE_LABEL[entry.type === "steps" ? "other" : entry.type],
+    entry.durationMin != null ? `${formatNumber(entry.durationMin)}${NBSP}min` : null,
+    entry.note,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+/** Non-steps activities of the day, newest first, with delete and undo. */
 export function ActivityList({ date, entries, isToday }: ActivityListProps) {
   const [optimisticEntries, applyOptimistic] = useOptimistic(entries, reducer);
   const [, startTransition] = useTransition();
@@ -61,58 +65,45 @@ export function ActivityList({ date, entries, isToday }: ActivityListProps) {
         toast.error(result?.error.message ?? NETWORK_ERROR.message);
         return;
       }
-      undoToast(`${entry.name} gelöscht.`, { onUndo: () => restore(result.data) });
+      undoToast(`${entry.name} gelöscht`, { onUndo: () => restore(result.data) });
     });
   };
 
   if (optimisticEntries.length === 0) {
     return (
-      <EmptyState
-        size="sm"
-        icon={<Dumbbell />}
-        title={isToday ? "Heute noch keine Aktivität eingetragen." : "An diesem Tag ist keine Aktivität eingetragen."}
-        description={isToday ? "Sport, Spaziergang oder Training? Trag es über „Aktivität hinzufügen“ ein." : undefined}
-      />
+      <p className="border-y border-border py-5 text-body-sm text-muted-foreground">
+        {isToday ? "Heute noch nichts eingetragen." : "An diesem Tag ist nichts eingetragen."}
+      </p>
     );
   }
 
   return (
-    <ListGroup title="Aktivitäten">
+    <ul aria-label="Eingetragene Aktivitäten" className="divide-y divide-border border-y border-border">
       {[...optimisticEntries].reverse().map((entry) => {
         const pending = entry.id.startsWith("pending-");
-        const Icon = TYPE_ICON[entry.type === "steps" ? "other" : entry.type];
         return (
-          <ListItem
-            key={entry.id}
-            leading={
-              <ListItemIcon tone="activity">
-                <Icon />
-              </ListItemIcon>
-            }
-            title={entry.name}
-            description={entry.note ?? undefined}
-            className={pending ? "opacity-60" : undefined}
-            trailing={
-              <span className="flex flex-col items-end gap-0.5">
-                {entry.durationMin != null && <span>{entry.durationMin}{NBSP}min</span>}
-                {entry.caloriesBurned != null && entry.caloriesBurned > 0 && (
-                  <span className="text-activity-strong">{formatKcal(Math.round(entry.caloriesBurned))}</span>
-                )}
+          <li key={entry.id} className={cn("flex min-h-16 items-center gap-3 py-2.5", pending && "opacity-60")}>
+            <span className="min-w-0 flex-1">
+              <span className="block text-body wrap-anywhere">{entry.name}</span>
+              <span className="block text-body-sm wrap-anywhere text-muted-foreground">{details(entry)}</span>
+            </span>
+            {entry.caloriesBurned != null && entry.caloriesBurned > 0 && (
+              <span className="tabular shrink-0 text-body-sm text-muted-foreground">
+                <span className="text-body font-semibold text-foreground">{formatNumber(entry.caloriesBurned)}</span>{" "}
+                kcal
               </span>
-            }
-            action={
-              <IconButton
-                label={`${entry.name} löschen`}
-                size="sm"
-                disabled={pending}
-                onClick={() => remove(entry)}
-              >
-                <Trash2 />
-              </IconButton>
-            }
-          />
+            )}
+            <IconButton
+              label={`${entry.name} löschen`}
+              className="rounded-control text-muted-foreground"
+              disabled={pending}
+              onClick={() => remove(entry)}
+            >
+              <Trash2 />
+            </IconButton>
+          </li>
         );
       })}
-    </ListGroup>
+    </ul>
   );
 }
