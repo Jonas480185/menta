@@ -29,7 +29,7 @@ test("signup → onboarding → log food → change portion → persists after r
   const today = await page.evaluate(() => new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Berlin" }));
   await page.goto(`/diary/${today}`);
   await page.getByRole("link", { name: /Haferflocken/ }).click();
-  await page.getByLabel("Menge").fill("3");
+  await page.getByLabel("Menge").fill("300");
   await page.getByRole("button", { name: "Speichern" }).click();
   await page.waitForURL("**/today");
 
