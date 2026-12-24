@@ -179,6 +179,7 @@ async function main() {
   await addWater(partial.ctx, TODAY, 750);
   await toggleFavorite(partial.ctx, food("Skyr natur"));
   partial.persona.ids.food = food("Haferflocken");
+  partial.persona.ids.banana = food("Banane");
 
   const active = await account("active", "Ali Bewegt");
   await eat(active, TODAY, [...BREAKFAST, ...LUNCH, ...DINNER]);
