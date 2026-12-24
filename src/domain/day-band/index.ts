@@ -1,3 +1,5 @@
+export { BAND_WIDTH_TIERS, segmentLabel, type SegmentLabel } from "./labels";
+
 /**
  * Geometry of the "Tagesband": one horizontal band is the calorie budget of a day, each meal is a
  * segment in order of the day, the rest is free. Pure, so the same numbers drive the large band,
@@ -20,7 +22,7 @@ export interface DayBandInput {
   targetKcal: number | null;
   /** Activity calories that extend the budget (only if the user counts them). */
   activityKcal?: number;
-  /** Narrowest a segment or the free rest may get, so tiny values stay visible. */
+  /** Narrowest a segment or the free rest may get, so tiny values stay a visible block. */
   minShare?: number;
 }
 
@@ -50,7 +52,8 @@ export interface DayBandGeometry {
   status: DayBandStatus;
 }
 
-const DEFAULT_MIN_SHARE = 0.018;
+/** About 24 px on a phone: anything thinner reads as a divider. */
+const DEFAULT_MIN_SHARE = 0.07;
 
 const positive = (n: number | null | undefined): number => (typeof n === "number" && Number.isFinite(n) && n > 0 ? n : 0);
 
@@ -87,7 +90,13 @@ export function computeDayBand({
   const freeKcal = Math.max(0, budgetKcal - eatenKcal);
   const overKcal = budgetKcal ? Math.max(0, eatenKcal - budgetKcal) : 0;
 
-  const widths = distribute([...parts.map((m) => m.kcal), freeKcal], minShare);
+  // "full" is the same window the rest of the app calls "on target".
+  const status: DayBandStatus =
+    eatenKcal === 0 ? "empty" : overKcal >= 1 ? "over" : budgetKcal && eatenKcal >= budgetKcal * 0.97 ? "full" : "under";
+
+  // On a full day a few kcal of rest would only show as a stub, so the meals take the whole band.
+  const restShown = status === "full" && freeKcal < budgetKcal * minShare ? 0 : freeKcal;
+  const widths = distribute([...parts.map((m) => m.kcal), restShown], minShare);
 
   // Widths are not strictly proportional (minimum share), so kcal positions are read piecewise.
   const pieces: { fromKcal: number; kcal: number; start: number; width: number }[] = [];
@@ -109,10 +118,6 @@ export function computeDayBand({
     const inBudget = budgetKcal ? Math.min(1, Math.max(0, (budgetKcal - piece.fromKcal) / m.kcal)) : 1;
     return { id: m.id, label: m.label, kcal: m.kcal, start: piece.start, width: piece.width, within: inBudget };
   });
-
-  // "full" is the same window the rest of the app calls "on target".
-  const status: DayBandStatus =
-    eatenKcal === 0 ? "empty" : overKcal >= 1 ? "over" : budgetKcal && eatenKcal >= budgetKcal * 0.97 ? "full" : "under";
 
   return {
     segments,

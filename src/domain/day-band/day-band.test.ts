@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeDayBand, distribute } from "./index";
+import { computeDayBand, distribute, segmentLabel } from "./index";
 
 const meal = (id: string, kcal: number) => ({ id, label: id, kcal });
 const sum = (ns: number[]) => ns.reduce((a, b) => a + b, 0);
@@ -71,7 +71,7 @@ describe("computeDayBand", () => {
 
   it("keeps the mark on the same scale as widened tiny segments", () => {
     const g = computeDayBand({ meals: [meal("tiny", 2), meal("big", 2500)], targetKcal: 2200 });
-    expect(g.segments[0]!.width).toBeCloseTo(0.018);
+    expect(g.segments[0]!.width).toBeCloseTo(0.07);
     const big = g.segments[1]!;
     expect(g.mark).toBeCloseTo(big.start + big.width * big.within);
   });
@@ -85,5 +85,28 @@ describe("computeDayBand", () => {
   it("ignores broken numbers", () => {
     const g = computeDayBand({ meals: [meal("a", Number.NaN), meal("b", -5)], targetKcal: 2000 });
     expect(g.status).toBe("empty");
+  });
+});
+
+describe("segmentLabel", () => {
+  it("falls back to the short meal name before giving up", () => {
+    const label = segmentLabel(0.16, "Frühstück", "490");
+    expect(label.short).toBe("Früh");
+    expect(label.from).toBe(0);
+    expect(label.fullFrom).toBeGreaterThan(0);
+  });
+
+  it("labels a sliver only once the band is wide enough, or never", () => {
+    expect(segmentLabel(0.07, "Snacks", "2").from).toBeGreaterThan(0);
+    expect(segmentLabel(0.07, "Zwischenmahlzeit am Schreibtisch", "260")).toEqual({ short: null, from: null, fullFrom: null });
+  });
+});
+
+describe("full day", () => {
+  it("lets the meals take the whole band instead of leaving a stub", () => {
+    const g = computeDayBand({ meals: [{ id: "a", label: "A", kcal: 2173 }], targetKcal: 2200 });
+    expect(g.status).toBe("full");
+    expect(g.segments[0]!.width).toBeCloseTo(1);
+    expect(g.mark).toBeCloseTo(1);
   });
 });
