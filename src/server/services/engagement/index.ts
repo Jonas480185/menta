@@ -99,19 +99,26 @@ export async function listAchievements(ctx: ServiceContext) {
   return ACHIEVEMENTS.map(({ unlocked: _u, ...a }) => (void _u, { ...a, unlockedAt: by.get(a.key) ?? null }));
 }
 
+/** Data a page already loads for itself, handed over so it is not queried a second time. */
+export interface MascotPreloaded {
+  day?: ReturnType<typeof getDaySummary>;
+  streak?: ReturnType<typeof getStreak>;
+  trend?: ReturnType<typeof getWeightTrend>;
+}
+
 /** Milo's message for the dashboard, based on today's data. */
-export async function getMascotMessage(ctx: ServiceContext): Promise<MascotMessage> {
+export async function getMascotMessage(ctx: ServiceContext, loaded: MascotPreloaded = {}): Promise<MascotMessage> {
   const today = todayInTimezone(ctx.timezone);
   const hour = hourInTimezone(ctx.timezone);
   const [day, streak, [profile], [water], trend, dismissed, newest, [anyEntry]] = await Promise.all([
-    getDaySummary(ctx, today),
-    getStreak(ctx),
+    loaded.day ?? getDaySummary(ctx, today),
+    loaded.streak ?? getStreak(ctx),
     ctx.db.select().from(userProfiles).where(eq(userProfiles.userId, ctx.userId)),
     ctx.db
       .select({ ml: sql<number>`coalesce(sum(${waterEntries.amountMl}), 0)::int` })
       .from(waterEntries)
       .where(and(eq(waterEntries.userId, ctx.userId), eq(waterEntries.date, today))),
-    getWeightTrend(ctx, { from: addDays(today, -30), to: today }).catch(() => null),
+    (loaded.trend ?? getWeightTrend(ctx, { from: addDays(today, -30), to: today })).catch(() => null),
     ctx.db
       .select({ key: mascotInteractions.messageKey })
       .from(mascotInteractions)

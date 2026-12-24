@@ -11,6 +11,8 @@ export interface TagesbandProps {
   hrefFor?: (id: string) => string;
   /** `lg` is the day's hero, `md` sits inside a page section. */
   size?: "lg" | "md";
+  /** A segment that is not logged yet, drawn with a dashed frame. */
+  pendingId?: string;
   className?: string;
 }
 
@@ -43,7 +45,7 @@ const showFrom = (tier: number | null) => (tier === null ? "hidden" : SHOW_FROM[
 const hideFrom = (tier: number | null) => (tier === null ? "" : HIDE_FROM[tier]);
 
 /** The full-width calorie budget of one day: meals in order, free rest, target mark. */
-export function Tagesband({ geometry, hrefFor, size = "lg", className }: TagesbandProps) {
+export function Tagesband({ geometry, hrefFor, size = "lg", pendingId, className }: TagesbandProps) {
   const { segments, mark, activityStart, status } = geometry;
   const labels = segments.map((s) => segmentLabel(s.width, s.label, formatNumber(s.kcal)));
   // Under or on target the end of the band is the target, so a mark there would only look like a
@@ -88,6 +90,13 @@ export function Tagesband({ geometry, hrefFor, size = "lg", className }: Tagesba
                 style={{ left: percent(segment.start), width: percent(segment.width) }}
               >
                 <Segment segment={segment} label={labels[index]!} index={index} href={hrefFor?.(segment.id)} />
+                {segment.id === pendingId && (
+                  <span
+                    aria-hidden
+                    data-slot="tagesband-pending"
+                    className="pointer-events-none absolute inset-y-1 right-1.5 left-1 rounded-sm border-2 border-dashed border-band-ink/70"
+                  />
+                )}
               </li>
             ))}
           </ol>

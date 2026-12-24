@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Flame, ScanBarcode } from "lucide-react";
+import { PasstNoch } from "@/components/logging/passt-noch";
+import { QuickEntryField } from "@/components/logging/quick-entry-field";
 import { MascotCoach } from "@/components/mascot/coach";
 import { CopyYesterdayButton } from "@/components/dashboard/copy-yesterday-button";
 import { buildWeek, weekStart } from "@/components/dashboard/week";
@@ -17,6 +19,8 @@ import { getActivitySummary } from "@/server/services/activity";
 import { getMascotMessage, getStreak } from "@/server/services/engagement";
 import { getDailyTotals, getDaySummary } from "@/server/services/nutrition";
 import { getCurrentWeight } from "@/server/services/profile";
+import { suggestMealId } from "@/server/services/logging";
+import { getSuggestions } from "@/server/services/suggestions";
 import { getWaterSummary } from "@/server/services/water";
 import { getWeightTrend } from "@/server/services/weight";
 import { cn } from "@/lib/utils";
@@ -26,18 +30,32 @@ export const metadata: Metadata = { title: "Heute" };
 export default async function TodayPage() {
   const ctx = await getServiceContext();
   const today = todayInTimezone(ctx.timezone);
-  const [day, yesterday, message, streak, water, activity, trend, weight, weekRows, user] = await Promise.all([
-    getDaySummary(ctx, today),
-    getDaySummary(ctx, addDays(today, -1)),
-    getMascotMessage(ctx),
-    getStreak(ctx),
-    getWaterSummary(ctx, today),
-    getActivitySummary(ctx, today),
-    getWeightTrend(ctx, { from: addDays(today, -30), to: today }),
-    getCurrentWeight(ctx),
-    getDailyTotals(ctx, weekStart(today), today),
-    getCurrentUser(),
-  ]);
+  const hour = hourInTimezone(ctx.timezone);
+  // Milo and "Passt noch" read the same data as the page, so each of these is queried only once.
+  const dayQuery = getDaySummary(ctx, today);
+  const streakQuery = getStreak(ctx);
+  const trendQuery = getWeightTrend(ctx, { from: addDays(today, -30), to: today });
+  const suggestionQuery = dayQuery.then(async (summary) => {
+    const meals = summary.meals.filter((m) => !m.meal.isArchived).map((m) => m.meal);
+    const mealId = suggestMealId(meals, hour) ?? meals[0]?.id;
+    const meal = meals.find((m) => m.id === mealId);
+    if (!meal) return null;
+    return { meal, suggestions: await getSuggestions(ctx, { date: today, mealId: meal.id }, dayQuery) };
+  });
+  const [day, yesterday, message, streak, water, activity, trend, weight, weekRows, user, fits] =
+    await Promise.all([
+      dayQuery,
+      getDaySummary(ctx, addDays(today, -1)),
+      getMascotMessage(ctx, { day: dayQuery, streak: streakQuery, trend: trendQuery }),
+      streakQuery,
+      getWaterSummary(ctx, today),
+      getActivitySummary(ctx, today),
+      trendQuery,
+      getCurrentWeight(ctx),
+      getDailyTotals(ctx, weekStart(today), today),
+      getCurrentUser(),
+      suggestionQuery,
+    ]);
   const targets = day.targets;
   const geometry = computeDayBand({
     meals: day.meals.map(({ meal, totals }) => ({ id: meal.id, label: meal.name, kcal: totals.kcal })),
@@ -50,7 +68,6 @@ export default async function TodayPage() {
     targets?.calories ?? null,
   );
 
-  const hour = hourInTimezone(ctx.timezone);
   const greeting = hour < 5 ? "Gute Nacht" : hour < 11 ? "Guten Morgen" : hour < 18 ? "Hallo" : "Guten Abend";
   const firstName = user?.name?.trim().split(/\s+/)[0];
   const weightEntries = Object.fromEntries(
@@ -67,12 +84,12 @@ export default async function TodayPage() {
         href="/achievements"
         aria-label={`${streak.current} Tage in Folge geloggt`}
         className={cn(
-          "focus-ring h-11 items-center gap-1.5 rounded-control px-2.5 text-body-sm font-semibold text-muted-foreground hover:bg-accent hover:text-foreground",
+          "h-11 items-center gap-1.5 rounded-control px-2.5 text-body-sm font-semibold text-muted-foreground focus-ring hover:bg-accent hover:text-foreground",
           className,
         )}
       >
         <Flame aria-hidden className="size-4" />
-        <span className="tabular text-foreground">{streak.current}</span>
+        <span className="text-foreground tabular">{streak.current}</span>
         <span className="hidden font-medium lg:inline">{streak.current === 1 ? "Tag" : "Tage"} in Folge</span>
       </Link>
     );
@@ -100,16 +117,25 @@ export default async function TodayPage() {
             <Link
               href="/scan"
               aria-label="Barcode scannen"
-              className="focus-ring flex size-11 items-center justify-center rounded-control bg-secondary text-foreground hover:bg-accent lg:hidden"
+              className="flex size-11 items-center justify-center rounded-control bg-secondary text-foreground focus-ring hover:bg-accent lg:hidden"
             >
               <ScanBarcode aria-hidden className="size-5" />
             </Link>
           </div>
         </header>
-        <WeekStrip className="lg:w-[22rem]" days={week} selected={today} today={today} todayHref={`/diary/${today}`} />
+        <WeekStrip
+          className="lg:w-[22rem]"
+          days={week}
+          selected={today}
+          today={today}
+          todayHref={`/diary/${today}`}
+        />
       </div>
 
-      <section aria-label="Kalorien und Makros" className="mt-6 grid gap-5 lg:mt-12 lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-end lg:gap-x-10 lg:gap-y-7">
+      <section
+        aria-label="Kalorien und Makros"
+        className="mt-6 grid gap-5 lg:mt-12 lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-end lg:gap-x-10 lg:gap-y-7"
+      >
         <BandBalance geometry={geometry} />
         <Tagesband
           geometry={geometry}
@@ -121,7 +147,7 @@ export default async function TodayPage() {
         ) : (
           <p className="text-body-sm text-muted-foreground">
             Noch kein Kalorienziel.{" "}
-            <Link className="focus-ring rounded-xs text-primary-strong underline" href="/settings/goals">
+            <Link className="rounded-xs text-primary-strong underline focus-ring" href="/settings/goals">
               Ziel festlegen
             </Link>
           </p>
@@ -131,7 +157,7 @@ export default async function TodayPage() {
       <div className="mt-section grid grid-cols-[minmax(0,1fr)] gap-y-section lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-12 lg:gap-y-0">
         {firstRun && milo}
         <div className="flex min-w-0 flex-col gap-section lg:col-start-1 lg:row-span-2 lg:row-start-1">
-          {/* Free text entry mounts here, directly above the meals it fills. */}
+          <QuickEntryField date={today} />
           <Section
             title="Mahlzeiten"
             action={
@@ -140,7 +166,7 @@ export default async function TodayPage() {
               ) : (
                 <Link
                   href={`/diary/${today}`}
-                  className="focus-ring -my-3 flex min-h-11 items-center rounded-sm text-body-sm font-medium text-primary-strong hover:underline"
+                  className="-my-3 flex min-h-11 items-center rounded-sm text-body-sm font-medium text-primary-strong focus-ring hover:underline"
                 >
                   Tagebuch öffnen
                 </Link>
@@ -153,7 +179,9 @@ export default async function TodayPage() {
 
         {!firstRun && milo}
         <div className="flex min-w-0 flex-col gap-section lg:col-start-2 lg:row-start-1">
-          {/* Suggestions for the remaining budget ("Passt noch") mount here. */}
+          {fits && (
+            <PasstNoch suggestions={fits.suggestions} mealId={fits.meal.id} mealName={fits.meal.name} />
+          )}
           <Section title="Wasser, Aktivität, Gewicht">
             <BodyList
               today={today}
