@@ -58,6 +58,8 @@ describe("meal logging", () => {
 
     const picks = await getQuickPicks(ctx);
     expect(picks[0]).toMatchObject({ id: a.id, section: "recent" });
+    // The row names the amount the plus will log, not the default serving.
+    expect(picks[0].repeat).toEqual({ label: "150 g", grams: 150 });
 
     const res = await searchFoods(ctx, "skyr", { includeExternal: false });
     expect(res.items[0].id).toBe(a.id);

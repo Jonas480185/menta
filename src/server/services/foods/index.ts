@@ -1,4 +1,5 @@
 import { and, desc, eq, inArray, or, sql } from "drizzle-orm";
+import { formatQuantityDe } from "@/domain/food/units";
 import type { ServiceContext } from "@/server/context";
 import type { DbOrTx } from "@/server/db/create";
 import { externalLookupCache, favoriteFoods, foods, foodServings, foodUsage } from "@/server/db/schema";
@@ -26,6 +27,8 @@ export interface FoodListItem {
   per100: { kcal: number; proteinG: number; carbsG: number; fatG: number };
   basis: "g" | "ml";
   serving: { id: string; label: string; grams: number } | null;
+  /** What the one tap add would log, so a row shows the same amount it adds. */
+  repeat?: { label: string; grams: number };
 }
 
 export interface FoodForUser extends FoodDetails {
@@ -171,7 +174,37 @@ export async function getQuickPicks(ctx: ServiceContext, limit = 8): Promise<Foo
   ] as const) {
     for (const { id } of list) if (!section.has(id)) section.set(id, s);
   }
-  return toListItems(ctx.db, [...section.keys()], (id) => section.get(id)!);
+  const items = await toListItems(ctx.db, [...section.keys()], (id) => section.get(id)!);
+  return withRepeatPortions(ctx, items);
+}
+
+async function withRepeatPortions(ctx: ServiceContext, items: FoodListItem[]): Promise<FoodListItem[]> {
+  if (!items.length) return items;
+  const ids = items.map((i) => i.id);
+  const [usage, servings] = await Promise.all([
+    ctx.db
+      .select()
+      .from(foodUsage)
+      .where(and(eq(foodUsage.userId, ctx.userId), inArray(foodUsage.foodId, ids))),
+    ctx.db.select().from(foodServings).where(inArray(foodServings.foodId, ids)),
+  ]);
+  const lastBy = new Map(usage.map((u) => [u.foodId, u]));
+  return items.map((item) => {
+    const own = servings.filter((s) => s.foodId === item.id);
+    const last = lastBy.get(item.id);
+    const { servingId, quantity } = quickPortion({
+      servings: own,
+      lastUsage: last ? { servingId: last.lastServingId, quantity: last.lastQuantity, mealId: last.lastMealId } : null,
+    });
+    const serving = own.find((s) => s.id === servingId);
+    const grams = quantity * (serving?.grams ?? 100);
+    const label = !serving
+      ? `${formatQuantityDe(grams)} ${item.basis}`
+      : quantity === 1
+        ? serving.label
+        : `${formatQuantityDe(quantity)} × ${serving.label}`;
+    return { ...item, repeat: { label, grams } };
+  });
 }
 
 export async function listFavorites(ctx: ServiceContext): Promise<FoodListItem[]> {

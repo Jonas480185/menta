@@ -5,10 +5,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-import { AddButton, FoodRow, foodListClasses } from "@/components/foods/food-row";
+import { AddButton, FoodRow } from "@/components/foods/food-row";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
+import { ruledList } from "@/components/ui/tokens";
 import { parseQuickEntry } from "@/domain/quick-entry/parse";
 import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -183,9 +184,10 @@ export function LogSearch({
             {bySection(items).map((group, index) => (
               <section key={`${group.section}-${index}`} aria-label={SECTION_LABEL[group.section]}>
                 <h2 className="pb-1.5 text-overline text-muted-foreground">{SECTION_LABEL[group.section]}</h2>
-                <ul className={foodListClasses}>
+                <ul className={ruledList}>
                   {group.items.map((item) => {
-                    const s = item.serving;
+                    // Recent foods show the portion the plus adds, everything else its default serving.
+                    const s = item.repeat ?? item.serving;
                     const kcal = s ? (item.per100.kcal * s.grams) / 100 : item.per100.kcal;
                     return (
                       <FoodRow
