@@ -11,7 +11,7 @@ import { WeekStrip } from "@/components/dashboard/week-strip";
 import { WaterCard } from "@/components/water";
 import { ActivityCard } from "@/components/activity";
 import { WeightSummaryCard } from "@/components/weight/weight-summary-card";
-import { addDays, todayInTimezone } from "@/lib/dates";
+import { addDays, hourInTimezone, todayInTimezone } from "@/lib/dates";
 import { formatDateLong, formatNumber } from "@/lib/format";
 import { getCurrentUser, getServiceContext } from "@/server/auth/context";
 import { getActivitySummary } from "@/server/services/activity";
@@ -46,7 +46,7 @@ export default async function TodayPage() {
     t?.calories ?? null,
   );
 
-  const hour = Number(new Intl.DateTimeFormat("de-DE", { hour: "numeric", hourCycle: "h23", timeZone: ctx.timezone }).format(new Date()));
+  const hour = hourInTimezone(ctx.timezone);
   const greeting = hour < 5 ? "Gute Nacht" : hour < 11 ? "Guten Morgen" : hour < 18 ? "Hallo" : "Guten Abend";
   const firstName = user?.name?.trim().split(/\s+/)[0];
 

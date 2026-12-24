@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/page-header";
 import { LogMealSwitch } from "@/components/logging/log-meal-switch";
 import { LogSearch } from "@/components/logging/log-search";
-import { ISO_DATE_RE, todayInTimezone } from "@/lib/dates";
+import { ISO_DATE_RE, hourInTimezone, todayInTimezone } from "@/lib/dates";
 import { formatRelativeDay } from "@/lib/format";
 import { getServiceContext } from "@/server/auth/context";
 import { getQuickPicks } from "@/server/services/foods";
@@ -16,7 +16,7 @@ export default async function LogPage({ searchParams }: PageProps<"/log">) {
   const today = todayInTimezone(ctx.timezone);
   const date = typeof sp.date === "string" && ISO_DATE_RE.test(sp.date) ? sp.date : today;
   const meals = await listMeals(ctx);
-  const hour = Number(new Intl.DateTimeFormat("de-DE", { hour: "numeric", timeZone: ctx.timezone }).format(new Date()));
+  const hour = hourInTimezone(ctx.timezone);
   const mealId =
     (typeof sp.meal === "string" && meals.find((m) => m.id === sp.meal)?.id) || suggestMealId(meals, hour) || meals[0].id;
   const quickPicks = await getQuickPicks(ctx, 10);
