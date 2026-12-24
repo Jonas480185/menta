@@ -11,15 +11,16 @@
 
 ## Today (the reference screen)
 
-1. Header: "Heute" (desktop: greeting) with the date below, streak, scan button (mobile).
-2. Week strip: seven small upright bands (desktop: right of the header, with the streak on the same
-   baseline). Days still to come have no track; an empty track means nothing was logged.
+1. Header: "Heute" (desktop: greeting) with the date below, streak (desktop: in the date line),
+   scan button (mobile).
+2. Week strip: seven small upright bands (desktop: right of the header). Days still to come have no track; an empty track means nothing was logged.
 3. Balance, band (with its legend), macro meters. On desktop the meters sit beside the number and
    the band spans the full width.
 4. Left column: meals as a plain list, named as in the band. The free text entry belongs directly
    above this list.
-5. Right column: Milo, then suggestions for the remaining budget, then water, activity and weight as
-   one list with one action per row.
+5. Right column: suggestions for the remaining budget, then water, activity and weight as one list
+   with one action per row, then Milo. Both column headings share a baseline whether or not he has
+   something to say.
 6. On phones the order is meals, Milo, the rest. Only the first-run greeting sits above the meals.
 
 ## Patterns
@@ -33,6 +34,7 @@
   are never cut off.
 - **Week, review, food detail** reuse the band grammar: track, fill, target mark, orange past it.
 - **Milo** speaks in one line with at most one link; he is not decoration.
+- **Not found and error** screens use `FallbackScreen`: centred, Milo, one sentence, the way out.
 
 ## Do not
 

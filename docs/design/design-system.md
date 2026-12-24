@@ -51,7 +51,7 @@ space above a heading than below it.
 **Colour.** Neutrals are `background`, `card`, `surface-inset`, `secondary`, `accent`, `border`,
 `muted-foreground`. Band tokens: `band-1` and `band-2` (eaten, alternating), `band-over-1` and
 `band-over-2`, `band-ink` (labels on filled segments), `band-free` (empty track, also used for thin
-meters), `band-mark` (target line).
+meters), `band-mark` (target line), `protein-deep` / `carbs-deep` / `fat-deep` (past a macro target).
 
 ## Primitives (`src/components/ui`)
 
@@ -90,11 +90,12 @@ Behaviour to rely on:
 - Activity extends the band: hatched zone, dashed base target, axis "Ziel 2.200 + 488 Aktivität".
 - Every segment is at least 7 % wide (`minShare`, about 24 px on a phone) so it reads as a block,
   not a divider. On a full day (97 % or more) a leftover too small for that is not drawn.
-- A segment shows name and calories, or nothing. Never a number alone. Default meal names have a
-  short form for narrow segments ("Früh", "Mittag", "Abend"). `segmentLabel` decides from the share
-  and an estimated text width; container queries apply it at the actual band width.
-- Every unlabelled segment is named with its calories in the legend row under the band, in band
-  order. Legend entries link like their segment and give small segments a 44 px target.
+- A segment shows its full name and calories, or its position number in the day. Names are never
+  abbreviated. `segmentLabel` decides from the share and an estimated text width; container queries
+  apply it at the actual band width (350 px is the band on a 390 px phone).
+- Numbered segments are named in the legend directly under the band, above the axis: a swatch in the
+  segment's exact colour with the same number, then name and calories. Entries link like their
+  segment with a 44 px target that adds no space between wrapped rows.
 - The target mark appears only when something continues past it (over target, or activity budget).
   Otherwise the end of the band is the target.
 - Over target the axis keeps "x gegessen" beside the target label, stacked when the mark is far left.
@@ -103,3 +104,7 @@ Behaviour to rely on:
   lists the meals.
 - `BandTrack` is decorative (`aria-hidden`): the numbers next to it must say the same. With
   `highlightId` it shows that one meal on a plain track. Do not stack tracks as a list legend.
+- Upright tracks keep at least 15 % (6 px in the week strip) past the mark when over, so the mark
+  always separates green from orange.
+- `MacroMeters` use the same grammar: over the target the track spans the value, a tick marks the
+  target, the rest is `protein-deep` / `carbs-deep` / `fat-deep`, and "+x g" says it without colour.
