@@ -35,5 +35,5 @@ test("signup → onboarding → log food → change portion → persists after r
 
   await page.reload();
   await page.goto(`/diary/${today}`);
-  await expect(page.getByRole("link", { name: /Haferflocken/ })).toContainText("3 ×");
+  await expect(page.getByRole("link", { name: /Haferflocken/ })).toContainText("300 g");
 });
