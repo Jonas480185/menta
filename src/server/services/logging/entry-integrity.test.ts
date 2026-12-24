@@ -1,7 +1,8 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
 import { createTestDb, createTestUser } from "@/test/db";
 import { createTestFood } from "@/test/factories";
+import { resetEnvCache } from "@/lib/env";
 import type { Db } from "@/server/db/create";
 import { foods, mealEntries } from "@/server/db/schema";
 import { addEntry, copyEntries, deleteEntry, restoreEntry, updateEntry } from "@/server/services/logging";
@@ -11,6 +12,9 @@ import { getFoodForUser, quickPortion, searchFoods, lookupBarcode } from "@/serv
 const DATE = "2026-03-10";
 let db: Db;
 beforeAll(async () => {
+  // Barcode lookups must not leave the machine.
+  vi.stubEnv("FOOD_EXTERNAL_PROVIDERS_ENABLED", "false");
+  resetEnvCache();
   db = await createTestDb();
 });
 
