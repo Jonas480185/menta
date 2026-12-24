@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { PageHeader } from "@/components/ui/page-header";
 import { WaterPanel } from "@/components/water";
-import { ISO_DATE_RE, addDays, todayInTimezone, type IsoDate } from "@/lib/dates";
+import { isIsoDate, addDays, todayInTimezone, type IsoDate } from "@/lib/dates";
 import { formatDateLong, formatRelativeDay } from "@/lib/format";
 import { requireOnboardedContext } from "@/server/auth/context";
 import { getActivitySummary } from "@/server/services/activity";
@@ -21,7 +21,7 @@ import { getWaterSummary } from "@/server/services/water";
 export const metadata: Metadata = { title: "Aktivität" };
 
 function resolveDate(raw: string | undefined, today: IsoDate): IsoDate {
-  return raw && ISO_DATE_RE.test(raw) ? raw : today;
+  return raw && isIsoDate(raw) ? raw : today;
 }
 
 export default async function ActivityPage({

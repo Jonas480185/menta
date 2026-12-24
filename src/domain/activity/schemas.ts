@@ -1,4 +1,4 @@
-import { ISO_DATE_RE } from "@/lib/dates";
+import { isIsoDate } from "@/lib/dates";
 import { z } from "@/lib/zod";
 import { MET_ACTIVITIES } from "./met";
 import { ACTIVITY_SOURCES, ACTIVITY_TYPES } from "./types";
@@ -19,7 +19,7 @@ export const ACTIVITY_LIMITS = {
   note: { max: 200 },
 } as const;
 
-export const IsoDateSchema = z.string().regex(ISO_DATE_RE, "Ungültiges Datum.");
+export const IsoDateSchema = z.string().refine(isIsoDate, "Ungültiges Datum.");
 
 const metKeys = MET_ACTIVITIES.map((a) => a.key) as [string, ...string[]];
 

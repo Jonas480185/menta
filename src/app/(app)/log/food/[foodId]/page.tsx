@@ -3,7 +3,7 @@ import { and, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/ui/page-header";
 import { LogFoodForm } from "@/components/logging/log-food-form";
-import { ISO_DATE_RE, hourInTimezone, todayInTimezone } from "@/lib/dates";
+import { isIsoDate, hourInTimezone, todayInTimezone } from "@/lib/dates";
 import { isAppError } from "@/lib/errors";
 import { getServiceContext } from "@/server/auth/context";
 import { mealEntries } from "@/server/db/schema";
@@ -30,7 +30,7 @@ export default async function LogFoodPage({ params, searchParams }: PageProps<"/
         .from(mealEntries)
         .where(and(eq(mealEntries.id, entryParam), eq(mealEntries.userId, ctx.userId)))
     : [];
-  const date = entry?.date ?? (typeof sp.date === "string" && ISO_DATE_RE.test(sp.date) ? sp.date : today);
+  const date = entry?.date ?? (typeof sp.date === "string" && isIsoDate(sp.date) ? sp.date : today);
   const hour = hourInTimezone(ctx.timezone);
   const mealId =
     entry?.mealId ??
