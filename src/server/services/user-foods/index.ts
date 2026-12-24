@@ -73,13 +73,19 @@ function rowValues(ctx: ServiceContext, input: z.output<typeof userFoodSchema>) 
   };
 }
 
+/**
+ * Writes the two servings of a custom food, updating existing rows in place: diary entries, recipe
+ * ingredients and "last portion" point at serving ids and would lose them on delete and re-insert.
+ */
 async function writeServings(ctx: ServiceContext, foodId: string, input: z.output<typeof userFoodSchema>) {
-  await ctx.db.delete(foodServings).where(eq(foodServings.foodId, foodId));
-  const base = `100 ${input.basis}`;
-  await ctx.db.insert(foodServings).values([
-    { foodId, label: input.servingLabel, amount: 1, unit: "serving", grams: input.servingGrams, isDefault: true, sortOrder: 0 },
-    { foodId, label: base, amount: 100, unit: input.basis, grams: 100, isDefault: false, sortOrder: 1 },
-  ]);
+  const portion = { label: input.servingLabel, amount: 1, unit: "serving", grams: input.servingGrams, isDefault: true, sortOrder: 0 };
+  const base = { label: `100 ${input.basis}`, amount: 100, unit: input.basis, grams: 100, isDefault: false, sortOrder: 1 };
+  const current = await ctx.db.select().from(foodServings).where(eq(foodServings.foodId, foodId));
+  for (const values of [portion, base]) {
+    const match = current.find((s) => (s.unit === "serving") === (values.unit === "serving"));
+    if (match) await ctx.db.update(foodServings).set(values).where(eq(foodServings.id, match.id));
+    else await ctx.db.insert(foodServings).values({ ...values, foodId });
+  }
 }
 
 export async function createUserFood(ctx: ServiceContext, raw: UserFoodInput) {
