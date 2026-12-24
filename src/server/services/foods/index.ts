@@ -57,6 +57,21 @@ export async function getFoodForUser(ctx: ServiceContext, id: string): Promise<F
   };
 }
 
+/**
+ * Portion for a one-tap repeat: the last one used, else one default serving. A null serving id in
+ * the last usage means the amount was entered in units of 100 g/ml, not in servings.
+ */
+export function quickPortion(food: Pick<FoodForUser, "servings" | "lastUsage">): {
+  servingId: string | null;
+  quantity: number;
+} {
+  const last = food.lastUsage;
+  if (last && (last.servingId === null || food.servings.some((s) => s.id === last.servingId))) {
+    return { servingId: last.servingId, quantity: last.quantity ?? 1 };
+  }
+  return { servingId: food.servings.find((s) => s.isDefault)?.id ?? null, quantity: 1 };
+}
+
 export async function toggleFavorite(ctx: ServiceContext, foodId: string): Promise<boolean> {
   await getFoodForUser(ctx, foodId);
   const deleted = await ctx.db
