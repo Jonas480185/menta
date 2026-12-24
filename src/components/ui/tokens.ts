@@ -162,6 +162,5 @@ export const menuItem = [
 export const overlayScrim =
   "fixed inset-0 z-50 bg-overlay data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out";
 
-/** Card surface: elevation level 1: soft shadow in light, hairline border in dark. */
-export const cardSurface =
-  "rounded-card border border-transparent bg-card text-card-foreground shadow-sm dark:border-border";
+/** Card surface: a hairline, no drop shadow. Use only where content needs to be set apart. */
+export const cardSurface = "rounded-card bg-card text-card-foreground shadow-sm";

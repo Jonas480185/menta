@@ -102,7 +102,7 @@ function SegmentedControl<T extends string = string>({
         role="radiogroup"
         data-slot="segmented-control"
         className={cn(
-          "relative inline-flex items-center gap-0.5 rounded-lg bg-surface-inset p-1",
+          "relative inline-flex items-center gap-0.5 rounded-control bg-surface-inset p-1",
           size === "md" ? "h-11" : "h-9",
           block && "flex w-full",
           className,
@@ -127,7 +127,7 @@ function SegmentedControl<T extends string = string>({
               onClick={() => select(option.value)}
               onKeyDown={(event) => onKeyDown(event, index)}
               className={cn(
-                "relative isolate inline-flex h-full min-w-11 cursor-pointer items-center justify-center rounded-md px-3.5 font-medium whitespace-nowrap tabular",
+                "relative isolate inline-flex h-full min-w-11 cursor-pointer items-center justify-center rounded-sm px-3.5 font-medium whitespace-nowrap tabular",
                 "text-muted-foreground transition-colors duration-150 hover:text-foreground",
                 "disabled:cursor-not-allowed disabled:opacity-40 data-[state=on]:text-foreground",
                 "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -141,7 +141,7 @@ function SegmentedControl<T extends string = string>({
                   layoutId="segmented-thumb"
                   aria-hidden="true"
                   transition={spring.snappy}
-                  className="absolute inset-0 -z-10 rounded-md bg-card shadow-sm dark:bg-surface-3"
+                  className="absolute inset-0 -z-10 rounded-sm bg-card shadow-sm dark:bg-surface-3"
                 />
               )}
               {option.label}

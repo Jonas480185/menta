@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 import { formatNumber, NBSP } from "@/lib/format";
 
-import { cardSurface, toneSoft, toneStrong, type Tone } from "./tokens";
+import { cardSurface, toneStrong, type Tone } from "./tokens";
 
 export interface StatDelta {
   /** Signed change, e.g. -0.4 (kg). */
@@ -39,7 +39,7 @@ function StatTile({
   decimals = 0,
   delta,
   icon,
-  tone = "primary",
+  tone = "muted",
   hint,
   size = "md",
   className,
@@ -62,11 +62,7 @@ function StatTile({
         {icon && (
           <span
             aria-hidden="true"
-            className={cn(
-              "flex size-7 shrink-0 items-center justify-center rounded-sm [&_svg:not([class*='size-'])]:size-4",
-              toneSoft[tone],
-              toneStrong[tone],
-            )}
+            className={cn("flex shrink-0 [&_svg:not([class*='size-'])]:size-4", toneStrong[tone])}
           >
             {icon}
           </span>
@@ -81,6 +77,36 @@ function StatTile({
       </p>
       {delta && <DeltaIndicator {...delta} />}
       {hint && <p className="text-caption text-muted-foreground">{hint}</p>}
+    </div>
+  );
+}
+
+export interface StatProps extends Omit<React.ComponentProps<"div">, "children"> {
+  label: React.ReactNode;
+  /** Numbers are formatted de-DE; `null` renders an en dash. */
+  value: number | string | null;
+  unit?: string;
+  decimals?: number;
+  /** Extra line below the value. */
+  hint?: React.ReactNode;
+}
+
+/** A labelled number without a box. Put several in a row or column and let spacing separate them. */
+function Stat({ label, value, unit, decimals = 0, hint, className, ...props }: StatProps) {
+  return (
+    <div data-slot="stat" className={cn("min-w-0", className)} {...props}>
+      <p className="text-caption text-muted-foreground">{label}</p>
+      <p className="mt-1 flex flex-wrap items-baseline gap-x-1">
+        <span className="numeric text-stat-sm text-foreground">
+          {value === null
+            ? "–"
+            : typeof value === "number"
+              ? formatNumber(value, { maxFractionDigits: decimals, minFractionDigits: decimals })
+              : value}
+        </span>
+        {unit && value !== null && <span className="text-body-sm text-muted-foreground">{unit}</span>}
+      </p>
+      {hint && <p className="mt-0.5 text-caption text-muted-foreground">{hint}</p>}
     </div>
   );
 }
@@ -109,4 +135,4 @@ function DeltaIndicator({ value, unit, decimals = 1, goodDirection = "up", label
   );
 }
 
-export { DeltaIndicator, StatTile };
+export { DeltaIndicator, Stat, StatTile };

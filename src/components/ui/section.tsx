@@ -11,7 +11,10 @@ export interface SectionProps extends Omit<React.ComponentProps<"section">, "tit
   as?: "h2" | "h3";
 }
 
-/** Vertical content group with an optional heading row. Spacing rhythm: 12 px head → body. */
+/**
+ * A page section: heading row, then content straight on the page surface (no wrapping card).
+ * Separate sections with `gap-section`; inside, rows come as a grouped list with hairlines.
+ */
 function Section({
   title,
   description,

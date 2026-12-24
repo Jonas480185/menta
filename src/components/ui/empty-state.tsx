@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 
 export interface EmptyStateProps extends Omit<React.ComponentProps<"div">, "title"> {
-  /** Lucide icon shown in a soft circle. Ignored when `illustration` is set. */
+  /** Lucide icon above the title. Ignored when `illustration` is set. */
   icon?: React.ReactNode;
   /** Larger visual, e.g. `<Milo mood="curious" />`. */
   illustration?: React.ReactNode;
@@ -44,10 +44,8 @@ function EmptyState({
         <div
           aria-hidden="true"
           className={cn(
-            "flex items-center justify-center rounded-full bg-primary-soft text-primary-strong",
-            size === "md"
-              ? "size-14 [&_svg:not([class*='size-'])]:size-7"
-              : "size-11 [&_svg:not([class*='size-'])]:size-5",
+            "flex items-center justify-center text-muted-foreground",
+            size === "md" ? "[&_svg:not([class*='size-'])]:size-8" : "[&_svg:not([class*='size-'])]:size-6",
           )}
         >
           {icon}

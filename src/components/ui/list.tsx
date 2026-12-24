@@ -4,32 +4,41 @@ import { useId } from "react";
 
 import { cn } from "@/lib/utils";
 
-import { cardSurface, focusRingInset, toneSoft, toneStrong, type Tone } from "./tokens";
+import { cardSurface, focusRingInset, toneStrong, type Tone } from "./tokens";
 
 export interface ListGroupProps extends Omit<React.ComponentProps<"div">, "title"> {
   /** Small heading above the group ("Allgemein", "Zuletzt verwendet"). */
   title?: React.ReactNode;
   /** Explanatory text below the group. */
   footer?: React.ReactNode;
+  /**
+   * `card` (default) is a raised surface for settings-like groups. `plain` sits directly on the
+   * page between two hairlines, for content lists.
+   */
+  variant?: "card" | "plain";
 }
 
-/** iOS-style grouped list: rounded card with hairline separators. Children: `ListItem`s. */
-function ListGroup({ title, footer, className, children, ...props }: ListGroupProps) {
+/** Grouped list with hairline separators. Children: `ListItem`s. */
+function ListGroup({ title, footer, variant = "card", className, children, ...props }: ListGroupProps) {
+  const plain = variant === "plain";
   const titleId = useId();
   return (
     <div data-slot="list-group" className={cn("flex flex-col gap-2", className)} {...props}>
       {title && (
-        <h3 id={titleId} className="px-4 text-overline text-muted-foreground uppercase">
+        <h3 id={titleId} className={cn("text-overline text-muted-foreground", !plain && "px-4")}>
           {title}
         </h3>
       )}
       <ul
         aria-labelledby={title ? titleId : undefined}
-        className={cn(cardSurface, "divide-y divide-border overflow-hidden")}
+        className={cn(
+          "divide-y divide-border",
+          plain ? "border-y border-border [&_[data-slot=list-item]>*:first-child]:px-0" : cn(cardSurface, "overflow-hidden"),
+        )}
       >
         {children}
       </ul>
-      {footer && <p className="px-4 text-caption text-muted-foreground">{footer}</p>}
+      {footer && <p className={cn("text-caption text-muted-foreground", !plain && "px-4")}>{footer}</p>}
     </div>
   );
 }
@@ -135,15 +144,14 @@ export interface ListItemIconProps extends React.ComponentProps<"span"> {
   tone?: Tone;
 }
 
-/** Tinted rounded icon well for list rows. */
-function ListItemIcon({ tone = "primary", className, ...props }: ListItemIconProps) {
+/** Leading icon for list rows, in the text colour unless a data tone says what it stands for. */
+function ListItemIcon({ tone = "muted", className, ...props }: ListItemIconProps) {
   return (
     <span
       data-slot="list-item-icon"
       aria-hidden="true"
       className={cn(
-        "flex size-9 items-center justify-center rounded-sm [&_svg:not([class*='size-'])]:size-5",
-        toneSoft[tone],
+        "flex size-6 items-center justify-center [&_svg:not([class*='size-'])]:size-5",
         toneStrong[tone],
         className,
       )}

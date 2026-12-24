@@ -21,8 +21,8 @@ const buttonVariants = cva(
         /** Mint fill with ink text: one per view. */
         primary: "bg-primary text-primary-foreground shadow-xs hover:bg-primary/90",
         secondary: "bg-secondary text-secondary-foreground hover:bg-accent",
-        /** Mint-tinted, e.g. the "+" add buttons in meal cards. */
-        soft: "bg-primary-soft text-primary-strong hover:bg-primary-soft/70",
+        /** Secondary action: neutral surface, mint label. Mint fills are kept for the one primary. */
+        soft: "bg-secondary text-primary-strong hover:bg-primary-soft",
         outline: "border border-border-strong bg-transparent text-foreground hover:bg-accent",
         ghost: "bg-transparent text-foreground hover:bg-accent",
         destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",

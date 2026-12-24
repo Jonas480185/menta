@@ -68,26 +68,27 @@ const COLOR_GROUPS: Array<{ title: string; tokens: string[] }> = [
 
 /** Literal class names so Tailwind generates them. */
 const TYPE_SCALE = [
+  ["text-hero numeric", "hero · 60", "1.021"],
   ["text-display numeric", "display · 40→48", "1.620 kcal"],
   ["text-title", "title · 28", "Heute"],
-  ["text-heading", "heading · 20", "Mahlzeiten"],
-  ["text-headline", "headline · 17", "Haferflocken mit Beeren"],
+  ["text-heading", "heading · 18", "Mahlzeiten"],
+  ["text-headline", "headline · 16", "Haferflocken mit Beeren"],
   ["text-body", "body · 16", "Zahlen sind die Helden, Essen wird nie bewertet."],
   ["text-body-sm", "body-sm · 14", "80 g · 1 Portion · Frühstück"],
   ["text-caption", "caption · 12", "kcal übrig"],
-  ["text-overline uppercase text-muted-foreground", "overline · 12", "Makros"],
+  ["text-overline text-muted-foreground", "overline · 13", "Makros"],
   ["text-stat numeric", "stat · 32", "83,4 kg"],
   ["text-stat-sm numeric", "stat-sm · 20", "92 / 140 g"],
 ] as const;
 
 const RADII = [
-  ["rounded-xs", "xs · 6"],
-  ["rounded-sm", "sm · 10"],
-  ["rounded-md", "md / control · 12"],
-  ["rounded-lg", "lg · 16"],
-  ["rounded-card", "xl / card · 20"],
-  ["rounded-2xl", "2xl · 24"],
-  ["rounded-sheet", "3xl / sheet · 28"],
+  ["rounded-xs", "xs · 4"],
+  ["rounded-sm", "sm · 8"],
+  ["rounded-md", "md · 10"],
+  ["rounded-lg", "lg / control · 12"],
+  ["rounded-card", "xl / card · 16"],
+  ["rounded-2xl", "2xl · 20"],
+  ["rounded-sheet", "3xl / sheet · 24"],
   ["rounded-full", "full"],
 ] as const;
 
@@ -110,7 +111,7 @@ function ColorPanel({ theme }: { theme: "light" | "dark" }) {
         "bg-background text-foreground rounded-card border-border grid gap-6 border p-5",
       )}
     >
-      <p className="text-overline text-muted-foreground uppercase">
+      <p className="text-overline text-muted-foreground">
         {theme === "light" ? "Hell" : "Dunkel"}
       </p>
       {COLOR_GROUPS.map((group) => (
@@ -132,7 +133,7 @@ export default function DesignSystemPage() {
     <main className="px-gutter pt-safe-offset-6 pb-safe-offset-16 mx-auto grid w-full max-w-wide gap-12">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="grid gap-1">
-          <p className="text-overline text-primary-strong uppercase">Menta · Dev</p>
+          <p className="text-overline text-primary-strong">Menta · Dev</p>
           <h1 className="text-title">Design System</h1>
           <p className="text-muted-foreground text-body-sm max-w-content">
             Alle Tokens aus <code className="font-mono">src/app/globals.css</code> in Hell und
