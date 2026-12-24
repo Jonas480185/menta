@@ -51,6 +51,11 @@ const TEXT_PAIRS: Array<[fg: string, bg: string]> = [
   ["--info", "--info-soft"],
   ["--chart-axis", "--card"],
   ["--foreground", "--selection"],
+  ["--primary-strong", "--secondary"],
+  ["--band-ink", "--band-1"],
+  ["--band-ink", "--band-2"],
+  ["--band-ink", "--band-over-1"],
+  ["--band-ink", "--band-over-2"],
   ...NUTRIENT_KEYS.flatMap((k): Array<[string, string]> => [
     [`--${k}-strong`, "--card"],
     [`--${k}-strong`, "--background"],
@@ -63,6 +68,8 @@ const TEXT_PAIRS: Array<[fg: string, bg: string]> = [
 const GRAPHIC_PAIRS: Array<[fg: string, bg: string]> = [
   ["--ring", "--background"],
   ["--ring", "--card"],
+  ["--band-mark", "--background"],
+  ["--band-mark", "--card"],
   ["--kcal", "--card"],
   ["--protein", "--card"],
   ["--fat", "--card"],
