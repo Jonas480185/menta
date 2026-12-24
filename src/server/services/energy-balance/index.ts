@@ -31,6 +31,11 @@ export interface EnergyBalanceReport {
   suggestion: TargetSuggestion;
 }
 
+export interface AcceptedTarget {
+  targetKcal: number;
+  previous: { targetKcal: number; source: GoalProfileRow["calorieSource"] };
+}
+
 const todaySchema = z.iso.date("Ungültiges Datum.");
 
 /** Missing body data is a normal state here, not an error. */
@@ -122,7 +127,7 @@ function withCalorieTarget(profile: GoalProfileRow, calorieTarget: number) {
 export async function acceptSuggestedTarget(
   ctx: ServiceContext,
   input: { targetKcal: number },
-): Promise<{ targetKcal: number }> {
+): Promise<AcceptedTarget> {
   return inTransaction(ctx, async (tx) => {
     const today = todayInTimezone(tx.timezone);
     const { suggestion } = await getEnergyBalance(tx, { today });
@@ -132,6 +137,27 @@ export async function acceptSuggestedTarget(
     }
     await upsertDefaultGoalProfile(tx, withCalorieTarget(profile, suggestion.targetKcal));
     await refreshTargetsFrom(tx, today);
-    return { targetKcal: suggestion.targetKcal };
+    return {
+      targetKcal: suggestion.targetKcal,
+      previous: { targetKcal: profile.calorieTarget, source: profile.calorieSource },
+    };
+  });
+}
+
+/**
+ * Takes an accepted suggestion back. Refused when the target has been changed since, so an old
+ * "Rückgängig" cannot overwrite a newer choice.
+ */
+export async function restoreTarget(ctx: ServiceContext, input: AcceptedTarget): Promise<void> {
+  await inTransaction(ctx, async (tx) => {
+    const profile = await getDefaultGoalProfile(tx);
+    if (!profile || profile.calorieTarget !== input.targetKcal) {
+      throw new AppError("CONFLICT", "Dein Ziel wurde inzwischen geändert. Du findest es in den Einstellungen.");
+    }
+    await upsertDefaultGoalProfile(tx, {
+      ...withCalorieTarget(profile, input.previous.targetKcal),
+      calorieSource: input.previous.source,
+    });
+    await refreshTargetsFrom(tx, todayInTimezone(tx.timezone));
   });
 }

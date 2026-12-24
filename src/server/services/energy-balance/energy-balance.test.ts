@@ -7,7 +7,7 @@ import { activities, dailyNutrition, mealEntries, weightEntries } from "@/server
 import { getDefaultGoalProfile, upsertDefaultGoalProfile } from "@/server/services/goals";
 import { getDailyTargets } from "@/server/services/nutrition";
 import { createTestDb, createTestUser } from "@/test/db";
-import { acceptSuggestedTarget, getEnergyBalance } from "./index";
+import { acceptSuggestedTarget, getEnergyBalance, restoreTarget } from "./index";
 
 let db: Db;
 beforeAll(async () => {
@@ -137,5 +137,29 @@ describe("acceptSuggestedTarget", () => {
     const ctx = await setup();
     await expect(acceptSuggestedTarget(ctx, { targetKcal: 1200 })).rejects.toMatchObject({ code: "CONFLICT" });
     expect((await getDefaultGoalProfile(ctx))?.calorieTarget).toBe(2100);
+  });
+
+  it("restores the previous target and its source", async () => {
+    const ctx = await setup();
+    const accepted = await acceptSuggestedTarget(ctx, { targetKcal: 2400 });
+    expect(accepted.previous).toEqual({ targetKcal: 2100, source: "manual" });
+
+    await restoreTarget(ctx, accepted);
+
+    expect(await getDefaultGoalProfile(ctx)).toMatchObject({ calorieTarget: 2100, calorieSource: "manual", proteinG: 160 });
+    expect((await getDailyTargets(ctx, today))?.calories).toBe(2100);
+  });
+
+  it("does not undo over a target chosen since", async () => {
+    const ctx = await setup();
+    const accepted = await acceptSuggestedTarget(ctx, { targetKcal: 2400 });
+    await upsertDefaultGoalProfile(ctx, {
+      calorieTarget: 2250,
+      calorieSource: "manual",
+      macroMode: "grams",
+      grams: { proteinG: 160, fatG: 70 },
+    });
+    await expect(restoreTarget(ctx, accepted)).rejects.toMatchObject({ code: "CONFLICT" });
+    expect((await getDefaultGoalProfile(ctx))?.calorieTarget).toBe(2250);
   });
 });
