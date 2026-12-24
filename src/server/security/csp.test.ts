@@ -1,13 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { buildCsp, createNonce } from "./csp";
 
-const directive = (csp: string, name: string) => csp.split("; ").find((d) => d.startsWith(`${name} `) || d === name);
+const directive = (csp: string, name: string) =>
+  csp.split("; ").find((d) => d.startsWith(`${name} `) || d === name);
 
 describe("buildCsp", () => {
   it("allows scripts only via self + nonce in production", () => {
     const csp = buildCsp("abc");
-    expect(directive(csp, "script-src")).toBe("script-src 'self' 'nonce-abc' 'strict-dynamic'");
-    expect(csp).not.toContain("unsafe-eval");
+    expect(directive(csp, "script-src")).toBe(
+      "script-src 'self' 'nonce-abc' 'strict-dynamic' 'wasm-unsafe-eval'",
+    );
+    // WebAssembly compilation only, never JavaScript eval.
+    expect(csp).not.toContain("'unsafe-eval'");
     expect(csp).not.toContain("upgrade-insecure-requests");
   });
 

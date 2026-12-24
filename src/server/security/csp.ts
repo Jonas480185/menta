@@ -6,12 +6,22 @@
  * - Styles: `'unsafe-inline'` is required, motion, Recharts and React write `style` attributes, which
  *   nonces cannot cover. Style injection is far less dangerous than script injection.
  * - The app loads no third-party resources: everything else is `'self'`.
+ * - `'wasm-unsafe-eval'` allows compiling WebAssembly (the barcode decoder for browsers without
+ *   BarcodeDetector). It does not permit `eval()` of JavaScript. It applies to every page because a
+ *   client-side navigation to the scanner keeps the policy of the document that was loaded first.
  * - Development needs `'unsafe-eval'` for React's error overlay / stack reconstruction.
  */
 export function buildCsp(nonce: string, { dev = false }: { dev?: boolean } = {}): string {
   const directives: [string, ...string[]][] = [
     ["default-src", "'self'"],
-    ["script-src", "'self'", `'nonce-${nonce}'`, "'strict-dynamic'", ...(dev ? ["'unsafe-eval'"] : [])],
+    [
+      "script-src",
+      "'self'",
+      `'nonce-${nonce}'`,
+      "'strict-dynamic'",
+      "'wasm-unsafe-eval'",
+      ...(dev ? ["'unsafe-eval'"] : []),
+    ],
     ["style-src", "'self'", "'unsafe-inline'"],
     ["img-src", "'self'", "blob:", "data:"],
     ["font-src", "'self'"],
