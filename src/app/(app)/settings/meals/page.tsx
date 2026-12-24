@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Page } from "@/components/shell/page";
 import { PageHeader } from "@/components/ui/page-header";
 import { MealsEditor } from "@/components/settings/meals-editor";
 import { getServiceContext } from "@/server/auth/context";
@@ -9,7 +10,7 @@ export const metadata: Metadata = { title: "Mahlzeiten" };
 export default async function MealsPage() {
   const meals = await listMeals(await getServiceContext());
   return (
-    <div className="mx-auto w-full max-w-content px-gutter py-6 lg:max-w-wide lg:px-10">
+    <Page>
       {/* Same left edge as the other settings pages, the form itself stays narrow. */}
       <div className="lg:max-w-xl">
         <PageHeader
@@ -19,6 +20,6 @@ export default async function MealsPage() {
         />
         <MealsEditor meals={meals.map((m) => ({ id: m.id, name: m.name }))} />
       </div>
-    </div>
+    </Page>
   );
 }

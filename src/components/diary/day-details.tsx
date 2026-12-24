@@ -1,9 +1,7 @@
 import { ChevronDown } from "lucide-react";
 
 import type { DetailNutrient } from "@/domain/diary";
-import { formatNumber, NBSP } from "@/lib/format";
-
-const grams = (value: number) => `${formatNumber(value, { maxFractionDigits: 1 })}${NBSP}g`;
+import { formatGrams, formatNumber } from "@/lib/format";
 
 /** Fiber, sugar, saturated fat and salt of the day, folded away until asked for. */
 export function DayDetails({
@@ -45,9 +43,9 @@ export function DayDetails({
               ) : (
                 <>
                   {n.unknown > 0 && <span className="text-muted-foreground">mindestens </span>}
-                  <span className="font-semibold">{grams(n.grams)}</span>
+                  <span className="font-semibold">{formatGrams(n.grams)}</span>
                   {n.key === "fiber" && fiberTargetG ? (
-                    <span className="text-muted-foreground"> von {grams(fiberTargetG)}</span>
+                    <span className="text-muted-foreground"> von {formatGrams(fiberTargetG)}</span>
                   ) : null}
                 </>
               )}

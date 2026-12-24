@@ -246,7 +246,7 @@ export function BarcodeScanner({ query }: { query: string }) {
         </div>
       </form>
       {error && (
-        <p role="alert" className="text-destructive-strong text-body-sm">
+        <p role="alert" className="text-destructive text-body-sm">
           {error}
         </p>
       )}

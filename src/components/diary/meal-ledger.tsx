@@ -2,6 +2,7 @@ import { Plus } from "lucide-react";
 import Link from "next/link";
 
 import { MacroChips } from "@/components/ui/macro-chips";
+import { addButtonClass } from "@/components/ui/tokens";
 import { portionText } from "@/domain/diary";
 import type { IsoDate } from "@/lib/dates";
 import { formatNumber, NBSP } from "@/lib/format";
@@ -134,7 +135,7 @@ function Meal({
           <Link
             href={`/log?date=${date}&meal=${meal.id}`}
             aria-label={`Zu ${meal.name} hinzufügen`}
-            className="focus-ring flex size-11 items-center justify-center rounded-control text-primary-strong transition-[background-color,scale] duration-150 hover:bg-accent active:scale-95"
+            className={addButtonClass}
           >
             <Plus className="size-5" strokeWidth={2.25} />
           </Link>

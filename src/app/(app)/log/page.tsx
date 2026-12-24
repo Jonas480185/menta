@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { LogMealSwitch } from "@/components/logging/log-meal-switch";
 import { LogSearch } from "@/components/logging/log-search";
 import { PasstNoch } from "@/components/logging/passt-noch";
+import { Page } from "@/components/shell/page";
 import { PageHeader } from "@/components/ui/page-header";
 import { hourInTimezone, isIsoDate, todayInTimezone } from "@/lib/dates";
 import { formatRelativeDay } from "@/lib/format";
@@ -32,7 +33,7 @@ export default async function LogPage({ searchParams }: PageProps<"/log">) {
   const mealName = meals.find((m) => m.id === mealId)!.name;
 
   return (
-    <main className="mx-auto w-full max-w-content px-gutter py-4 lg:max-w-wide lg:px-10 lg:py-8">
+    <Page className="pt-4 lg:pt-8">
       <PageHeader
         title="Loggen"
         eyebrow={formatRelativeDay(date, today)}
@@ -57,6 +58,6 @@ export default async function LogPage({ searchParams }: PageProps<"/log">) {
           }
         />
       </div>
-    </main>
+    </Page>
   );
 }

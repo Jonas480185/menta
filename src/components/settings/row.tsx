@@ -1,3 +1,5 @@
+import { ruledList } from "@/components/ui/tokens";
+
 /** A settings row: the label beside its control, stacked where the screen is narrow. */
 export function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -12,7 +14,7 @@ export function RowGroup({ title, children }: { title: string; children: React.R
   return (
     <fieldset>
       <legend className="mb-2 text-heading">{title}</legend>
-      <div className="divide-y divide-border border-y border-border">{children}</div>
+      <div className={ruledList}>{children}</div>
     </fieldset>
   );
 }

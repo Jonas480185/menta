@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { NumberInput } from "@/components/ui/number-input";
 import { SegmentedControl } from "@/components/ui/segmented-control";
+import { ruledList } from "@/components/ui/tokens";
 import { computeMacroTargets, MACRO_PRESETS, type MacroPercents } from "@/domain/macros";
 import { formatNumber } from "@/lib/format";
 import { MacroSplit } from "@/components/recipes/macro-split";
@@ -158,7 +159,7 @@ export function GoalsForm({ current, calculated, auto, dayProfiles }: GoalsFormP
           Andere Ziele an bestimmten Wochentagen, z. B. mehr Kohlenhydrate an Trainingstagen.
         </p>
         {dayProfiles.length > 0 && (
-        <ul className="divide-y divide-border border-y border-border">
+        <ul className={ruledList}>
           {dayProfiles.map((p) => (
             <li key={p.id} className="flex items-center justify-between gap-2 py-3">
               <div>

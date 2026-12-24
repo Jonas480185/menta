@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { mealAction } from "@/app/(app)/settings/actions";
+import { ruledList } from "@/components/ui/tokens";
 
 export function MealsEditor({ meals }: { meals: { id: string; name: string }[] }) {
   const router = useRouter();
@@ -18,7 +19,7 @@ export function MealsEditor({ meals }: { meals: { id: string; name: string }[] }
   };
   return (
     <div className="space-y-4">
-      <ul className="divide-y divide-border border-y border-border">
+      <ul className={ruledList}>
         {meals.map((m, i) => (
           <li key={m.id} className="flex items-center gap-1 py-2">
             <Input

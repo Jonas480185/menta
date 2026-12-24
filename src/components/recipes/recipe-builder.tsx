@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { NumberInput } from "@/components/ui/number-input";
 import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import { Textarea } from "@/components/ui/textarea";
+import { ruledList } from "@/components/ui/tokens";
 import { aggregateRecipe, RECIPE_LIMITS, RecipeInputSchema, type RecipeAggregate } from "@/domain/recipes";
 import { formatGrams, formatKcal, formatNumber } from "@/lib/format";
 import type { FieldErrors } from "@/lib/errors";
@@ -236,7 +237,7 @@ export function RecipeBuilder({ initial }: RecipeBuilderProps) {
                   Noch keine Zutaten. Füge sie mit ihrer Menge hinzu, die Nährwerte rechnet Menta mit.
                 </p>
               ) : (
-                <ul aria-labelledby={ids.ingredients} className="divide-y divide-border border-y border-border">
+                <ul aria-labelledby={ids.ingredients} className={ruledList}>
                   {ingredients.map((ing, idx) => {
                     const err =
                       errorOf(`ingredients.${idx}.foodId`) ?? errorOf(`ingredients.${idx}.servingId`);

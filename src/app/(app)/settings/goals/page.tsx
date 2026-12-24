@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Page } from "@/components/shell/page";
 import { PageHeader } from "@/components/ui/page-header";
 import { GoalsForm } from "@/components/settings/goals-form";
 import { getServiceContext } from "@/server/auth/context";
@@ -18,7 +19,7 @@ export default async function GoalsPage() {
     calculateCaloriesForUser(ctx).catch(() => null),
   ]);
   return (
-    <div className="mx-auto w-full max-w-content px-gutter py-6 lg:max-w-wide lg:px-10">
+    <Page>
       <PageHeader title="Ziele" back={{ href: "/settings", label: "Profil" }} />
       <GoalsForm
         current={
@@ -50,6 +51,6 @@ export default async function GoalsPage() {
           .filter((p) => !p.isDefault && !p.archivedAt)
           .map((p) => ({ id: p.id, name: p.name, calorieTarget: p.calorieTarget, proteinG: p.proteinG, carbsG: p.carbsG, fatG: p.fatG, weekdays: p.weekdays }))}
       />
-    </div>
+    </Page>
   );
 }

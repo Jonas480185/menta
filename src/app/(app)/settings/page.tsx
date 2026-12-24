@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Apple, ChefHat, Dumbbell, Settings, Target, Trophy, User, UtensilsCrossed } from "lucide-react";
+import { Page } from "@/components/shell/page";
 import { ListGroup, ListItem, ListItemIcon } from "@/components/ui/list";
 import { PageHeader } from "@/components/ui/page-header";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
@@ -28,7 +29,7 @@ export default async function SettingsPage() {
     .join(", ");
 
   return (
-    <div className="mx-auto w-full max-w-content px-gutter py-6 lg:max-w-wide lg:px-10">
+    <Page>
       <PageHeader title="Profil" eyebrow={user?.name} />
       <div className="grid gap-section lg:grid-cols-2 lg:items-start lg:gap-x-16">
         <ListGroup variant="plain" title="Ziele und Daten">
@@ -60,7 +61,7 @@ export default async function SettingsPage() {
           <ThemeToggle />
         </section>
       </div>
-    </div>
+    </Page>
   );
 }
 

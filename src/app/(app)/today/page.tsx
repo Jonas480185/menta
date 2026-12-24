@@ -8,9 +8,11 @@ import { CopyYesterdayButton } from "@/components/dashboard/copy-yesterday-butto
 import { buildWeek, weekStart } from "@/components/dashboard/week";
 import { WeekStrip } from "@/components/dashboard/week-strip";
 import { BandBalance, MacroMeters, Tagesband } from "@/components/day-band";
+import { Page } from "@/components/shell/page";
 import { BodyList } from "@/components/today/body-list";
 import { MealList } from "@/components/today/meal-list";
 import { Section } from "@/components/ui/section";
+import { textLink } from "@/components/ui/tokens";
 import { computeDayBand } from "@/domain/day-band";
 import { addDays, hourInTimezone, todayInTimezone } from "@/lib/dates";
 import { formatDateLong } from "@/lib/format";
@@ -97,7 +99,7 @@ export default async function TodayPage() {
     );
 
   return (
-    <main className="mx-auto w-full max-w-content px-gutter pt-safe-offset-4 pb-6 lg:max-w-wide lg:px-10 lg:pt-10">
+    <Page>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
         <header className="flex min-w-0 items-center justify-between gap-3 lg:flex-1">
           <div className="min-w-0">
@@ -168,7 +170,7 @@ export default async function TodayPage() {
               ) : (
                 <Link
                   href={`/diary/${today}`}
-                  className="-my-3 flex min-h-11 items-center rounded-sm text-body-sm font-medium text-primary-strong focus-ring hover:underline"
+                  className={cn(textLink, "-my-3")}
                 >
                   Tagebuch öffnen
                 </Link>
@@ -203,8 +205,11 @@ export default async function TodayPage() {
               }}
             />
           </Section>
+          <Link href="/progress/week" className={cn(textLink, "-mt-6")}>
+            Wochenrückblick
+          </Link>
         </div>
       </div>
-    </main>
+    </Page>
   );
 }

@@ -4,9 +4,11 @@ import Link from "next/link";
 
 import { RecipeDetailActions } from "@/components/recipes/recipe-detail-actions";
 import { RecipeNutritionSummary } from "@/components/recipes/recipe-nutrition-summary";
+import { Page } from "@/components/shell/page";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { Section } from "@/components/ui/section";
+import { ruledList } from "@/components/ui/tokens";
 import { formatPortions, type OptionalRecipeNutrient, type RecipeNutrients } from "@/domain/recipes";
 import { todayInTimezone } from "@/lib/dates";
 import { formatGrams, formatKcal, formatMg, formatNumber, NBSP } from "@/lib/format";
@@ -33,7 +35,7 @@ export default async function RecipeDetailPage({ params }: PageProps<"/recipes/[
   const totalKcal = nutrition.totals.kcal;
 
   return (
-    <div className="mx-auto max-w-wide px-gutter py-6 lg:px-10">
+    <Page>
       {/* Actions share the back row, so a long recipe name gets the full width. */}
       <div className="flex items-center justify-between gap-4">
         <Link
@@ -77,7 +79,7 @@ export default async function RecipeDetailPage({ params }: PageProps<"/recipes/[
 
         <div className="flex flex-col gap-section">
           <Section title="Zutaten" description={`Für ${formatPortions(recipe.servings)}`}>
-            <ul className="divide-y divide-border border-y border-border">
+            <ul className={ruledList}>
               {recipe.ingredients.map((ing) => (
                 <li key={ing.id} className="flex min-h-14 items-center gap-4 py-2.5">
                   <div className="min-w-0 flex-1">
@@ -108,7 +110,7 @@ export default async function RecipeDetailPage({ params }: PageProps<"/recipes/[
           </Section>
         </div>
       </div>
-    </div>
+    </Page>
   );
 }
 
@@ -130,7 +132,7 @@ const ROWS: { key: keyof RecipeNutrients; label: string; unit: "kcal" | "g" | "m
 function NutrientTable({ n, incomplete }: { n: RecipeNutrients; incomplete: OptionalRecipeNutrient[] }) {
   const fmt = { kcal: formatKcal, g: formatGrams, mg: formatMg };
   return (
-    <dl className="divide-y divide-border border-y border-border">
+    <dl className={ruledList}>
       {ROWS.filter((r) => n[r.key] != null).map((r) => (
         <div key={r.key} className="flex items-baseline justify-between gap-4 py-2">
           <dt

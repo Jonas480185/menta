@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { addButtonClass } from "@/components/ui/tokens";
 
 /**
  * One food in a list: name and facts as the link, at most one action on the right. Names wrap,
@@ -29,15 +30,13 @@ export function FoodRow({
   );
 }
 
-export const foodListClasses = "divide-y divide-border border-y border-border";
-
 /** The mint plus of every one tap add. */
 export function AddButton(props: React.ComponentProps<"button">) {
   return (
     <button
       type="button"
       {...props}
-      className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-control text-primary-strong focus-ring transition-[background-color,scale] duration-150 hover:bg-accent active:scale-95 disabled:cursor-default disabled:opacity-40"
+      className={addButtonClass}
     />
   );
 }

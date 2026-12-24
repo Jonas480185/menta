@@ -3,9 +3,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { RecipeRow } from "@/components/recipes/recipe-row";
+import { Page } from "@/components/shell/page";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
+import { ruledList } from "@/components/ui/tokens";
 import { requireOnboardedContext } from "@/server/auth/context";
 import { listRecipes } from "@/server/services/recipes";
 
@@ -16,7 +18,7 @@ export default async function RecipesPage() {
   const recipes = await listRecipes(ctx);
 
   return (
-    <div className="mx-auto max-w-wide px-gutter py-6 lg:px-10">
+    <Page>
       <PageHeader
         title="Rezepte"
         eyebrow={recipes.length > 0 ? "Nährwerte je Portion" : undefined}
@@ -48,7 +50,7 @@ export default async function RecipesPage() {
           }
         />
       ) : (
-        <ul className="divide-y divide-border border-y border-border">
+        <ul className={ruledList}>
           {recipes.map((r) => (
             <li key={r.id}>
               <RecipeRow recipe={r} />
@@ -56,6 +58,6 @@ export default async function RecipesPage() {
           ))}
         </ul>
       )}
-    </div>
+    </Page>
   );
 }

@@ -11,7 +11,9 @@ import { DayDetails } from "@/components/diary/day-details";
 import { DayHeader, dayTitle } from "@/components/diary/day-header";
 import { DiaryBand } from "@/components/diary/diary-band";
 import { MealLedger } from "@/components/diary/meal-ledger";
+import { Page } from "@/components/shell/page";
 import { Section } from "@/components/ui/section";
+import { ruledList } from "@/components/ui/tokens";
 import { formatWaterAmount } from "@/components/water/format";
 import { computeDayBand, type DayBandGeometry } from "@/domain/day-band";
 import { detailNutrients } from "@/domain/diary";
@@ -55,7 +57,7 @@ export default async function DiaryPage({ params }: PageProps<"/diary/[date]">) 
   const empty = day.entryCount === 0;
 
   return (
-    <main className="mx-auto w-full max-w-content px-gutter pt-safe-offset-4 pb-6 lg:max-w-wide lg:px-10 lg:pt-10">
+    <Page>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
         <DayHeader
           {...dayTitle(date, today)}
@@ -99,7 +101,7 @@ export default async function DiaryPage({ params }: PageProps<"/diary/[date]">) 
         {/* Stays in view beside a long list of entries. */}
         <div className="flex min-w-0 flex-col gap-section lg:sticky lg:top-8">
           <Section title="Aktivität und Wasser">
-            <ul className="divide-y divide-border border-y border-border">
+            <ul className={ruledList}>
               <LinkRow
                 href={`/activity?date=${date}`}
                 label="Aktivität"
@@ -129,7 +131,7 @@ export default async function DiaryPage({ params }: PageProps<"/diary/[date]">) 
           )}
         </div>
       </div>
-    </main>
+    </Page>
   );
 }
 

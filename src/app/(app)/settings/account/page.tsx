@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { useId } from "react";
 import { Download, LogOut } from "lucide-react";
+import { Page } from "@/components/shell/page";
 import { PageHeader } from "@/components/ui/page-header";
 import { requireUser } from "@/server/auth/context";
 import { isDemoMode } from "@/server/auth/demo";
@@ -46,7 +47,7 @@ export default async function AccountSettingsPage() {
   const demo = isDemoMode();
 
   return (
-    <div className="mx-auto w-full max-w-content px-gutter py-6 lg:max-w-wide lg:px-10">
+    <Page>
       <PageHeader title="Konto" back={{ href: "/settings", label: "Profil" }} />
 
       <Section title="Profil" description="So wirst du in der App angesprochen.">
@@ -100,6 +101,6 @@ export default async function AccountSettingsPage() {
           </Section>
         </>
       )}
-    </div>
+    </Page>
   );
 }

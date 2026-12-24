@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { SegmentedControl } from "@/components/ui/segmented-control";
+import { ruledList } from "@/components/ui/tokens";
 import type { ReviewFood } from "@/domain/weekly-review";
 import { formatGrams, formatKcal, formatNumber, formatPercent } from "@/lib/format";
 
@@ -24,7 +25,7 @@ export function TopFoods({ byKcal, byProtein }: { byKcal: ReviewFood[]; byProtei
           { value: "protein", label: "Protein" },
         ]}
       />
-      <ol aria-label="Häufigste Lebensmittel" className="divide-y divide-border border-y border-border">
+      <ol aria-label="Häufigste Lebensmittel" className={ruledList}>
         {foods.map((food) => {
           const share = measure === "kcal" ? food.kcalShare : food.proteinShare;
           return (

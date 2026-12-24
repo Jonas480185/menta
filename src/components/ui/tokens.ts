@@ -164,3 +164,14 @@ export const overlayScrim =
 
 /** Card surface: a hairline, no drop shadow. Use only where content needs to be set apart. */
 export const cardSurface = "rounded-card bg-card text-card-foreground shadow-sm";
+
+/** A grouped list on the page surface: hairlines between rows and around the group. */
+export const ruledList = "divide-y divide-border border-y border-border";
+
+/** The mint text link of section headings and inline actions, with a 44 px target. */
+export const textLink =
+  "focus-ring flex min-h-11 w-fit items-center rounded-sm text-body-sm font-medium text-primary-strong hover:underline";
+
+/** The borderless mint plus: the one way to add something from a row. */
+export const addButtonClass =
+  "focus-ring flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-control text-primary-strong transition-[background-color,scale] duration-150 hover:bg-accent active:scale-95 disabled:cursor-default disabled:opacity-40";

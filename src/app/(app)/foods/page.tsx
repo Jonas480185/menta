@@ -2,10 +2,12 @@ import { Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { FoodRow, foodListClasses } from "@/components/foods/food-row";
+import { FoodRow } from "@/components/foods/food-row";
+import { Page } from "@/components/shell/page";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { Section } from "@/components/ui/section";
+import { ruledList } from "@/components/ui/tokens";
 import { formatNumber } from "@/lib/format";
 import { getServiceContext } from "@/server/auth/context";
 import { listFavorites } from "@/server/services/foods";
@@ -20,7 +22,7 @@ export default async function FoodsPage() {
   const ctx = await getServiceContext();
   const [own, favorites] = await Promise.all([listUserFoods(ctx), listFavorites(ctx)]);
   return (
-    <main className="mx-auto w-full max-w-content px-gutter py-6 lg:max-w-wide lg:px-10 lg:py-8">
+    <Page>
       <PageHeader
         title="Lebensmittel"
         back={{ href: "/settings", label: "Profil" }}
@@ -42,7 +44,7 @@ export default async function FoodsPage() {
               </Button>
             </div>
           ) : (
-            <ul className={foodListClasses}>
+            <ul className={ruledList}>
               {own.map((f) => (
                 <FoodRow
                   key={f.id}
@@ -60,7 +62,7 @@ export default async function FoodsPage() {
           {favorites.length === 0 ? (
             <p className={emptyClasses}>Noch keine Favoriten. Tippe beim Loggen auf den Stern.</p>
           ) : (
-            <ul className={foodListClasses}>
+            <ul className={ruledList}>
               {favorites.map((f) => (
                 <FoodRow
                   key={f.id}
@@ -75,6 +77,6 @@ export default async function FoodsPage() {
           )}
         </Section>
       </div>
-    </main>
+    </Page>
   );
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Page } from "@/components/shell/page";
 import { PageHeader } from "@/components/ui/page-header";
 import { UserFoodForm } from "@/components/foods/user-food-form";
 import { getServiceContext } from "@/server/auth/context";
@@ -11,7 +12,7 @@ export default async function EditFoodPage({ params }: PageProps<"/foods/[id]/ed
   const { id } = await params;
   const values = await getUserFoodForm(await getServiceContext(), id).catch(() => notFound());
   return (
-    <main className="mx-auto w-full max-w-content px-gutter py-6 lg:max-w-wide lg:px-10 lg:py-8">
+    <Page>
       <PageHeader title="Bearbeiten" back={{ href: "/foods", label: "Zurück" }} />
       <UserFoodForm
         id={id}
@@ -24,6 +25,6 @@ export default async function EditFoodPage({ params }: PageProps<"/foods/[id]/ed
           saltG: values.saltG ?? null,
         }}
       />
-    </main>
+    </Page>
   );
 }

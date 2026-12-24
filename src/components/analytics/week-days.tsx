@@ -1,6 +1,7 @@
 import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { Tagesband } from "@/components/day-band";
+import { ruledList, textLink } from "@/components/ui/tokens";
 import { computeDayBand } from "@/domain/day-band";
 import { scaleDayBar } from "@/domain/progress";
 import type { ReviewDay } from "@/domain/weekly-review";
@@ -77,7 +78,7 @@ export function WeekDays({ days }: { days: ReviewDay[] }) {
   const row = "flex min-h-12 items-center gap-3 py-2";
 
   return (
-    <ol aria-label="Die sieben Tage" className="divide-y divide-border border-y border-border">
+    <ol aria-label="Die sieben Tage" className={ruledList}>
       {days.map((day) => {
         const content = (
           <>
@@ -124,7 +125,7 @@ export function WeekDays({ days }: { days: ReviewDay[] }) {
                   </p>
                   <Link
                     href={`/diary/${day.date}`}
-                    className="focus-ring flex min-h-11 items-center rounded-sm text-body-sm font-medium text-primary-strong hover:underline"
+                    className={textLink}
                   >
                     Tag im Tagebuch
                   </Link>

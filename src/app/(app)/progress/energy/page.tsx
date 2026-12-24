@@ -3,9 +3,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ExpenditureRange, roundKcal } from "@/components/analytics/expenditure-range";
 import { TargetSuggestionPanel } from "@/components/analytics/target-suggestion";
+import { Page } from "@/components/shell/page";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { Section } from "@/components/ui/section";
+import { ruledList, textLink } from "@/components/ui/tokens";
 import { LogWeightSheet } from "@/components/weight/log-weight-sheet";
 import { KCAL_PER_KG_BODY_WEIGHT } from "@/domain/calories/constants";
 import { ENERGY_BALANCE, requirementChecklist, type Requirement } from "@/domain/energy-balance";
@@ -24,7 +26,7 @@ export default async function EnergyPage() {
   const { estimate } = report;
 
   return (
-    <main className="mx-auto w-full max-w-content px-gutter pt-safe-offset-4 pb-8 lg:max-w-wide lg:px-10 lg:pt-8">
+    <Page>
       <PageHeader
         title="Verbrauch"
         back={{ href: "/progress", label: "Fortschritt" }}
@@ -64,7 +66,7 @@ export default async function EnergyPage() {
               </p>
               <Link
                 href="/progress/weight"
-                className="focus-ring flex min-h-11 w-fit items-center rounded-sm font-medium text-primary-strong hover:underline"
+                className={textLink}
               >
                 Messungen prüfen
               </Link>
@@ -86,7 +88,7 @@ export default async function EnergyPage() {
           </div>
         </Section>
       </div>
-    </main>
+    </Page>
   );
 }
 
@@ -216,7 +218,7 @@ function Missing({
           {formatNumber(ENERGY_BALANCE.maxWindowDays / 7)} Wochen.
         </p>
       </div>
-      <ul aria-label="Voraussetzungen" className="divide-y divide-border border-y border-border">
+      <ul aria-label="Voraussetzungen" className={ruledList}>
         {requirements.map((r) => {
           const { title, detail } = requirementText(r);
           return (

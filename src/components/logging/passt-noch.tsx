@@ -2,9 +2,10 @@
 
 import { Plus } from "lucide-react";
 
-import { AddButton, FoodRow, foodListClasses } from "@/components/foods/food-row";
+import { AddButton, FoodRow } from "@/components/foods/food-row";
 import { Section } from "@/components/ui/section";
 import { Spinner } from "@/components/ui/spinner";
+import { ruledList } from "@/components/ui/tokens";
 import type { Suggestions, SuggestionsEmptyReason } from "@/domain/suggestions/types";
 
 import { useAddPortion } from "./quick-add";
@@ -40,7 +41,7 @@ export function PasstNoch({
       {items.length === 0 ? (
         <p className="border-t border-border pt-3 text-body-sm text-muted-foreground">{empty?.message}</p>
       ) : (
-        <ul className={foodListClasses}>
+        <ul className={ruledList}>
           {items.slice(0, 3).map((item) => (
             <FoodRow
               key={item.foodId}

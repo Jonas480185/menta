@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { QuickEntry } from "@/components/logging/quick-entry";
+import { Page } from "@/components/shell/page";
 import { PageHeader } from "@/components/ui/page-header";
 import { hourInTimezone, isIsoDate, todayInTimezone } from "@/lib/dates";
 import { formatRelativeDay } from "@/lib/format";
@@ -24,7 +25,7 @@ export default async function LogTextPage({ searchParams }: PageProps<"/log/text
   const mealId = requested ?? suggestMealId(meals, hourInTimezone(ctx.timezone)) ?? meals[0].id;
 
   return (
-    <main className="mx-auto w-full max-w-content px-gutter pt-4 lg:max-w-wide lg:px-10 lg:pt-8">
+    <Page className="pt-4 pb-0 lg:pt-8">
       <PageHeader
         title="Als Text loggen"
         eyebrow={formatRelativeDay(date, today)}
@@ -45,6 +46,6 @@ export default async function LogTextPage({ searchParams }: PageProps<"/log/text
         day={previewDay(day, date === today)}
         returnTo={date === today ? "/today" : `/diary/${date}`}
       />
-    </main>
+    </Page>
   );
 }

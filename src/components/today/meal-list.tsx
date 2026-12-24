@@ -1,13 +1,14 @@
 import { Plus } from "lucide-react";
 import Link from "next/link";
 
+import { ruledList, addButtonClass } from "@/components/ui/tokens";
 import { formatNumber } from "@/lib/format";
 import type { DayMealGroup } from "@/server/services/nutrition";
 
 /** The meals of the day, named as in the band above. */
 export function MealList({ meals, date }: { meals: DayMealGroup[]; date: string }) {
   return (
-    <ul className="divide-y divide-border border-y border-border">
+    <ul className={ruledList}>
       {meals.map(({ meal, totals, entries }) => {
         const filled = entries.length > 0;
         return (
@@ -33,7 +34,7 @@ export function MealList({ meals, date }: { meals: DayMealGroup[]; date: string 
             <Link
               href={`/log?date=${date}&meal=${meal.id}`}
               aria-label={`Zu ${meal.name} hinzufügen`}
-              className="focus-ring flex size-11 shrink-0 items-center justify-center rounded-control text-primary-strong transition-[background-color,scale] duration-150 hover:bg-accent active:scale-95"
+              className={addButtonClass}
             >
               <Plus className="size-5" strokeWidth={2.25} />
             </Link>

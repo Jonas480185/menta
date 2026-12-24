@@ -8,6 +8,7 @@ import { ValueSheet } from "@/components/activity/value-sheet";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { toast, undoToast } from "@/components/ui/sonner";
+import { ruledList } from "@/components/ui/tokens";
 import { ACTIVITY_LIMITS } from "@/domain/activity";
 import type { IsoDate } from "@/lib/dates";
 import { formatMl } from "@/lib/format";
@@ -137,7 +138,7 @@ export function WaterPanel({ date, isToday, goalMl, entries, timezone }: WaterPa
           {isToday ? "Heute noch kein Wasser eingetragen." : "An diesem Tag ist kein Wasser eingetragen."}
         </p>
       ) : (
-        <ul aria-label="Wassereinträge" className="divide-y divide-border border-y border-border">
+        <ul aria-label="Wassereinträge" className={ruledList}>
           {[...optimisticEntries].reverse().map((entry) => {
             const pending = entry.id.startsWith("pending-");
             return (

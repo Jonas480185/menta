@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { RecipeBuilder } from "@/components/recipes/recipe-builder";
+import { Page } from "@/components/shell/page";
 import { PageHeader } from "@/components/ui/page-header";
 
 import { loadRecipe } from "../../load";
@@ -12,7 +13,7 @@ export default async function EditRecipePage({ params }: PageProps<"/recipes/[id
   const recipe = await loadRecipe(id);
 
   return (
-    <div className="mx-auto max-w-content px-gutter py-6 lg:max-w-wide">
+    <Page>
       <PageHeader back={{ href: `/recipes/${recipe.id}`, label: recipe.name }} title="Rezept bearbeiten" />
       <RecipeBuilder
         initial={{
@@ -30,6 +31,6 @@ export default async function EditRecipePage({ params }: PageProps<"/recipes/[id
           })),
         }}
       />
-    </div>
+    </Page>
   );
 }

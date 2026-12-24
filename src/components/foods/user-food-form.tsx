@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NumberInput } from "@/components/ui/number-input";
 import { SegmentedControl } from "@/components/ui/segmented-control";
+import { ruledList } from "@/components/ui/tokens";
 import { useAction } from "@/lib/use-action";
 import { archiveUserFoodAction, saveUserFoodAction } from "@/app/(app)/foods/actions";
 
@@ -49,8 +50,6 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
     </label>
   );
 }
-
-const rows = "divide-y divide-border border-y border-border";
 
 export function UserFoodForm({
   id,
@@ -184,7 +183,7 @@ export function UserFoodForm({
           <h2 id="nutrients-heading" className="text-heading">
             Nährwerte pro Portion
           </h2>
-          <div className={rows}>
+          <div className={ruledList}>
             {num("kcal", "Kalorien", "kcal", true)}
             {num("proteinG", "Protein", "g", true)}
             {num("carbsG", "Kohlenhydrate", "g", true)}

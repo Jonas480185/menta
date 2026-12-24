@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 
 import { LogFoodForm } from "@/components/logging/log-food-form";
+import { Page } from "@/components/shell/page";
 import { PageHeader } from "@/components/ui/page-header";
 import { hourInTimezone, isIsoDate, todayInTimezone } from "@/lib/dates";
 import { isAppError } from "@/lib/errors";
@@ -48,7 +49,7 @@ export default async function LogFoodPage({ params, searchParams }: PageProps<"/
   const day = await getDaySummary(ctx, date);
 
   return (
-    <main className="mx-auto w-full max-w-content px-gutter pt-4 lg:max-w-wide lg:px-10 lg:py-8">
+    <Page className="pt-4 pb-0 lg:pt-8 lg:pb-8">
       <PageHeader
         title=""
         back={{ href: entry ? `/diary/${date}` : `/log?date=${date}&meal=${mealId}`, label: "Zurück" }}
@@ -94,6 +95,6 @@ export default async function LogFoodPage({ params, searchParams }: PageProps<"/
         day={previewDay(day, date === today, entry?.id)}
         returnTo={date === today ? "/today" : `/diary/${date}`}
       />
-    </main>
+    </Page>
   );
 }

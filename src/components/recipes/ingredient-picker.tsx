@@ -10,7 +10,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { NumberInput } from "@/components/ui/number-input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { focusRing } from "@/components/ui/tokens";
+import { focusRing, ruledList } from "@/components/ui/tokens";
 import { formatKcal, formatNumber, NBSP } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { IngredientFoodOption } from "@/server/services/recipes";
@@ -212,7 +212,7 @@ function SearchStep({
           />
         )}
         {state.status === "done" && state.results.length > 0 && (
-          <ul className="divide-y divide-border border-y border-border" aria-label="Suchergebnisse">
+          <ul className={ruledList} aria-label="Suchergebnisse">
             {state.results.map((food) => (
               <li key={food.id}>
                 <button

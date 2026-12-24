@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Page } from "@/components/shell/page";
 import { PageHeader } from "@/components/ui/page-header";
 import { ProfileForm } from "@/components/settings/profile-form";
 import { getServiceContext } from "@/server/auth/context";
@@ -10,7 +11,7 @@ export const metadata: Metadata = { title: "Körperdaten" };
 export default async function ProfilePage() {
   const p = await getProfile(await getServiceContext());
   return (
-    <div className="mx-auto w-full max-w-content px-gutter py-6 lg:max-w-wide lg:px-10">
+    <Page>
       {/* Same left edge as the other settings pages, the form itself stays narrow. */}
       <div className="lg:max-w-xl">
         <PageHeader title="Körperdaten und Aktivität" back={{ href: "/settings", label: "Profil" }} />
@@ -35,6 +36,6 @@ export default async function ProfilePage() {
           ein.
         </p>
       </div>
-    </div>
+    </Page>
   );
 }

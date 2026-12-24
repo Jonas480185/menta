@@ -6,6 +6,7 @@ import { useOptimistic, useTransition } from "react";
 import { addActivityAction, deleteActivityAction } from "@/app/(app)/activity/actions";
 import { IconButton } from "@/components/ui/icon-button";
 import { toast, undoToast } from "@/components/ui/sonner";
+import { ruledList } from "@/components/ui/tokens";
 import type { IsoDate } from "@/lib/dates";
 import { formatNumber, NBSP } from "@/lib/format";
 import { NETWORK_ERROR } from "@/lib/use-action";
@@ -78,7 +79,7 @@ export function ActivityList({ date, entries, isToday }: ActivityListProps) {
   }
 
   return (
-    <ul aria-label="Eingetragene Aktivitäten" className="divide-y divide-border border-y border-border">
+    <ul aria-label="Eingetragene Aktivitäten" className={ruledList}>
       {[...optimisticEntries].reverse().map((entry) => {
         const pending = entry.id.startsWith("pending-");
         return (

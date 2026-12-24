@@ -4,8 +4,11 @@ import { ExpenditureRange, roundKcal } from "@/components/analytics/expenditure-
 import { IntakeChart } from "@/components/analytics/intake-chart";
 import { RangeSwitch, type RangeKey } from "@/components/analytics/range-switch";
 import { BandTrack, MacroMeters, Tagesband } from "@/components/day-band";
+import { Page } from "@/components/shell/page";
 import { ListGroup, ListItem } from "@/components/ui/list";
 import { Section } from "@/components/ui/section";
+import { textLink } from "@/components/ui/tokens";
+import { cn } from "@/lib/utils";
 import { projectionText } from "@/components/weight/copy";
 import { WeightTrendChart } from "@/components/weight/weight-trend-chart";
 import { computeDayBand } from "@/domain/day-band";
@@ -31,9 +34,6 @@ const RANGES: Record<RangeKey, { days: number; bucket: BucketSize }> = {
   "1y": { days: 365, bucket: "month" },
 };
 
-const textLink =
-  "focus-ring -my-3 flex min-h-11 items-center rounded-sm text-body-sm font-medium text-primary-strong hover:underline";
-
 export default async function ProgressPage({ searchParams }: PageProps<"/progress">) {
   const sp = await searchParams;
   const range: RangeKey = typeof sp.range === "string" && sp.range in RANGES ? (sp.range as RangeKey) : "30d";
@@ -54,7 +54,7 @@ export default async function ProgressPage({ searchParams }: PageProps<"/progres
   const rangeDays = RANGES[range].days;
 
   return (
-    <main className="mx-auto w-full max-w-content px-gutter pt-safe-offset-4 pb-8 lg:max-w-wide lg:px-10 lg:pt-10">
+    <Page>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <h1 className="text-title lg:text-[2.25rem]">Fortschritt</h1>
         <div className="lg:w-[22rem]">
@@ -110,7 +110,7 @@ export default async function ProgressPage({ searchParams }: PageProps<"/progres
           </ListGroup>
         </div>
       </div>
-    </main>
+    </Page>
   );
 }
 
@@ -175,7 +175,7 @@ function Eating({
         {summary.days > 0 && summary.target ? (
           <MacroMeters values={summary} targets={summary.target} />
         ) : summary.days === 0 ? (
-          <Link href="/log" className="focus-ring flex min-h-11 w-fit items-center rounded-sm font-medium text-primary-strong hover:underline">
+          <Link href="/log" className={textLink}>
             Essen loggen
           </Link>
         ) : null}
@@ -196,7 +196,7 @@ function Weight({ trend, from }: { trend: WeightTrend; from: IsoDate }) {
     <Section
       title="Wohin dein Gewicht geht"
       action={
-        <Link href="/progress/weight" className={textLink}>
+        <Link href="/progress/weight" className={cn(textLink, "-my-3")}>
           Gewicht
         </Link>
       }
@@ -252,7 +252,7 @@ function Expenditure({ report }: { report: EnergyBalanceReport }) {
     <Section
       title="Was du verbrauchst"
       action={
-        <Link href="/progress/energy" className={textLink}>
+        <Link href="/progress/energy" className={cn(textLink, "-my-3")}>
           Verbrauch
         </Link>
       }
@@ -314,7 +314,7 @@ function Week({ review, today }: { review: Awaited<ReturnType<typeof getWeeklyRe
     <Section
       title="Diese Woche"
       action={
-        <Link href={`/progress/week/${weekStartOf(today)}`} className={textLink}>
+        <Link href={`/progress/week/${weekStartOf(today)}`} className={cn(textLink, "-my-3")}>
           Wochenrückblick
         </Link>
       }

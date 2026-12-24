@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ActivityList, AddActivityCaloriesToggle, AddActivitySheet, StepsRow } from "@/components/activity";
 import { Tagesband } from "@/components/day-band";
 import { DayHeader, dayTitle } from "@/components/diary/day-header";
+import { Page } from "@/components/shell/page";
 import { Button } from "@/components/ui/button";
 import { Section } from "@/components/ui/section";
 import { WaterPanel } from "@/components/water";
@@ -40,7 +41,7 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
   const { title, subtitle } = dayTitle(date, today);
 
   return (
-    <main className="mx-auto w-full max-w-content px-gutter pt-safe-offset-4 pb-6 lg:max-w-wide lg:px-10 lg:pt-10">
+    <Page>
       <DayHeader
         title="Aktivität"
         subtitle={`${title}, ${subtitle.replace(/^[^,]+, /, "")}`}
@@ -119,11 +120,11 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
             />
           </Section>
         </div>
-        <Section title="Wasser">
+        <Section id="wasser" title="Wasser" className="scroll-mt-4">
           <WaterPanel date={date} isToday={isToday} goalMl={water.goalMl} entries={water.entries} timezone={ctx.timezone} />
         </Section>
       </div>
-    </main>
+    </Page>
   );
 }
 

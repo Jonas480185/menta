@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { Page } from "@/components/shell/page";
 import { todayInTimezone } from "@/lib/dates";
 import { requireOnboardedContext } from "@/server/auth/context";
 import { getWeightTrend, listWeights } from "@/server/services/weight";
@@ -15,8 +16,8 @@ export default async function WeightPage() {
   const [trend, entries] = await Promise.all([getWeightTrend(ctx), listWeights(ctx, { to: today })]);
 
   return (
-    <main className="mx-auto w-full max-w-content px-gutter pt-safe-offset-4 pb-8 lg:max-w-wide lg:px-10 lg:pt-8">
+    <Page>
       <WeightProgressView trend={trend} entries={entries} today={today} />
-    </main>
+    </Page>
   );
 }

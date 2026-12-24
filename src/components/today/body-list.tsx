@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useOptimistic } from "react";
 
 import { AddActivitySheet } from "@/components/activity/add-activity-sheet";
-import { Button } from "@/components/ui/button";
+import { ruledList, addButtonClass } from "@/components/ui/tokens";
 import { AddWaterButton } from "@/components/water/add-water-button";
 import { formatWaterAmount } from "@/components/water/format";
 import { changeLabel, MIN_ENTRIES_FOR_TREND } from "@/components/weight/copy";
@@ -33,9 +33,9 @@ export function BodyList({ today, water, activity, weight }: BodyListProps) {
   const change = hasTrend && weight.change7d !== null ? changeLabel(weight.change7d, 7) : null;
 
   return (
-    <ul className="divide-y divide-border border-y border-border">
+    <ul className={ruledList}>
       <Row
-        href="/activity"
+        href="/activity#wasser"
         label="Wasser"
         value={formatWaterAmount(waterMl)}
         detail={water.goalMl > 0 ? `von ${formatWaterAmount(water.goalMl)}` : undefined}
@@ -94,11 +94,11 @@ function relativeDayInSentence(date: IsoDate, today: IsoDate): string {
 }
 
 /** Icon-only trigger; sheets pass their open handler through the spread props. */
-function AddButton({ label, ...props }: React.ComponentProps<typeof Button> & { label: string }) {
+function AddButton({ label, ...props }: React.ComponentProps<"button"> & { label: string }) {
   return (
-    <Button variant="ghost" size="icon" className="rounded-control text-primary-strong" aria-label={label} {...props}>
-      <Plus aria-hidden />
-    </Button>
+    <button type="button" className={addButtonClass} aria-label={label} {...props}>
+      <Plus aria-hidden className="size-5" strokeWidth={2.25} />
+    </button>
   );
 }
 

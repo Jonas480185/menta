@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Page } from "@/components/shell/page";
 import { PageHeader } from "@/components/ui/page-header";
 import { UserFoodForm } from "@/components/foods/user-food-form";
 
@@ -9,7 +10,7 @@ export default async function NewFoodPage({ searchParams }: PageProps<"/foods/ne
   const str = (v: unknown) => (typeof v === "string" ? v : null);
   const barcode = str(sp.barcode);
   return (
-    <main className="mx-auto w-full max-w-content px-gutter py-6 lg:max-w-wide lg:px-10 lg:py-8">
+    <Page>
       <PageHeader
         title="Neues Lebensmittel"
         subtitle={
@@ -36,6 +37,6 @@ export default async function NewFoodPage({ searchParams }: PageProps<"/foods/ne
           saltG: null,
         }}
       />
-    </main>
+    </Page>
   );
 }

@@ -1,3 +1,4 @@
+import { ruledList } from "@/components/ui/tokens";
 import { cn } from "@/lib/utils";
 
 export interface ChoiceOption<T extends string> {
@@ -21,7 +22,7 @@ export function ChoiceList<T extends string>({
   onChange: (value: T) => void;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="divide-y divide-border border-y border-border">
+    <div role="radiogroup" aria-label={label} className={ruledList}>
       {options.map((option) => (
         <label
           key={option.value}

@@ -5,8 +5,10 @@ import { notFound, redirect } from "next/navigation";
 import { TopFoods } from "@/components/analytics/top-foods";
 import { WeekDays } from "@/components/analytics/week-days";
 import { Tagesband } from "@/components/day-band";
+import { Page } from "@/components/shell/page";
 import { PageHeader } from "@/components/ui/page-header";
 import { Section } from "@/components/ui/section";
+import { ruledList, textLink } from "@/components/ui/tokens";
 import { computeDayBand } from "@/domain/day-band";
 import { weekStartOf, type WeeklyReview } from "@/domain/weekly-review";
 import { addDays, isIsoDate, todayInTimezone } from "@/lib/dates";
@@ -37,7 +39,7 @@ export default async function WeekPage({ params }: PageProps<"/progress/week/[we
   const hasEntries = review.days.some((d) => d.entryCount > 0);
 
   return (
-    <main className="mx-auto w-full max-w-content px-gutter pt-safe-offset-4 pb-8 lg:max-w-wide lg:px-10 lg:pt-8">
+    <Page>
       <PageHeader
         title="Wochenrückblick"
         back={{ href: "/progress", label: "Fortschritt" }}
@@ -86,7 +88,7 @@ export default async function WeekPage({ params }: PageProps<"/progress/week/[we
           </div>
         )}
       </div>
-    </main>
+    </Page>
   );
 }
 
@@ -100,7 +102,7 @@ function NothingLogged({ isRunning, current }: { isRunning: boolean; current: st
       </p>
       <Link
         href={isRunning ? "/log" : `/progress/week/${current}`}
-        className="focus-ring flex min-h-11 items-center rounded-sm font-medium text-primary-strong hover:underline"
+        className={textLink}
       >
         {isRunning ? "Essen loggen" : "Zur laufenden Woche"}
       </Link>
@@ -158,7 +160,7 @@ function Findings({ review }: { review: WeeklyReview }) {
   return (
     <Section title="Was auffällt">
       {review.findings.length > 0 ? (
-        <ul className="divide-y divide-border border-y border-border">
+        <ul className={ruledList}>
           {review.findings.map((finding) => (
             <li key={finding.id} className="py-3">
               <p className="font-semibold text-balance wrap-anywhere">{finding.title}</p>

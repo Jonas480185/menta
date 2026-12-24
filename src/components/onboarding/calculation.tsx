@@ -1,3 +1,4 @@
+import { ruledList } from "@/components/ui/tokens";
 import { getActivityLevel, getCalculator, type ActivityLevel, type CalorieCalculation } from "@/domain/calories";
 import { formatKcal, formatNumber, formatSignedKcal, NBSP } from "@/lib/format";
 
@@ -14,7 +15,7 @@ export function Calculation({
 }) {
   return (
     <div>
-      <dl className="divide-y divide-border border-y border-border">
+      <dl className={ruledList}>
         <Line
           term="Grundumsatz"
           detail={`Verbrauch in Ruhe, geschätzt nach ${getCalculator(calc.calculatorId).name}`}

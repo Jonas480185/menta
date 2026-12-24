@@ -1,9 +1,11 @@
 import { Check } from "lucide-react";
 import type { Metadata } from "next";
 import { MiloBuddy } from "@/components/mascot/milo-buddy";
+import { Page } from "@/components/shell/page";
 import { PageHeader } from "@/components/ui/page-header";
 import { Section } from "@/components/ui/section";
 import { Stat } from "@/components/ui/stat-tile";
+import { ruledList } from "@/components/ui/tokens";
 import { todayInTimezone } from "@/lib/dates";
 import { formatDateShort, formatNumber } from "@/lib/format";
 import { getServiceContext } from "@/server/auth/context";
@@ -26,7 +28,7 @@ export default async function AchievementsPage() {
   const thisYear = todayInTimezone(ctx.timezone).slice(0, 4);
 
   return (
-    <main className="mx-auto w-full max-w-content px-gutter pt-safe-offset-4 pb-8 lg:max-w-wide lg:px-10 lg:pt-8">
+    <Page>
       <PageHeader
         title="Erfolge"
         back={{ href: "/settings", label: "Profil" }}
@@ -45,7 +47,7 @@ export default async function AchievementsPage() {
       <div className="mt-section grid grid-cols-[minmax(0,1fr)] gap-y-section lg:grid-cols-2 lg:items-start lg:gap-x-12">
         {open.length > 0 && (
           <Section title="Offen">
-            <ul className="divide-y divide-border border-y border-border">
+            <ul className={ruledList}>
               {open.map((a) => (
                 <OpenRow key={a.key} achievement={a} />
               ))}
@@ -54,7 +56,7 @@ export default async function AchievementsPage() {
         )}
         {reached.length > 0 && (
           <Section title="Erreicht">
-            <ul className="divide-y divide-border border-y border-border">
+            <ul className={ruledList}>
               {reached.map((a) => {
                 const date = a.unlockedAt!.toISOString().slice(0, 10);
                 return (
@@ -74,7 +76,7 @@ export default async function AchievementsPage() {
           </Section>
         )}
       </div>
-    </main>
+    </Page>
   );
 }
 

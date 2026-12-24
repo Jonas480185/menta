@@ -4,13 +4,11 @@ import Link from "next/link";
 import { useState } from "react";
 import { acceptSuggestedTargetAction, undoSuggestedTargetAction } from "@/app/(app)/progress/expenditure-actions";
 import { Button } from "@/components/ui/button";
+import { textLink } from "@/components/ui/tokens";
 import type { TargetSuggestion } from "@/domain/energy-balance";
 import { formatKcal, formatNumber } from "@/lib/format";
 import { useAction } from "@/lib/use-action";
 import type { AcceptedTarget } from "@/server/services/energy-balance";
-
-const quietLink =
-  "focus-ring flex min-h-11 w-fit items-center rounded-sm text-body-sm font-medium text-primary-strong hover:underline";
 
 const BLOCKERS: Record<Exclude<TargetSuggestion, { status: "available" }>["reason"], { text: string; link?: [string, string] }> = {
   no_estimate: { text: "Sobald es eine Schätzung gibt, prüft Menta, ob dein Tagesziel dazu passt." },
@@ -63,7 +61,7 @@ export function TargetSuggestionPanel({ suggestion, notes }: TargetSuggestionPan
         <Button variant="secondary" className="self-start" loading={undo.isPending} onClick={() => void undo.execute(accepted)}>
           Rückgängig
         </Button>
-        <Link href="/settings/goals" className={quietLink}>
+        <Link href="/settings/goals" className={textLink}>
           Ziele in den Einstellungen
         </Link>
         {noteList}
@@ -77,7 +75,7 @@ export function TargetSuggestionPanel({ suggestion, notes }: TargetSuggestionPan
       <div className="flex flex-col gap-3">
         <p className="text-body text-pretty">{text}</p>
         {link && (
-          <Link href={link[0]} className={quietLink}>
+          <Link href={link[0]} className={textLink}>
             {link[1]}
           </Link>
         )}

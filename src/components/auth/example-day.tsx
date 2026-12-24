@@ -1,7 +1,9 @@
 import { BandBalance, MacroMeters, Tagesband } from "@/components/day-band";
+import { ruledList } from "@/components/ui/tokens";
 import { computeDayBand } from "@/domain/day-band";
 import { EXAMPLE_DAY } from "@/domain/day-band/example";
 import { formatNumber, NBSP } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 /** The real day components with labelled example data: what the app looks like inside. */
 export function ExampleDay() {
@@ -19,7 +21,7 @@ export function ExampleDay() {
       {/* Phones keep to the band, so the form stays on the first screen. */}
       <div className="hidden lg:block">
         <MacroMeters values={macros.values} targets={macros.targets} className="mt-8" />
-        <ul className="mt-8 divide-y divide-border border-y border-border">
+        <ul className={cn(ruledList, "mt-8")}>
           {meals.map((meal) => (
             <li key={meal.id} className="flex items-baseline gap-4 py-3">
               <div className="min-w-0 flex-1">

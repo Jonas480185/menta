@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast, undoToast } from "@/components/ui/sonner";
 import { Textarea } from "@/components/ui/textarea";
+import { ruledList } from "@/components/ui/tokens";
 import { MAX_ITEMS, MAX_TEXT_LENGTH, parseQuickEntry } from "@/domain/quick-entry/parse";
 import { formatNumber } from "@/lib/format";
 import { NETWORK_ERROR, useAction } from "@/lib/use-action";
@@ -172,7 +173,7 @@ export function QuickEntry({
           Trenne mit Komma, „und“ oder einer neuen Zeile. Du prüfst alles, bevor es geloggt wird.
         </p>
         {error && (
-          <p role="alert" className="text-destructive-strong text-body-sm">
+          <p role="alert" className="text-destructive text-body-sm">
             {error}
           </p>
         )}
@@ -212,7 +213,7 @@ export function QuickEntry({
               Nichts mehr in der Liste. Ändere den Text, um neu zu beginnen.
             </p>
           ) : (
-            <ul aria-label="Erkannte Lebensmittel" className="divide-y divide-border border-y border-border">
+            <ul aria-label="Erkannte Lebensmittel" className={ruledList}>
               {review.lines.map((line) => (
                 <QuickEntryLine
                   key={line.key}
