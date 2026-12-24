@@ -1,109 +1,337 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CaloriesChart, ProteinChart, type DayPoint } from "@/components/analytics/nutrition-charts";
-import { RangeSwitch } from "@/components/analytics/range-switch";
-import { StatTile } from "@/components/ui/stat-tile";
+import { ExpenditureRange, roundKcal } from "@/components/analytics/expenditure-range";
+import { IntakeChart } from "@/components/analytics/intake-chart";
+import { RangeSwitch, type RangeKey } from "@/components/analytics/range-switch";
+import { BandTrack, MacroMeters, Tagesband } from "@/components/day-band";
+import { ListGroup, ListItem } from "@/components/ui/list";
+import { Section } from "@/components/ui/section";
+import { projectionText } from "@/components/weight/copy";
 import { WeightTrendChart } from "@/components/weight/weight-trend-chart";
-import { addDays, dateRange, todayInTimezone } from "@/lib/dates";
-import { formatNumber } from "@/lib/format";
+import { computeDayBand } from "@/domain/day-band";
+import { requirementChecklist } from "@/domain/energy-balance";
+import { bucketIntake, summarizeIntake, type BucketSize, type IntakeSummary } from "@/domain/progress";
+import { weekStartOf } from "@/domain/weekly-review";
+import { addDays, todayInTimezone, type IsoDate } from "@/lib/dates";
+import { formatDateShort, formatNumber, formatWeekdayShort, formatWeightKg } from "@/lib/format";
 import { getServiceContext } from "@/server/auth/context";
-import { getDailyTotals } from "@/server/services/nutrition";
-import { getWeightTrend } from "@/server/services/weight";
+import { getEnergyBalance, type EnergyBalanceReport } from "@/server/services/energy-balance";
 import { getStreak } from "@/server/services/engagement";
+import { getIntakeHistory, type IntakeHistory } from "@/server/services/progress";
+import { getWeeklyReview } from "@/server/services/weekly-review";
+import { getWeightTrend, type WeightTrend } from "@/server/services/weight";
 
 export const metadata: Metadata = { title: "Fortschritt" };
 
-const RANGES = { "7d": 7, "30d": 30, "3m": 91, "6m": 182, "1y": 365 } as const;
-type RangeKey = keyof typeof RANGES;
+const RANGES: Record<RangeKey, { days: number; bucket: BucketSize }> = {
+  "7d": { days: 7, bucket: "day" },
+  "30d": { days: 30, bucket: "day" },
+  "3m": { days: 91, bucket: "week" },
+  "6m": { days: 182, bucket: "week" },
+  "1y": { days: 365, bucket: "month" },
+};
+
+const textLink =
+  "focus-ring -my-3 flex min-h-11 items-center rounded-sm text-body-sm font-medium text-primary-strong hover:underline";
 
 export default async function ProgressPage({ searchParams }: PageProps<"/progress">) {
   const sp = await searchParams;
   const range: RangeKey = typeof sp.range === "string" && sp.range in RANGES ? (sp.range as RangeKey) : "30d";
   const ctx = await getServiceContext();
   const today = todayInTimezone(ctx.timezone);
-  const from = addDays(today, -(RANGES[range] - 1));
-  const [rows, trend, streak] = await Promise.all([
-    getDailyTotals(ctx, from, today),
+  // Finished days only: a running day would drag every average down.
+  const to = addDays(today, -1);
+  const from = addDays(today, -RANGES[range].days);
+  const [history, trend, energy, week, streak] = await Promise.all([
+    getIntakeHistory(ctx, from, to),
     getWeightTrend(ctx, { from, to: today }),
+    getEnergyBalance(ctx, { today }),
+    getWeeklyReview(ctx, { weekStart: today }),
     getStreak(ctx),
   ]);
-  const byDate = new Map(rows.map((r) => [r.date, r]));
-  const data: DayPoint[] = dateRange(from, today).map((date) => {
-    const r = byDate.get(date);
-    return {
-      date,
-      kcal: r ? Math.round(r.totals.kcal) : null,
-      proteinG: r ? Math.round(r.totals.proteinG) : null,
-      targetKcal: r?.targets?.calories ?? null,
-      targetProtein: r?.targets?.proteinG ?? null,
-    };
-  });
-  const logged = rows.length;
-  const avg = (f: (r: (typeof rows)[number]) => number) =>
-    logged ? rows.reduce((s, r) => s + f(r), 0) / logged : 0;
-  const withTarget = rows.filter((r) => r.targets);
-  const inRange = withTarget.filter(
-    (r) => Math.abs(r.totals.kcal - r.targets!.calories) <= r.targets!.calories * 0.1,
-  ).length;
-  const proteinHit = withTarget.filter((r) => r.totals.proteinG >= r.targets!.proteinG).length;
-  const lastTarget = [...rows].reverse().find((r) => r.targets)?.targets ?? null;
-  const pct = (n: number, d: number) => (d ? `${Math.round((n / d) * 100)} %` : "–");
+  const summary = summarizeIntake(history.days);
+  const buckets = bucketIntake(history.days, from, to, RANGES[range].bucket);
+  const rangeDays = RANGES[range].days;
 
   return (
-    <main className="mx-auto w-full max-w-content space-y-5 px-gutter py-6 lg:max-w-wide lg:px-8 lg:pt-8">
+    <main className="mx-auto w-full max-w-content px-gutter pt-safe-offset-4 pb-8 lg:max-w-wide lg:px-10 lg:pt-10">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <h1 className="text-title lg:text-[2.25rem]">Fortschritt</h1>
-        <div className="lg:w-96">
+        <div className="lg:w-[22rem]">
           <RangeSwitch value={range} />
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
-        <StatTile label="Ø Kalorien" value={formatNumber(avg((r) => r.totals.kcal))} unit="kcal" />
-        <StatTile label="Ø Protein" value={formatNumber(avg((r) => r.totals.proteinG))} unit="g" />
-        <StatTile label="Im Kalorienziel (±10 %)" value={pct(inRange, withTarget.length)} />
-        <StatTile label="Protein-Ziel erreicht" value={pct(proteinHit, withTarget.length)} />
-        <StatTile label="Geloggte Tage" value={`${logged} / ${RANGES[range]}`} />
-        <StatTile label="Serie" value={`${streak.current} Tage`} />
-      </div>
+      <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-y-section lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-12">
+        <div className="min-w-0 lg:col-start-1 lg:row-start-1">
+          <Eating summary={summary} meals={history.meals} rangeDays={rangeDays} />
+        </div>
 
-      <div className="grid gap-5 lg:grid-cols-2">
-        <section className="space-y-2 rounded-card bg-card p-card shadow-xs">
-          <h2 className="text-headline">Kalorien</h2>
-          <CaloriesChart data={data} target={lastTarget?.calories ?? null} />
-        </section>
-        <section className="space-y-2 rounded-card bg-card p-card shadow-xs">
-          <h2 className="text-headline">Protein</h2>
-          <ProteinChart data={data} target={lastTarget?.proteinG ?? null} />
-        </section>
-        <section className="space-y-2 rounded-card bg-card p-card shadow-xs">
-          <div className="flex items-center justify-between">
-            <h2 className="text-headline">Gewicht (Trend)</h2>
-            <Link href="/progress/weight" className="text-body-sm text-primary-strong">
-              Details
-            </Link>
-          </div>
-          {trend.points.some((p) => p.weightKg != null) ? (
-            <WeightTrendChart
-              points={trend.points}
-              goalKg={trend.goal?.targetKg ?? null}
-              range={range === "7d" ? "30d" : range}
-              compact
-            />
-          ) : (
-            <p className="text-body-sm text-muted-foreground">
-              Noch keine Gewichtseinträge in diesem Zeitraum.
-            </p>
+        <div className="flex min-w-0 flex-col gap-section lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <Weight trend={trend} from={from} />
+          <Expenditure report={energy} />
+          <Week review={week} today={today} />
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-section lg:col-start-1 lg:row-start-2">
+          {history.days.length > 0 && (
+            <Section
+              title="Verlauf"
+              description={
+                RANGES[range].bucket === "day"
+                  ? "Jeder Balken ist ein Tag."
+                  : `Jeder Balken ist der Tagesschnitt ${RANGES[range].bucket === "week" ? "einer Woche" : "eines Monats"}.`
+              }
+            >
+              <IntakeChart key={range} buckets={buckets} size={RANGES[range].bucket} />
+            </Section>
           )}
-        </section>
-        <section className="rounded-card bg-card p-card shadow-xs">
-          <h2 className="text-headline">Ø Makroverteilung</h2>
-          <p className="text-body text-muted-foreground tabular">
-            Protein {formatNumber(avg((r) => r.totals.proteinG))} g · Kohlenhydrate{" "}
-            {formatNumber(avg((r) => r.totals.carbsG))} g · Fett {formatNumber(avg((r) => r.totals.fatG))} g
-          </p>
-        </section>
+          <ListGroup variant="plain" aria-label="Ziele und Serie">
+            {summary.target && (
+              <>
+                <ListItem
+                  title="Nah am Kalorienziel"
+                  description="Höchstens 10 % darüber oder darunter"
+                  trailing={<Count of={summary.nearDays} total={summary.targetDays} />}
+                />
+                <ListItem title="Protein-Ziel erreicht" trailing={<Count of={summary.proteinHitDays} total={summary.targetDays} />} />
+              </>
+            )}
+            <ListItem title="Tage mit Einträgen" trailing={<Count of={summary.days} total={rangeDays} />} />
+            <ListItem
+              href="/achievements"
+              title="Aktuelle Serie"
+              trailing={
+                <span className="text-body font-semibold text-foreground">
+                  {formatNumber(streak.current)} {streak.current === 1 ? "Tag" : "Tage"}
+                </span>
+              }
+            />
+          </ListGroup>
+        </div>
       </div>
     </main>
+  );
+}
+
+function Count({ of, total }: { of: number; total: number }) {
+  return (
+    <span className="text-body-sm text-muted-foreground">
+      <span className="text-body font-semibold text-foreground">{formatNumber(of)}</span> von {formatNumber(total)}
+    </span>
+  );
+}
+
+function Eating({
+  summary,
+  meals,
+  rangeDays,
+}: {
+  summary: IntakeSummary;
+  meals: IntakeHistory["meals"];
+  rangeDays: number;
+}) {
+  const geometry = computeDayBand({
+    meals: meals.map((m) => ({ id: m.id, label: m.name, kcal: Math.round(m.kcal) })),
+    targetKcal: summary.target ? Math.round(summary.target.kcal) : null,
+  });
+  const average = Math.round(summary.kcal);
+  const difference = summary.target ? average - Math.round(summary.target.kcal) : null;
+  const comparison =
+    difference === null
+      ? "Noch kein Kalorienziel festgelegt."
+      : Math.abs(difference) < 10
+        ? `Genau beim Ziel von ${formatNumber(summary.target!.kcal)} kcal.`
+        : `${formatNumber(Math.abs(difference))} kcal ${difference > 0 ? "über" : "unter"} dem Ziel von ${formatNumber(summary.target!.kcal)}.`;
+
+  return (
+    <Section
+      title="Was du isst"
+      description={
+        summary.days > 0
+          ? `Schnitt aus ${formatNumber(summary.days)} ${summary.days === 1 ? "Tag" : "Tagen"} mit Einträgen, ohne heute.`
+          : `In den letzten ${formatNumber(rangeDays)} Tagen vor heute ist nichts eingetragen.`
+      }
+    >
+      <div className="flex flex-col gap-4">
+        {summary.days > 0 && (
+          <div>
+            <p className="flex flex-wrap items-baseline gap-x-2.5">
+              <span className="numeric text-hero text-foreground lg:text-hero-lg">{formatNumber(average)}</span>
+              <span className="text-body font-medium text-muted-foreground">kcal am Tag</span>
+            </p>
+            <p className="mt-1 text-body text-muted-foreground">{comparison}</p>
+          </div>
+        )}
+        <Tagesband
+          geometry={geometry}
+          eatenLabel="im Schnitt"
+          summary={
+            summary.days > 0
+              ? `Durchschnittstag: ${formatNumber(average)} kcal. ${comparison} ${geometry.segments.map((s) => `${s.label} ${formatNumber(s.kcal)} kcal`).join(", ")}.`
+              : "Noch kein Durchschnittstag."
+          }
+        />
+        {summary.days > 0 && summary.target ? (
+          <MacroMeters values={summary} targets={summary.target} />
+        ) : summary.days === 0 ? (
+          <Link href="/log" className="focus-ring flex min-h-11 w-fit items-center rounded-sm font-medium text-primary-strong hover:underline">
+            Essen loggen
+          </Link>
+        ) : null}
+      </div>
+    </Section>
+  );
+}
+
+function Weight({ trend, from }: { trend: WeightTrend; from: IsoDate }) {
+  const inRange = trend.points.filter((p) => p.trend !== null && p.date >= from);
+  const first = inRange[0];
+  const last = inRange.at(-1);
+  const hasTrend = trend.entryCount >= 3 && trend.trendCurrent !== null;
+  const current = hasTrend ? trend.trendCurrent : (trend.current?.weightKg ?? null);
+  const change = hasTrend && first && last && inRange.length > 1 ? last.trend! - first.trend! : null;
+
+  return (
+    <Section
+      title="Wohin dein Gewicht geht"
+      action={
+        <Link href="/progress/weight" className={textLink}>
+          Gewicht
+        </Link>
+      }
+    >
+      {current === null ? (
+        <p className="border-t border-border pt-3 text-body-sm text-muted-foreground">
+          Noch kein Gewicht eingetragen. Ein Eintrag pro Woche reicht für einen ersten Trend.
+        </p>
+      ) : (
+        <div className="flex flex-col gap-2 border-t border-border pt-3">
+          <p className="flex flex-wrap items-baseline gap-x-2">
+            <span className="numeric text-stat text-foreground">
+              {formatNumber(current, { minFractionDigits: 1, maxFractionDigits: 1 })}
+            </span>
+            <span className="text-body-sm text-muted-foreground">kg {hasTrend ? "Trend" : "zuletzt gemessen"}</span>
+          </p>
+          {change !== null && first && last ? (
+            <>
+              <WeightTrendChart points={trend.points} goalKg={trend.goal?.targetKg ?? null} compact />
+              {/* The two ends of the line, labelled directly. */}
+              <p className="tabular flex justify-between gap-3 text-caption text-muted-foreground">
+                <span>
+                  {formatDateShort(first.date)} · {formatWeightKg(first.trend)}
+                </span>
+                <span className="text-right font-semibold text-foreground">{formatWeightKg(change, { signed: true })}</span>
+              </p>
+              {trend.goal && (
+                <p className="text-body-sm text-muted-foreground">
+                  {projectionText(trend.goal.targetKg, trend.goal.projectedDate, trend.goal.progress)}
+                </p>
+              )}
+            </>
+          ) : (
+            <p className="text-body-sm text-muted-foreground">Ab drei Messungen zeigt Menta eine Trendlinie.</p>
+          )}
+        </div>
+      )}
+    </Section>
+  );
+}
+
+function Expenditure({ report }: { report: EnergyBalanceReport }) {
+  const { estimate, suggestion } = report;
+  const requirements = estimate.status === "insufficient" ? requirementChecklist(estimate) : [];
+  const done = requirements.filter((r) => r.done).length;
+
+  return (
+    <Section
+      title="Was du verbrauchst"
+      action={
+        <Link href="/progress/energy" className={textLink}>
+          Verbrauch
+        </Link>
+      }
+    >
+      <div className="flex flex-col gap-2 border-t border-border pt-3">
+        {estimate.status === "ok" ? (
+          <>
+            <p className="flex flex-wrap items-baseline gap-x-2">
+              <span className="numeric text-stat text-foreground">{formatNumber(roundKcal(estimate.expenditureKcal))}</span>
+              <span className="text-body-sm text-muted-foreground">kcal am Tag, geschätzt</span>
+            </p>
+            <ExpenditureRange
+              size="md"
+              className="mt-1.5"
+              lowKcal={estimate.lowKcal}
+              highKcal={estimate.highKcal}
+              estimateKcal={estimate.expenditureKcal}
+              targetKcal={report.currentTargetKcal}
+            />
+            {suggestion.status === "available" && (
+              <p className="text-body-sm text-muted-foreground">
+                Menta schlägt ein Tagesziel von{" "}
+                <span className="tabular font-semibold text-foreground">{formatNumber(suggestion.targetKcal)} kcal</span> vor.
+              </p>
+            )}
+          </>
+        ) : estimate.status === "insufficient" ? (
+          <>
+            <p className="text-body text-foreground">Noch keine Schätzung.</p>
+            <p className="text-body-sm text-muted-foreground">
+              {done} von {requirements.length} Voraussetzungen erfüllt.
+            </p>
+            <span aria-hidden className="flex gap-1">
+              {requirements.map((r) => (
+                <span key={r.kind} className="h-1.5 flex-1 overflow-hidden rounded-full bg-band-free">
+                  <span className="block h-full bg-band-1" style={{ width: `${r.progress * 100}%` }} />
+                </span>
+              ))}
+            </span>
+          </>
+        ) : (
+          <p className="text-body-sm text-muted-foreground">
+            Aus den letzten Wochen lässt sich kein glaubhafter Wert berechnen.
+          </p>
+        )}
+      </div>
+    </Section>
+  );
+}
+
+function Week({ review, today }: { review: Awaited<ReturnType<typeof getWeeklyReview>>; today: IsoDate }) {
+  return (
+    <Section
+      title="Diese Woche"
+      action={
+        <Link href={`/progress/week/${weekStartOf(today)}`} className={textLink}>
+          Wochenrückblick
+        </Link>
+      }
+    >
+      <Link
+        href={`/progress/week/${weekStartOf(today)}`}
+        aria-label={`Wochenrückblick öffnen, ${review.days.filter((d) => d.entryCount > 0).length} Tage mit Einträgen`}
+        className="focus-ring grid grid-cols-7 rounded-control border-t border-border pt-3 pb-1 hover:bg-accent"
+      >
+        {review.days.map((d) => (
+          <span key={d.date} className="flex flex-col items-center gap-1.5 text-caption text-muted-foreground">
+            {formatWeekdayShort(d.date).replace(".", "")}
+            {d.state === "future" ? (
+              <span className="h-10 w-2.5" />
+            ) : (
+              <BandTrack
+                orientation="vertical"
+                className="h-10 w-2.5"
+                geometry={computeDayBand({
+                  meals: d.meals.map((m) => ({ id: m.mealId, label: m.name, kcal: m.kcal })),
+                  targetKcal: d.targetKcal,
+                  activityKcal: d.activityKcal,
+                })}
+              />
+            )}
+          </span>
+        ))}
+      </Link>
+    </Section>
   );
 }
