@@ -11,6 +11,10 @@ export interface TagesbandProps {
   hrefFor?: (id: string) => string;
   /** `lg` is the day's hero, `md` sits inside a page section. */
   size?: "lg" | "md";
+  /** Word after the eaten total under the band; averages are not "gegessen" today. */
+  eatenLabel?: string;
+  /** Replaces the screen reader sentence where "übrig" would be wrong (an average day). */
+  summary?: string;
   className?: string;
 }
 
@@ -43,7 +47,7 @@ const showFrom = (tier: number | null) => (tier === null ? "hidden" : SHOW_FROM[
 const hideFrom = (tier: number | null) => (tier === null ? "" : HIDE_FROM[tier]);
 
 /** The full-width calorie budget of one day: meals in order, free rest, target mark. */
-export function Tagesband({ geometry, hrefFor, size = "lg", className }: TagesbandProps) {
+export function Tagesband({ geometry, hrefFor, size = "lg", eatenLabel = "gegessen", summary, className }: TagesbandProps) {
   const { segments, mark, activityStart, status } = geometry;
   const labels = segments.map((s) => segmentLabel(s.width, s.label, formatNumber(s.kcal)));
   // Under or on target the end of the band is the target, so a mark there would only look like a
@@ -52,7 +56,7 @@ export function Tagesband({ geometry, hrefFor, size = "lg", className }: Tagesba
 
   return (
     <div data-slot="tagesband" data-status={status} className={cn("@container/band flex flex-col", className)}>
-      <p className="sr-only">{describeBand(geometry, !hrefFor)}</p>
+      <p className="sr-only">{summary ?? describeBand(geometry, !hrefFor)}</p>
 
       <div className="relative">
         <div
@@ -114,7 +118,7 @@ export function Tagesband({ geometry, hrefFor, size = "lg", className }: Tagesba
       </div>
 
       <BandLegend segments={segments} labels={labels} hrefFor={hrefFor} />
-      <BandAxis geometry={geometry} />
+      <BandAxis geometry={geometry} eatenLabel={eatenLabel} />
     </div>
   );
 }
@@ -240,7 +244,7 @@ function BandLegend({
 }
 
 /** Numbers under the band. When over, the target label sits at the mark itself. */
-function BandAxis({ geometry }: { geometry: DayBandGeometry }) {
+function BandAxis({ geometry, eatenLabel }: { geometry: DayBandGeometry; eatenLabel: string }) {
   const { mark, activityStart, budgetKcal, eatenKcal, status } = geometry;
   // Without a target the big number already says what was eaten.
   if (mark === null) return null;
@@ -250,7 +254,7 @@ function BandAxis({ geometry }: { geometry: DayBandGeometry }) {
     ? `Ziel ${formatNumber(budgetKcal - activity)} + ${formatNumber(activity)} Aktivität`
     : `Ziel ${formatNumber(budgetKcal)}`;
 
-  const eaten = `${formatNumber(eatenKcal)} gegessen`;
+  const eaten = `${formatNumber(eatenKcal)} ${eatenLabel}`;
 
   if (status === "over") {
     // The row ends at the mark, so the target sits under it; with the mark far left the two
