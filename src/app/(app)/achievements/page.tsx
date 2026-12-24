@@ -35,7 +35,7 @@ export default async function AchievementsPage() {
 
       <div className="flex items-center gap-4 border-y border-border py-4">
         <MiloBuddy mood={streak.current >= 3 ? "streak" : "happy"} size={64} />
-        <div className="grid min-w-0 flex-1 grid-cols-3 gap-3">
+        <div className="grid min-w-0 max-w-lg flex-1 grid-cols-3 gap-3">
           <Stat label="Serie" value={streak.current} unit={streak.current === 1 ? "Tag" : "Tage"} />
           <Stat label="Längste Serie" value={streak.longest} unit={streak.longest === 1 ? "Tag" : "Tage"} />
           <Stat label="Letzte 4 Wochen" value={streak.consistency} unit="%" />
@@ -81,7 +81,7 @@ export default async function AchievementsPage() {
 function OpenRow({ achievement: a }: { achievement: Achievement }) {
   const text = a.unit ? `${formatNumber(a.value)} von ${formatNumber(a.target)} ${a.unit}` : null;
   return (
-    <li className="py-3 pl-8">
+    <li className="py-3">
       <p className="font-medium">{a.title}</p>
       <p className="text-body-sm text-muted-foreground">{a.description}</p>
       {text && (

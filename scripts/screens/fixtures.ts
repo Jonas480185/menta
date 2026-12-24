@@ -1,6 +1,6 @@
 /** What the seed hands to the screenshot states: sessions and the ids used in URLs. */
 export type PersonaKey =
-  "fresh" | "empty" | "tiny" | "partial" | "active" | "full" | "over" | "many" | "long" | "demo" | "broken";
+  "fresh" | "empty" | "tiny" | "partial" | "active" | "full" | "over" | "many" | "long" | "demo" | "broken" | "steady" | "implausible";
 
 export interface Persona {
   /** Session cookie, so no state has to go through the login form. */

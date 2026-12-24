@@ -14,7 +14,7 @@ import { addDays } from "../../src/lib/dates";
 import { addActivity, setDailySteps } from "../../src/server/services/activity";
 import { evaluateAchievements } from "../../src/server/services/engagement";
 import { toggleFavorite } from "../../src/server/services/foods";
-import { createDerivedGoalProfile } from "../../src/server/services/goals";
+import { createDerivedGoalProfile, upsertDefaultGoalProfile } from "../../src/server/services/goals";
 import { addEntry, createMeal, renameMeal } from "../../src/server/services/logging";
 import { refreshTargetsFrom } from "../../src/server/services/nutrition";
 import { completeOnboarding } from "../../src/server/services/onboarding";
@@ -353,7 +353,33 @@ async function main() {
     .set({ timezone: "Europe/Nirgendwo" })
     .where(eq(userProfiles.userId, broken.ctx.userId));
 
-  const accounts = { fresh, empty, tiny, partial, active, full, over, many, long, broken };
+  // Six even weeks of eating and losing weight: enough for an expenditure estimate with a
+  // suggestion that differs from the target. Training days have their own target.
+  const steady = await account("steady", "Stefan Stetig");
+  for (let ago = 40; ago >= 1; ago--) {
+    const date = addDays(TODAY, -ago);
+    await eat(steady, date, [...BREAKFAST, ...LUNCH, ...DINNER, ...SNACKS], ago % 2 ? 1.04 : 0.96);
+    if (ago % 2 === 0) await upsertWeight(steady.ctx, { date, weightKg: 70 + Math.round(ago * 0.5) / 10 });
+  }
+  await upsertWeight(steady.ctx, { date: TODAY, weightKg: 70 });
+  await upsertDefaultGoalProfile(steady.ctx, {
+    calorieTarget: 1800,
+    calorieSource: "manual",
+    macroMode: "grams",
+    grams: { proteinG: 130, fatG: 60 },
+  });
+  await createDerivedGoalProfile(steady.ctx, { kind: "training", weekdays: [2, 4] });
+  await refreshTargetsFrom(steady.ctx, TODAY);
+
+  // Weigh-ins that cannot be true, so the estimate falls outside what a body can burn.
+  const implausible = await account("implausible", "Ina Tippfehler");
+  for (let ago = 20; ago >= 1; ago--) {
+    const date = addDays(TODAY, -ago);
+    await eat(implausible, date, [...BREAKFAST, ...LUNCH, ...DINNER]);
+    await upsertWeight(implausible.ctx, { date, weightKg: 70 + ago * 0.9 });
+  }
+
+  const accounts = { fresh, empty, tiny, partial, active, full, over, many, long, broken, steady, implausible };
   const fixtures: Fixtures = {
     personas: {
       ...(Object.fromEntries(

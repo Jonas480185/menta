@@ -13,6 +13,7 @@ import { ListGroup, ListItem } from "@/components/ui/list";
 import { PageHeader } from "@/components/ui/page-header";
 import { Section } from "@/components/ui/section";
 import { SegmentedControl } from "@/components/ui/segmented-control";
+import { useMediaQuery } from "@/components/ui/use-media-query";
 import { Switch } from "@/components/ui/switch";
 import {
   changeLabel,
@@ -40,7 +41,7 @@ import type { WeightEntry, WeightTrend } from "@/server/services/weight";
 
 import { deleteWeightAction, logWeightAction } from "../actions";
 
-const PAGE_SIZE = 60;
+const PAGE_SIZE = 14;
 
 export interface WeightProgressViewProps {
   trend: WeightTrend;
@@ -254,15 +255,14 @@ function Goal({ goal }: { goal: NonNullable<WeightTrend["goal"]> }) {
               aria-valuemax={100}
               aria-valuenow={pct}
               aria-valuetext={formatPercent(progress.fraction)}
-              className="relative h-7"
+              className="h-7"
             >
-              <div className="absolute inset-0 overflow-hidden rounded-control bg-band-free">
+              <div className="h-full overflow-hidden rounded-control bg-band-free">
                 <div
                   className="h-full bg-weight transition-[width] duration-300 ease-emphasized motion-reduce:transition-none"
                   style={{ width: `${pct}%` }}
                 />
               </div>
-              <span aria-hidden="true" className="absolute -inset-y-1.5 right-0 w-[3px] rounded-full bg-band-mark" />
             </div>
             <div className="tabular flex justify-between gap-3 text-caption text-muted-foreground">
               <span>Start {formatWeightKg(goal.startKg)}</span>
@@ -295,6 +295,7 @@ function RangeChart({
   showAverage: boolean;
   showTrend: boolean;
 }) {
+  const wide = useMediaQuery("(min-width: 64rem)");
   const visible = useMemo(() => slicePoints(points, range, today), [points, range, today]);
   const measured = visible.filter((p) => p.weightKg !== null).length;
   const trendValues = visible.filter((p) => p.trend !== null);
@@ -316,6 +317,7 @@ function RangeChart({
         </span>
       </p>
       <WeightTrendChart
+        height={wide ? 340 : 240}
         key={range}
         points={visible}
         range={range}

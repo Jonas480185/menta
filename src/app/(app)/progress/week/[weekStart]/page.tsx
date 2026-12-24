@@ -59,38 +59,52 @@ export default async function WeekPage({ params }: PageProps<"/progress/week/[we
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-y-section lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start lg:gap-x-12">
         <div className="flex min-w-0 flex-col gap-section">
-          <Summary review={review} />
-          <WeekDays key={review.weekStart} days={review.days} />
-        </div>
-
-        <div className="flex min-w-0 flex-col gap-section">
-          {hasEntries ? (
+          {hasEntries ? <Summary review={review} /> : <NothingLogged isRunning={review.isRunning} current={current} />}
+          <div className="flex flex-col gap-2">
+            <WeekDays key={review.weekStart} days={review.days} />
+            {hasEntries && (
+              <p className="text-caption text-pretty text-muted-foreground">
+                Abschnitte sind deine Mahlzeiten in Tagesreihenfolge, der Strich ist das Tagesziel. Ein Tag zeigt beim
+                Öffnen die Namen.
+              </p>
+            )}
+          </div>
+          {hasEntries && (
             <>
               <Findings review={review} />
-              <Comparison review={review} />
               <AverageDay review={review} />
-              <Section title="Woraus die Woche bestand">
-                <TopFoods byKcal={review.topByKcal} byProtein={review.topByProtein} />
-              </Section>
             </>
-          ) : (
-            <div className="flex flex-col items-start gap-1 border-y border-border py-4">
-              <p className="text-body text-muted-foreground">
-                {review.isRunning
-                  ? "In dieser Woche ist noch nichts eingetragen."
-                  : "In dieser Woche ist nichts eingetragen, deshalb gibt es nichts auszuwerten."}
-              </p>
-              <Link
-                href={review.isRunning ? "/log" : `/progress/week/${current}`}
-                className="focus-ring flex min-h-11 items-center rounded-sm font-medium text-primary-strong hover:underline"
-              >
-                {review.isRunning ? "Essen loggen" : "Zur laufenden Woche"}
-              </Link>
-            </div>
           )}
         </div>
+
+        {hasEntries && (
+          <div className="flex min-w-0 flex-col gap-section">
+            <Comparison review={review} />
+            <Section title="Woraus die Woche bestand">
+              <TopFoods byKcal={review.topByKcal} byProtein={review.topByProtein} />
+            </Section>
+          </div>
+        )}
       </div>
     </main>
+  );
+}
+
+function NothingLogged({ isRunning, current }: { isRunning: boolean; current: string }) {
+  return (
+    <div className="flex flex-col items-start gap-1">
+      <p className="text-body text-pretty text-muted-foreground">
+        {isRunning
+          ? "In dieser Woche ist noch nichts eingetragen."
+          : "In dieser Woche ist nichts eingetragen, deshalb gibt es nichts auszuwerten."}
+      </p>
+      <Link
+        href={isRunning ? "/log" : `/progress/week/${current}`}
+        className="focus-ring flex min-h-11 items-center rounded-sm font-medium text-primary-strong hover:underline"
+      >
+        {isRunning ? "Essen loggen" : "Zur laufenden Woche"}
+      </Link>
+    </div>
   );
 }
 
@@ -113,11 +127,10 @@ function WeekLink({ href, label, children }: { href: string | null; label: strin
 function Summary({ review }: { review: WeeklyReview }) {
   const { averages, target, isRunning } = review;
   if (!averages) {
+    // Only a running week has entries without an average: all of them are from today.
     return (
-      <p className="text-body text-muted-foreground">
-        {isRunning
-          ? "Noch ist kein Tag dieser Woche mit Einträgen abgeschlossen. Der Schnitt erscheint ab morgen."
-          : "Für diese Woche gibt es keinen Schnitt."}
+      <p className="text-body text-pretty text-muted-foreground">
+        Noch ist kein Tag dieser Woche abgeschlossen. Der Schnitt erscheint ab morgen.
       </p>
     );
   }
@@ -220,8 +233,8 @@ function Comparison({ review }: { review: WeeklyReview }) {
               <span className="sr-only">Wert</span>
             </th>
             <th scope="col" className="py-2 text-right font-normal">Diese</th>
-            <th scope="col" className="py-2 text-right font-normal">Vorwoche</th>
-            <th scope="col" className="py-2 text-right font-normal">Differenz</th>
+            <th scope="col" className="py-2 pl-3 text-right font-normal">Vorwoche</th>
+            <th scope="col" className="py-2 pl-3 text-right font-normal">Differenz</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-border">

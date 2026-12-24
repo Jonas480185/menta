@@ -23,6 +23,16 @@
    something to say.
 6. On phones the order is meals, Milo, the rest. Only the first-run greeting sits above the meals.
 
+## Progress (`/progress`)
+
+Three questions in this order: what is eaten on an average day (the Tagesband of that day, with the
+macro meters), where the weight goes (trend and its two ends), what the body burns (estimate drawn
+as a range, never as one exact value). Week review and history follow. On phones the DOM order is
+the reading order; on desktop the second and third answers form the right column.
+
+History charts are upright bands: filled to the target, past it in the over colour, the target as a
+step line. One tab stop, arrow keys walk the columns, the selected column is read out above.
+
 ## Patterns
 
 - **Rows, not tiles.** Label and value left, one action right, hairlines between. A borderless

@@ -62,7 +62,7 @@ export default async function ProgressPage({ searchParams }: PageProps<"/progres
         </div>
       </div>
 
-      <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-y-section lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-12">
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-y-section lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-12">
         <div className="min-w-0 lg:col-start-1 lg:row-start-1">
           <Eating summary={summary} meals={history.meals} rangeDays={rangeDays} />
         </div>
@@ -212,16 +212,21 @@ function Weight({ trend, from }: { trend: WeightTrend; from: IsoDate }) {
               {formatNumber(current, { minFractionDigits: 1, maxFractionDigits: 1 })}
             </span>
             <span className="text-body-sm text-muted-foreground">kg {hasTrend ? "Trend" : "zuletzt gemessen"}</span>
+            {change !== null && (
+              <span className="tabular ml-auto text-body-sm font-semibold text-foreground">
+                {formatWeightKg(change, { signed: true })} im Zeitraum
+              </span>
+            )}
           </p>
           {change !== null && first && last ? (
             <>
-              <WeightTrendChart points={trend.points} goalKg={trend.goal?.targetKg ?? null} compact />
+              <WeightTrendChart points={trend.points} goalKg={trend.goal?.targetKg ?? null} height={40} compact />
               {/* The two ends of the line, labelled directly. */}
               <p className="tabular flex justify-between gap-3 text-caption text-muted-foreground">
                 <span>
                   {formatDateShort(first.date)} · {formatWeightKg(first.trend)}
                 </span>
-                <span className="text-right font-semibold text-foreground">{formatWeightKg(change, { signed: true })}</span>
+                <span className="text-right">heute · {formatWeightKg(last.trend)}</span>
               </p>
               {trend.goal && (
                 <p className="text-body-sm text-muted-foreground">
@@ -267,6 +272,12 @@ function Expenditure({ report }: { report: EnergyBalanceReport }) {
               estimateKcal={estimate.expenditureKcal}
               targetKcal={report.currentTargetKcal}
             />
+            {report.currentTargetKcal !== null && (
+              <p className="tabular flex items-center gap-2 text-caption text-muted-foreground">
+                <span aria-hidden className="h-3 border-l-2 border-dashed border-band-mark" />
+                Dein Tagesziel {formatNumber(report.currentTargetKcal)} kcal
+              </p>
+            )}
             {suggestion.status === "available" && (
               <p className="text-body-sm text-muted-foreground">
                 Menta schlägt ein Tagesziel von{" "}
@@ -308,30 +319,40 @@ function Week({ review, today }: { review: Awaited<ReturnType<typeof getWeeklyRe
         </Link>
       }
     >
-      <Link
-        href={`/progress/week/${weekStartOf(today)}`}
-        aria-label={`Wochenrückblick öffnen, ${review.days.filter((d) => d.entryCount > 0).length} Tage mit Einträgen`}
-        className="focus-ring grid grid-cols-7 rounded-control border-t border-border pt-3 pb-1 hover:bg-accent"
-      >
-        {review.days.map((d) => (
-          <span key={d.date} className="flex flex-col items-center gap-1.5 text-caption text-muted-foreground">
-            {formatWeekdayShort(d.date).replace(".", "")}
-            {d.state === "future" ? (
-              <span className="h-10 w-2.5" />
-            ) : (
-              <BandTrack
-                orientation="vertical"
-                className="h-10 w-2.5"
-                geometry={computeDayBand({
-                  meals: d.meals.map((m) => ({ id: m.mealId, label: m.name, kcal: m.kcal })),
-                  targetKcal: d.targetKcal,
-                  activityKcal: d.activityKcal,
-                })}
-              />
-            )}
-          </span>
-        ))}
-      </Link>
+      <div className="flex flex-col gap-2 border-t border-border pt-3">
+        <p className="text-body-sm text-muted-foreground">
+          {review.averages
+            ? `Bisher im Schnitt ${formatNumber(review.averages.kcal)} kcal am Tag.`
+            : "Noch ist kein Tag abgeschlossen."}
+        </p>
+        <Link
+          href={`/progress/week/${weekStartOf(today)}`}
+          aria-label={`Wochenrückblick öffnen, ${review.days.filter((d) => d.entryCount > 0).length} Tage mit Einträgen`}
+          className="focus-ring -mx-1 grid grid-cols-7 rounded-control px-1 py-1.5 hover:bg-accent"
+        >
+          {review.days.map((d) => (
+            <span key={d.date} className="flex flex-col items-center gap-1.5 text-caption text-muted-foreground">
+              <span className={d.date === today ? "font-semibold text-foreground" : undefined}>
+                {formatWeekdayShort(d.date).replace(".", "")}
+              </span>
+              {d.state === "future" ? (
+                // Days to come keep their place, drawn as an outline only.
+                <span aria-hidden className="h-12 w-4 rounded-full border border-dashed border-border" />
+              ) : (
+                <BandTrack
+                  orientation="vertical"
+                  className="h-12 w-4"
+                  geometry={computeDayBand({
+                    meals: d.meals.map((m) => ({ id: m.mealId, label: m.name, kcal: m.kcal })),
+                    targetKcal: d.targetKcal,
+                    activityKcal: d.activityKcal,
+                  })}
+                />
+              )}
+            </span>
+          ))}
+        </Link>
+      </div>
     </Section>
   );
 }

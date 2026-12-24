@@ -227,12 +227,12 @@ function Missing({
                 <Circle aria-hidden className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
               )}
               <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+                <div>
                   <p className="font-medium">
                     {title}
                     <span className="sr-only">{r.done ? ", erfüllt" : ", offen"}</span>
                   </p>
-                  <p className="tabular ml-auto text-body-sm text-muted-foreground">{detail}</p>
+                  <p className="tabular text-body-sm text-muted-foreground">{detail}</p>
                 </div>
                 {!r.done && (
                   <span aria-hidden className="mt-2 block h-1.5 overflow-hidden rounded-full bg-band-free">

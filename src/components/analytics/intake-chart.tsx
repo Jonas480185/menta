@@ -52,7 +52,11 @@ export function IntakeChart({ buckets, size }: { buckets: IntakeBucket[]; size: 
   const index = Math.min(active ?? lastLogged, buckets.length - 1);
 
   const { unit, value, target } = METRICS[metric];
-  const targets = buckets.map(target);
+  // A gap in the diary is not a gap in the goal: unlogged columns keep the neighbouring target.
+  const own = buckets.map(target);
+  const targets = own.map(
+    (t, i) => t ?? own.slice(0, i).findLast((v) => v !== null) ?? own.slice(i).find((v) => v !== null) ?? null,
+  );
   const latestTarget = targets.findLast((t) => t !== null) ?? null;
   const max = Math.max(1, ...buckets.map((b) => value(b) ?? 0), ...targets.map((t) => t ?? 0)) * 1.08;
   const labelEvery = Math.ceil(buckets.length / (size === "month" ? 6 : buckets.length <= 8 ? 8 : 5));
