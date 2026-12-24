@@ -55,6 +55,30 @@ const search = (query: string) => async (page: Page) => {
   await page.waitForResponse((r) => r.url().includes("/api/foods/search"));
 };
 
+/** Fills the text entry page and waits for the review list. */
+const typeMeal = (text: string, then?: (page: Page) => Promise<void>) => async (page: Page) => {
+  await page.getByRole("textbox", { name: "Was hast du gegessen?" }).fill(text);
+  await page.getByRole("button", { name: "Erkennen" }).click();
+  await page.getByRole("list", { name: "Erkannte Lebensmittel" }).waitFor();
+  await then?.(page);
+};
+
+const MEAL_TEXT = "2 Eier, 80 g Haferflocken, eine Banane und Currywurst";
+
+/** Server actions are POSTs to the page: stall or drop them to see the states in between. */
+const onAction = (handle: "stall" | "abort") => async (page: Page) => {
+  await page.route("**/log/text*", (route) => {
+    if (route.request().method() !== "POST") return void route.continue();
+    if (handle === "abort") return void route.abort();
+  });
+};
+
+const submitText = (waitFor: string) => async (page: Page) => {
+  await page.getByRole("textbox", { name: "Was hast du gegessen?" }).fill(MEAL_TEXT);
+  await page.getByRole("button", { name: "Erkennen" }).click();
+  await page.getByText(waitFor).first().waitFor();
+};
+
 const tabs = (count: number) => async (page: Page) => {
   for (let i = 0; i < count; i++) await page.keyboard.press("Tab");
 };
@@ -123,6 +147,59 @@ export const STATES: ScreenState[] = [
   }),
   state("log", "focus", "/log", { user: "partial", act: tabs(4) }),
 
+  state("log", "list-typed", "/log", { user: "partial", act: search("2 eier, banane") }),
+
+  // Text entry: compose, review and everything in between
+  state("text", "compose", "/log/text", { user: "partial" }),
+  state("text", "review", "/log/text", { user: "partial", act: typeMeal(MEAL_TEXT), fullPage: true }),
+  state("text", "review-viewport", "/log/text", { user: "partial", act: typeMeal(MEAL_TEXT) }),
+  state("text", "swap", "/log/text", {
+    user: "partial",
+    fullPage: true,
+    act: typeMeal("eine Banane und 200 ml Milch", async (page) => {
+      await page
+        .getByRole("button", { name: /tauschen$/ })
+        .first()
+        .click();
+    }),
+  }),
+  state("text", "unmatched-search", "/log/text", {
+    user: "partial",
+    fullPage: true,
+    act: typeMeal("Currywurst", async (page) => {
+      await page.getByRole("button", { name: "Selbst suchen" }).click();
+      await page
+        .getByRole("list", { name: /Suchergebnisse|Ähnliche Treffer/ })
+        .first()
+        .waitFor();
+      await page.waitForResponse((r) => r.url().includes("/api/foods/search"));
+    }),
+  }),
+  state("text", "over", "/log/text", {
+    user: "full",
+    act: typeMeal("eine Pizza Salami und 100 g Gouda"),
+    fullPage: true,
+  }),
+  state("text", "long-names", "/log/text", {
+    user: "long",
+    act: typeMeal("Knuspermüsli, Donaudampfschifffahrtsgesellschaftskapitänsfrühstücksplatte"),
+    fullPage: true,
+  }),
+  state("text", "truncated", "/log/text", {
+    user: "partial",
+    act: typeMeal(Array.from({ length: 28 }, (_, i) => `${i + 1}0 g Apfel`).join(", ")),
+  }),
+  state("text", "loading", "/log/text", {
+    user: "partial",
+    prepare: onAction("stall"),
+    act: submitText("Wird erkannt"),
+  }),
+  state("text", "error", "/log/text", {
+    user: "partial",
+    prepare: onAction("abort"),
+    act: submitText("Verbindung fehlgeschlagen"),
+  }),
+
   // Food detail
   state("food", "generic", (f) => `/log/food/${id(f, "partial", "food")}`, { user: "partial" }),
   state("food", "long-name", (f) => `/log/food/${id(f, "long", "food")}`, { user: "long" }),
@@ -135,17 +212,47 @@ export const STATES: ScreenState[] = [
     },
   ),
 
+  state("food", "portions", (f) => `/log/food/${id(f, "partial", "banana")}`, { user: "partial" }),
+  state("food", "invalid-entry", (f) => `/log/food/${id(f, "partial", "food")}?entry=kaputt`, {
+    user: "partial",
+  }),
+
   // Barcode scan (headless browsers have no camera: the fallback is what shows)
   state("scan", "default", "/scan", {
     user: "partial",
     act: (page) => page.getByText("Kamera wird gestartet").waitFor({ state: "hidden" }),
     fullPage: true,
   }),
+  state("scan", "camera", "/scan", {
+    user: "partial",
+    // A drawn stand-in for the camera picture, so the viewfinder can be seen at all.
+    prepare: async (page) => {
+      await page.addInitScript(() => {
+        navigator.mediaDevices.getUserMedia = async () => {
+          const canvas = document.createElement("canvas");
+          canvas.width = 640;
+          canvas.height = 480;
+          const context = canvas.getContext("2d")!;
+          // No named helpers in here: the script is serialized into the page.
+          setInterval(() => {
+            context.fillStyle = "#3b403e";
+            context.fillRect(0, 0, 640, 480);
+            context.fillStyle = "#d9ddda";
+            context.fillRect(180, 180, 280, 120);
+            context.fillStyle = "#111";
+            for (let x = 200; x < 440; x += 11) context.fillRect(x, 195, x % 3 ? 4 : 7, 90);
+          }, 100);
+          return canvas.captureStream(10);
+        };
+      });
+    },
+    act: (page) => page.getByText("Kamera wird gestartet").waitFor({ state: "hidden" }),
+  }),
   state("scan", "invalid-code", "/scan", {
     user: "partial",
     act: async (page) => {
       await page.getByRole("textbox", { name: "Barcode" }).fill("123");
-      await page.getByRole("button", { name: "Suchen" }).click();
+      await page.getByRole("button", { name: "Suchen", exact: true }).click();
     },
   }),
 

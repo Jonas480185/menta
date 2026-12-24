@@ -11,9 +11,19 @@ export default async function EditFoodPage({ params }: PageProps<"/foods/[id]/ed
   const { id } = await params;
   const values = await getUserFoodForm(await getServiceContext(), id).catch(() => notFound());
   return (
-    <main className="mx-auto w-full max-w-content space-y-4 px-gutter py-6">
+    <main className="mx-auto w-full max-w-content px-gutter py-6 lg:max-w-wide lg:px-10 lg:py-8">
       <PageHeader title="Bearbeiten" back={{ href: "/foods", label: "Zurück" }} />
-      <UserFoodForm id={id} initial={{ ...values, brandName: values.brandName ?? null, barcode: values.barcode ?? null, fiberG: values.fiberG ?? null, sugarG: values.sugarG ?? null, saltG: values.saltG ?? null }} />
+      <UserFoodForm
+        id={id}
+        initial={{
+          ...values,
+          brandName: values.brandName ?? null,
+          barcode: values.barcode ?? null,
+          fiberG: values.fiberG ?? null,
+          sugarG: values.sugarG ?? null,
+          saltG: values.saltG ?? null,
+        }}
+      />
     </main>
   );
 }

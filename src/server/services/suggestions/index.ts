@@ -192,10 +192,15 @@ async function loadCandidates(
 }
 
 /** "Passt noch": foods and recipes of the user that fit into what is left of `date`. */
-export async function getSuggestions(ctx: ServiceContext, input: SuggestionsRequest): Promise<Suggestions> {
+export async function getSuggestions(
+  ctx: ServiceContext,
+  input: SuggestionsRequest,
+  /** The summary of `date`, if the caller already loads it. */
+  loadedDay?: ReturnType<typeof getDaySummary>,
+): Promise<Suggestions> {
   const { date, mealId } = suggestionsInputSchema.parse(input);
   if (mealId) await assertOwnMeal(ctx, mealId);
-  const day = await getDaySummary(ctx, date);
+  const day = await (loadedDay ?? getDaySummary(ctx, date));
   return rankSuggestions({
     date,
     remaining: day.remaining,

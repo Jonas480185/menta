@@ -26,19 +26,45 @@ export interface UserFoodFormValues {
   saltG: number | null;
 }
 
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
+function Row({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
-    <label className="grid grid-cols-[1fr_9rem] items-center gap-3">
-      <span className="text-body-sm">{label}</span>
+    <label className="grid min-h-14 grid-cols-[minmax(0,1fr)_9rem] items-center gap-3 py-1.5">
+      <span className="text-body-sm">
+        {label}
+        {hint && <span className="text-muted-foreground"> ({hint})</span>}
+      </span>
       {children}
     </label>
   );
 }
 
-export function UserFoodForm({ id, initial, returnTo }: { id: string | null; initial: UserFoodFormValues; returnTo?: string }) {
+function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <label className="flex flex-col gap-1.5">
+      <span className="text-body-sm font-medium">
+        {label}
+        {hint && <span className="font-normal text-muted-foreground"> ({hint})</span>}
+      </span>
+      {children}
+    </label>
+  );
+}
+
+const rows = "divide-y divide-border border-y border-border";
+
+export function UserFoodForm({
+  id,
+  initial,
+  returnTo,
+}: {
+  id: string | null;
+  initial: UserFoodFormValues;
+  returnTo?: string;
+}) {
   const router = useRouter();
   const [v, setV] = useState(initial);
-  const set = <K extends keyof UserFoodFormValues>(k: K, val: UserFoodFormValues[K]) => setV((s) => ({ ...s, [k]: val }));
+  const set = <K extends keyof UserFoodFormValues>(k: K, val: UserFoodFormValues[K]) =>
+    setV((s) => ({ ...s, [k]: val }));
   const save = useAction(saveUserFoodAction, {
     onSuccess: (r) => {
       toast.success("Lebensmittel gespeichert");
@@ -46,17 +72,40 @@ export function UserFoodForm({ id, initial, returnTo }: { id: string | null; ini
       router.refresh();
     },
   });
-  const archive = useAction(archiveUserFoodAction, { onSuccess: () => { router.push("/foods"); router.refresh(); } });
-  const num = (k: "kcal" | "proteinG" | "carbsG" | "fatG" | "fiberG" | "sugarG" | "saltG", label: string, unit: string, required = false) => (
-    <Row label={label + (required ? "" : " (optional)")}>
-      <NumberInput aria-label={label} value={v[k]} onValueChange={(x) => set(k, x)} min={0} decimals={1} unit={unit} />
+  const archive = useAction(archiveUserFoodAction, {
+    onSuccess: () => {
+      router.push("/foods");
+      router.refresh();
+    },
+  });
+  const num = (
+    k: "kcal" | "proteinG" | "carbsG" | "fatG" | "fiberG" | "sugarG" | "saltG",
+    label: string,
+    unit: string,
+    required = false,
+  ) => (
+    <Row label={label} hint={required ? undefined : "optional"}>
+      <NumberInput
+        aria-label={label}
+        value={v[k]}
+        onValueChange={(x) => set(k, x)}
+        min={0}
+        decimals={1}
+        unit={unit}
+      />
     </Row>
   );
-  const valid = v.name.trim() && v.servingGrams && v.kcal != null && v.proteinG != null && v.carbsG != null && v.fatG != null;
+  const valid =
+    v.name.trim() &&
+    v.servingGrams &&
+    v.kcal != null &&
+    v.proteinG != null &&
+    v.carbsG != null &&
+    v.fatG != null;
 
   return (
     <form
-      className="space-y-5"
+      className="flex flex-col gap-section"
       onSubmit={(e) => {
         e.preventDefault();
         if (!valid) return;
@@ -70,35 +119,98 @@ export function UserFoodForm({ id, initial, returnTo }: { id: string | null; ini
         });
       }}
     >
-      <section className="space-y-3 rounded-card bg-card p-card shadow-xs">
-        <Input aria-label="Name" placeholder="Name, z. B. Omas Apfelkuchen" value={v.name} onChange={(e) => set("name", e.target.value)} required />
-        <Input aria-label="Marke" placeholder="Marke (optional)" value={v.brandName ?? ""} onChange={(e) => set("brandName", e.target.value || null)} />
-        <Input aria-label="Barcode" placeholder="Barcode (optional)" inputMode="numeric" value={v.barcode ?? ""} onChange={(e) => set("barcode", e.target.value || null)} />
-      </section>
-      <section className="space-y-3 rounded-card bg-card p-card shadow-xs">
-        <h2 className="text-headline">Portion</h2>
-        <SegmentedControl<"g" | "ml"> block value={v.basis} onValueChange={(b) => set("basis", b)} aria-label="Einheit" options={[{ value: "g", label: "Gramm" }, { value: "ml", label: "Milliliter" }]} />
-        <Input aria-label="Portionsname" value={v.servingLabel} onChange={(e) => set("servingLabel", e.target.value)} />
-        <Row label="Portionsgröße">
-          <NumberInput aria-label="Portionsgröße" value={v.servingGrams} onValueChange={(x) => set("servingGrams", x)} min={0.1} decimals={1} unit={v.basis} />
-        </Row>
-      </section>
-      <section className="space-y-3 rounded-card bg-card p-card shadow-xs">
-        <h2 className="text-headline">Nährwerte pro Portion</h2>
-        {num("kcal", "Kalorien", "kcal", true)}
-        {num("proteinG", "Protein", "g", true)}
-        {num("carbsG", "Kohlenhydrate", "g", true)}
-        {num("fatG", "Fett", "g", true)}
-        {num("fiberG", "Ballaststoffe", "g")}
-        {num("sugarG", "Zucker", "g")}
-        {num("saltG", "Salz", "g")}
-      </section>
-      <Button type="submit" block size="lg" disabled={!valid} loading={save.isPending}>Speichern</Button>
-      {id && (
-        <Button type="button" variant="outline" block onClick={() => archive.execute(id)} loading={archive.isPending}>
-          Löschen
+      <div className="grid gap-section lg:grid-cols-2 lg:items-start lg:gap-x-12">
+        <div className="flex flex-col gap-section">
+          <section aria-label="Produkt" className="flex flex-col gap-3">
+            <Field label="Name">
+              <Input
+                aria-label="Name"
+                placeholder="z. B. Omas Apfelkuchen"
+                value={v.name}
+                onChange={(e) => set("name", e.target.value)}
+                required
+              />
+            </Field>
+            <Field label="Marke" hint="optional">
+              <Input
+                aria-label="Marke"
+                value={v.brandName ?? ""}
+                onChange={(e) => set("brandName", e.target.value || null)}
+              />
+            </Field>
+            <Field label="Barcode" hint="optional">
+              <Input
+                aria-label="Barcode"
+                inputMode="numeric"
+                value={v.barcode ?? ""}
+                onChange={(e) => set("barcode", e.target.value || null)}
+              />
+            </Field>
+          </section>
+          <section aria-labelledby="serving-heading" className="flex flex-col gap-3">
+            <h2 id="serving-heading" className="text-heading">
+              Portion
+            </h2>
+            <SegmentedControl<"g" | "ml">
+              block
+              value={v.basis}
+              onValueChange={(b) => set("basis", b)}
+              aria-label="Einheit"
+              options={[
+                { value: "g", label: "Gramm" },
+                { value: "ml", label: "Milliliter" },
+              ]}
+            />
+            <Field label="Portionsname">
+              <Input
+                aria-label="Portionsname"
+                value={v.servingLabel}
+                onChange={(e) => set("servingLabel", e.target.value)}
+              />
+            </Field>
+            <Row label="Portionsgröße">
+              <NumberInput
+                aria-label="Portionsgröße"
+                value={v.servingGrams}
+                onValueChange={(x) => set("servingGrams", x)}
+                min={0.1}
+                decimals={1}
+                unit={v.basis}
+              />
+            </Row>
+          </section>
+        </div>
+        <section aria-labelledby="nutrients-heading" className="flex flex-col gap-3">
+          <h2 id="nutrients-heading" className="text-heading">
+            Nährwerte pro Portion
+          </h2>
+          <div className={rows}>
+            {num("kcal", "Kalorien", "kcal", true)}
+            {num("proteinG", "Protein", "g", true)}
+            {num("carbsG", "Kohlenhydrate", "g", true)}
+            {num("fatG", "Fett", "g", true)}
+            {num("fiberG", "Ballaststoffe", "g")}
+            {num("sugarG", "Zucker", "g")}
+            {num("saltG", "Salz", "g")}
+          </div>
+        </section>
+      </div>
+      <div className="flex flex-col gap-2 lg:ml-auto lg:w-[calc(50%-1.5rem)]">
+        <Button type="submit" block size="lg" disabled={!valid} loading={save.isPending}>
+          Speichern
         </Button>
-      )}
+        {id && (
+          <Button
+            type="button"
+            variant="ghost"
+            block
+            onClick={() => archive.execute(id)}
+            loading={archive.isPending}
+          >
+            Löschen
+          </Button>
+        )}
+      </div>
     </form>
   );
 }

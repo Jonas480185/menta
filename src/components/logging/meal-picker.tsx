@@ -1,5 +1,7 @@
 "use client";
 
+import { useRef } from "react";
+
 import { cn } from "@/lib/utils";
 
 export interface MealOption {
@@ -7,33 +9,58 @@ export interface MealOption {
   name: string;
 }
 
-/** Horizontal chip selector for meal slots. */
+/**
+ * Single choice of the meal slot. The options wrap instead of scrolling, so no meal is ever cut off
+ * at the edge, however many there are and however long their names get.
+ */
 export function MealPicker({
   meals,
   value,
   onChange,
+  className,
 }: {
   meals: MealOption[];
   value: string;
   onChange: (id: string) => void;
+  className?: string;
 }) {
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  function onKeyDown(event: React.KeyboardEvent, index: number) {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const next = (index + step + meals.length) % meals.length;
+    refs.current[next]?.focus();
+    onChange(meals[next].id);
+  }
+
   return (
-    <div role="radiogroup" aria-label="Mahlzeit" className="scrollbar-none -mx-gutter flex gap-2 overflow-x-auto px-gutter">
-      {meals.map((m) => (
+    <div
+      role="radiogroup"
+      aria-label="Mahlzeit"
+      className={cn("flex flex-wrap gap-1 rounded-control bg-surface-inset p-1", className)}
+    >
+      {meals.map((meal, index) => (
         <button
-          key={m.id}
+          key={meal.id}
+          ref={(el) => {
+            refs.current[index] = el;
+          }}
           type="button"
           role="radio"
-          aria-checked={m.id === value}
-          onClick={() => onChange(m.id)}
+          aria-checked={meal.id === value}
+          tabIndex={meal.id === value ? 0 : -1}
+          onClick={() => onChange(meal.id)}
+          onKeyDown={(event) => onKeyDown(event, index)}
           className={cn(
-            "focus-ring h-10 shrink-0 rounded-full border px-4 text-body-sm transition-colors",
-            m.id === value
-              ? "border-transparent bg-primary text-primary-foreground"
-              : "border-border bg-card text-foreground hover:bg-accent",
+            "min-h-11 min-w-0 flex-auto cursor-pointer rounded-sm px-1 text-body-sm font-medium wrap-anywhere focus-ring transition-colors",
+            meal.id === value
+              ? "bg-card text-foreground shadow-sm dark:bg-surface-3"
+              : "text-muted-foreground hover:text-foreground",
           )}
         >
-          {m.name}
+          {meal.name}
         </button>
       ))}
     </div>

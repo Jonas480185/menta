@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
 import { and, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
-import { PageHeader } from "@/components/ui/page-header";
+import { z } from "zod";
+
 import { LogFoodForm } from "@/components/logging/log-food-form";
-import { isIsoDate, hourInTimezone, todayInTimezone } from "@/lib/dates";
+import { PageHeader } from "@/components/ui/page-header";
+import { hourInTimezone, isIsoDate, todayInTimezone } from "@/lib/dates";
 import { isAppError } from "@/lib/errors";
 import { getServiceContext } from "@/server/auth/context";
 import { mealEntries } from "@/server/db/schema";
-import { getFoodForUser } from "@/server/services/foods";
+import { getFoodForUser, quickPortion } from "@/server/services/foods";
 import { listMeals, suggestMealId } from "@/server/services/logging";
-import { getDailyTargets } from "@/server/services/nutrition";
+import { getDaySummary } from "@/server/services/nutrition";
+import { previewDay } from "@/server/services/nutrition/preview";
 
 export const metadata: Metadata = { title: "Lebensmittel" };
 
@@ -23,7 +26,8 @@ export default async function LogFoodPage({ params, searchParams }: PageProps<"/
   const today = todayInTimezone(ctx.timezone);
   const meals = await listMeals(ctx);
 
-  const entryParam = typeof sp.entry === "string" ? sp.entry : undefined;
+  // A mangled link opens the food for a new entry instead of an error page.
+  const entryParam = z.uuid().safeParse(sp.entry).data;
   const [entry] = entryParam
     ? await ctx.db
         .select()
@@ -39,15 +43,17 @@ export default async function LogFoodPage({ params, searchParams }: PageProps<"/
       suggestMealId(meals, hour) ||
       meals[0].id);
 
-  const defaultServing = food.servings.find((s) => s.isDefault) ?? null;
-  const lastServing = food.servings.find((s) => s.id === food.lastUsage?.servingId) ?? null;
-  const initialServing = entry ? entry.servingId : (lastServing ?? defaultServing)?.id ?? null;
-  const initialQuantity = entry?.quantity ?? (lastServing ? (food.lastUsage?.quantity ?? 1) : 1);
-  const targets = await getDailyTargets(ctx, date);
+  // The same portion the one tap add uses, including a last amount entered in plain grams.
+  const portion = entry ?? quickPortion(food);
+  const day = await getDaySummary(ctx, date);
 
   return (
-    <main className="mx-auto w-full max-w-content space-y-4 px-gutter py-6">
-      <PageHeader title="" back={{ href: entry ? `/diary/${date}` : `/log?date=${date}&meal=${mealId}`, label: "Zurück" }} />
+    <main className="mx-auto w-full max-w-content px-gutter pt-4 lg:max-w-wide lg:px-10 lg:py-8">
+      <PageHeader
+        title=""
+        back={{ href: entry ? `/diary/${date}` : `/log?date=${date}&meal=${mealId}`, label: "Zurück" }}
+        className="pt-0 pb-2 [&_h1]:hidden"
+      />
       <LogFoodForm
         food={{
           id: food.id,
@@ -62,15 +68,30 @@ export default async function LogFoodPage({ params, searchParams }: PageProps<"/
             fiberG: food.nutrients.fiberG ?? null,
             sugarG: food.nutrients.sugarG ?? null,
           },
-          servings: food.servings.map((s) => ({ id: s.id, label: s.label, grams: s.grams, isDefault: s.isDefault })),
+          servings: food.servings.map((s) => ({
+            id: s.id,
+            label: s.label,
+            grams: s.grams,
+            isDefault: s.isDefault,
+          })),
           isFavorite: food.isFavorite,
           source: food.source,
         }}
         meals={meals.map((m) => ({ id: m.id, name: m.name }))}
         date={date}
-        initial={{ mealId, servingId: initialServing, quantity: initialQuantity }}
+        initial={{ mealId, servingId: portion.servingId, quantity: portion.quantity }}
         entryId={entry?.id}
-        targets={targets ? { calories: targets.calories, proteinG: targets.proteinG, carbsG: targets.carbsG, fatG: targets.fatG } : null}
+        targets={
+          day.targets
+            ? {
+                calories: day.targets.calories,
+                proteinG: day.targets.proteinG,
+                carbsG: day.targets.carbsG,
+                fatG: day.targets.fatG,
+              }
+            : null
+        }
+        day={previewDay(day, date === today, entry?.id)}
         returnTo={date === today ? "/today" : `/diary/${date}`}
       />
     </main>

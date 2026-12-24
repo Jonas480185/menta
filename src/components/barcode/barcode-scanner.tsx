@@ -2,10 +2,11 @@
 
 import { Flashlight, FlashlightOff, ImageUp } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cleanBarcodeInput, normalizeBarcode } from "@/domain/food/barcode";
+import { cn } from "@/lib/utils";
 import { startCameraScan, type CameraProblem, type CameraScan } from "./camera";
 import { loadDetector } from "./detector";
 import { readBarcodeFromPhoto, UnreadablePhotoError } from "./photo";
@@ -34,6 +35,7 @@ const RETRYABLE: ReadonlySet<CameraProblem> = new Set(["denied", "no-camera", "i
 
 export function BarcodeScanner({ query }: { query: string }) {
   const router = useRouter();
+  const manualId = useId();
   const video = useRef<HTMLVideoElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const scan = useRef<CameraScan | null>(null);
@@ -150,27 +152,45 @@ export function BarcodeScanner({ query }: { query: string }) {
               : "";
   const canRestart =
     !busy && (camera.phase === "stopped" || (camera.phase === "problem" && RETRYABLE.has(camera.problem)));
+  // Without a picture there is no viewfinder: a short message replaces the empty frame.
+  const viewing = !busy && (camera.phase === "starting" || camera.phase === "scanning");
 
   return (
-    <div className="space-y-5">
-      <div className="relative aspect-[4/3] overflow-hidden rounded-card bg-muted">
-        <video ref={video} aria-label="Kamerabild" className="size-full object-cover" playsInline muted />
+    <div className="flex flex-col gap-4">
+      <div
+        className={cn(
+          "relative overflow-hidden rounded-card bg-surface-inset",
+          viewing ? "aspect-[4/3]" : "flex flex-col items-start gap-3 p-4",
+        )}
+      >
+        <video
+          ref={video}
+          aria-label="Kamerabild"
+          className={viewing ? "size-full object-cover" : "hidden"}
+          playsInline
+          muted
+        />
         {camera.phase === "scanning" && (
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-10 top-1/2 h-24 -translate-y-1/2 rounded-lg border-2 border-primary"
           />
         )}
-        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">
-          <p role="status" className="text-body-sm text-muted-foreground">
-            {status}
-          </p>
-          {canRestart && (
-            <Button variant="outline" size="sm" className="pointer-events-auto" onClick={restart}>
-              {camera.phase === "stopped" ? "Erneut scannen" : "Erneut versuchen"}
-            </Button>
+        <p
+          role="status"
+          className={cn(
+            "text-body text-pretty",
+            viewing &&
+              "pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 px-6 text-center text-muted-foreground",
           )}
-        </div>
+        >
+          {status}
+        </p>
+        {canRestart && (
+          <Button variant="outline" size="sm" onClick={restart}>
+            {camera.phase === "stopped" ? "Erneut scannen" : "Erneut versuchen"}
+          </Button>
+        )}
         {camera.phase === "scanning" && camera.torch && (
           <Button
             variant="secondary"
@@ -184,6 +204,9 @@ export function BarcodeScanner({ query }: { query: string }) {
           </Button>
         )}
       </div>
+      {camera.phase === "scanning" && (
+        <p className="text-body-sm text-muted-foreground">Halte den Barcode in den Rahmen.</p>
+      )}
 
       <input
         ref={fileInput}
@@ -203,18 +226,24 @@ export function BarcodeScanner({ query }: { query: string }) {
         Foto auswählen
       </Button>
 
-      <form className="flex gap-2" onSubmit={submit}>
-        <Input
-          aria-label="Barcode"
-          inputMode="numeric"
-          placeholder="z. B. 4000417025005"
-          value={manual}
-          onChange={(e) => setManual(e.target.value)}
-          wrapperClassName="flex-1"
-        />
-        <Button type="submit" loading={busy === "lookup"} disabled={busy !== null}>
-          Suchen
-        </Button>
+      <form className="mt-2 flex flex-col gap-1.5 border-t border-border pt-4" onSubmit={submit}>
+        <label htmlFor={manualId} className="text-body-sm font-medium">
+          Ziffern unter dem Barcode
+        </label>
+        <div className="flex gap-2">
+          <Input
+            id={manualId}
+            aria-label="Barcode"
+            inputMode="numeric"
+            placeholder="z. B. 4000417025005"
+            value={manual}
+            onChange={(e) => setManual(e.target.value)}
+            wrapperClassName="flex-1"
+          />
+          <Button type="submit" loading={busy === "lookup"} disabled={busy !== null}>
+            Suchen
+          </Button>
+        </div>
       </form>
       {error && (
         <p role="alert" className="text-destructive-strong text-body-sm">
