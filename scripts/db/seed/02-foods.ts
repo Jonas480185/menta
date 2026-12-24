@@ -1,6 +1,9 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { and, count, eq, gte } from "drizzle-orm";
+import { readSnapshotManifest, SEED_DIR } from "../../../src/server/food/import/snapshot";
+import { foods } from "../../../src/server/db/schema";
 import type { Db } from "../../../src/server/db/create";
 import type { SeedStep } from "./types";
 
@@ -26,6 +29,24 @@ type FoodSeedModule = {
   ) => Promise<{ inserted?: number; updated?: number } | void>;
 };
 
+/**
+ * True when every row of the committed snapshot is already stored (or has been refreshed since).
+ * Re-importing would rewrite thousands of unchanged rows and their search indexes, which takes
+ * minutes on the embedded database.
+ */
+export async function isSnapshotImported(db: Db, dir = path.join(process.cwd(), SEED_DIR)): Promise<boolean> {
+  const manifest = await readSnapshotManifest(dir);
+  if (!manifest) return false;
+  for (const file of manifest.files) {
+    const [row] = await db
+      .select({ n: count() })
+      .from(foods)
+      .where(and(eq(foods.source, file.source), gte(foods.fetchedAt, new Date(manifest.builtAt))));
+    if (row.n < file.count) return false;
+  }
+  return true;
+}
+
 export const foodsStep: SeedStep = {
   name: "foods",
   description:
@@ -36,6 +57,9 @@ export const foodsStep: SeedStep = {
         status: "skipped",
         message: "scripts/food/seed-foods.ts not present yet",
       };
+    }
+    if (await isSnapshotImported(db)) {
+      return { status: "skipped", message: "food snapshot already imported" };
     }
     const mod = (await import(
       pathToFileURL(FOOD_SEED_MODULE).href

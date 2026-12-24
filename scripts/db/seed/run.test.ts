@@ -19,7 +19,8 @@ describe("seed runner", () => {
       "demo-data",
     ]);
     expect(first.every((r) => r.status !== "failed")).toBe(true);
-    expect(second.map((r) => r.status)).toEqual(first.map((r) => r.status));
+    // The food snapshot is stored after the first run and is not rewritten.
+    expect(second.map((r) => r.status)).toEqual(["done", "skipped", "done"]);
     expect(logs.some((l) => l.includes("demo-data"))).toBe(true);
   });
 

@@ -132,6 +132,8 @@ export interface ComputeTargetInput {
   goal: GoalSettings;
   /** Warnings produced before this step (e.g. calculator fallback): kept first. */
   warnings?: CalorieWarning[];
+  /** Expenditure measured from the diary; replaces BMR × activity factor when given. */
+  tdee?: number;
 }
 
 /**
@@ -150,7 +152,7 @@ export function computeCalorieTarget(input: ComputeTargetInput): CalorieCalculat
   else if (profile.ageYears > BODY_LIMITS.adultAgeYears.max) warn("age_outside_range", WARNING_MESSAGES.overAdultAge());
 
   const activityMultiplier = ACTIVITY_MULTIPLIERS[profile.activityLevel];
-  const tdee = bmr * activityMultiplier;
+  const tdee = input.tdee ?? bmr * activityMultiplier;
   const roundedTdee = Math.round(tdee);
 
   if (resolveGoalPace(goal).adjusted) warn("pace_adjusted", WARNING_MESSAGES.paceAdjusted());
