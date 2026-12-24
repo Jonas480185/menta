@@ -59,7 +59,12 @@ export function WeekStrip({ days, selected, today, todayHref, className }: WeekS
               <span className={cn("relative text-caption", isSelected ? "text-foreground" : "text-muted-foreground")}>
                 {formatWeekdayShort(day.date).replace(".", "")}
               </span>
-              <BandTrack geometry={geometry} orientation="vertical" className="h-10 w-2.5" />
+              {/* No track for days still to come: empty means "nothing logged", not "not yet". */}
+              {future ? (
+                <span aria-hidden className="h-10 w-2.5" />
+              ) : (
+                <BandTrack geometry={geometry} orientation="vertical" className="h-10 w-2.5" />
+              )}
               <span
                 className={cn(
                   "tabular relative text-caption",
@@ -74,7 +79,7 @@ export function WeekStrip({ days, selected, today, todayHref, className }: WeekS
           return (
             <li key={day.date}>
               {future ? (
-                <span role="img" aria-label={label} className={cn(cls, "opacity-55")}>
+                <span role="img" aria-label={label} className={cls}>
                   {inner}
                 </span>
               ) : (

@@ -19,6 +19,7 @@ import { getDailyTotals, getDaySummary } from "@/server/services/nutrition";
 import { getCurrentWeight } from "@/server/services/profile";
 import { getWaterSummary } from "@/server/services/water";
 import { getWeightTrend } from "@/server/services/weight";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Heute" };
 
@@ -58,9 +59,28 @@ export default async function TodayPage() {
     trend.points.flatMap((p) => (p.weightKg === null ? [] : [[p.date, p.weightKg]])),
   );
 
+  // The first-run greeting explains the screen and stays on top; routine notes wait below the meals.
+  const firstRun = message.key === "welcome";
+  const milo = <MascotCoach message={message} className="lg:col-start-2 lg:row-start-1 lg:mb-8" />;
+  const streakLink = (className: string) =>
+    streak.current > 0 && (
+      <Link
+        href="/achievements"
+        aria-label={`${streak.current} Tage in Folge geloggt`}
+        className={cn(
+          "focus-ring h-11 items-center gap-1.5 rounded-control px-2.5 text-body-sm font-semibold text-muted-foreground hover:bg-accent hover:text-foreground",
+          className,
+        )}
+      >
+        <Flame aria-hidden className="size-4" />
+        <span className="tabular text-foreground">{streak.current}</span>
+        <span className="hidden font-medium lg:inline">{streak.current === 1 ? "Tag" : "Tage"} in Folge</span>
+      </Link>
+    );
+
   return (
     <main className="mx-auto w-full max-w-content px-gutter pt-safe-offset-4 pb-6 lg:max-w-wide lg:px-10 lg:pt-10">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
         <header className="flex min-w-0 items-center justify-between gap-3 lg:flex-1">
           <div className="min-w-0">
             <h1 className="text-title break-words lg:text-[2.25rem]">
@@ -73,17 +93,7 @@ export default async function TodayPage() {
             <p className="text-body-sm text-muted-foreground">{formatDateLong(today, { weekday: true })}</p>
           </div>
           <div className="flex shrink-0 items-center gap-1">
-            {streak.current > 0 && (
-              <Link
-                href="/achievements"
-                aria-label={`${streak.current} Tage in Folge geloggt`}
-                className="focus-ring flex h-11 items-center gap-1.5 rounded-control px-2.5 text-body-sm font-semibold text-muted-foreground hover:bg-accent hover:text-foreground"
-              >
-                <Flame aria-hidden className="size-4" />
-                <span className="tabular text-foreground">{streak.current}</span>
-                <span className="hidden font-medium lg:inline">{streak.current === 1 ? "Tag" : "Tage"} in Folge</span>
-              </Link>
-            )}
+            {streakLink("flex lg:hidden")}
             <Link
               href="/scan"
               aria-label="Barcode scannen"
@@ -93,7 +103,11 @@ export default async function TodayPage() {
             </Link>
           </div>
         </header>
-        <WeekStrip className="lg:w-[22rem]" days={week} selected={today} today={today} todayHref={`/diary/${today}`} />
+        <div className="lg:flex lg:items-end lg:gap-4">
+          {/* Sits on the line of the day numbers: the streak is a fact about the week. */}
+          {streakLink("hidden lg:-mb-1.5 lg:flex")}
+          <WeekStrip className="lg:w-[22rem]" days={week} selected={today} today={today} todayHref={`/diary/${today}`} />
+        </div>
       </div>
 
       <section aria-label="Kalorien und Makros" className="mt-6 grid gap-5 lg:mt-12 lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-end lg:gap-x-10 lg:gap-y-7">
@@ -115,10 +129,9 @@ export default async function TodayPage() {
         )}
       </section>
 
-      <MascotCoach message={message} className="mt-6 lg:mt-8 lg:w-fit lg:max-w-content" />
-
-      <div className="mt-section grid gap-section lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-x-12">
-        <div className="flex min-w-0 flex-col gap-section">
+      <div className="mt-section grid grid-cols-[minmax(0,1fr)] gap-y-section lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-12 lg:gap-y-0">
+        {firstRun && milo}
+        <div className="flex min-w-0 flex-col gap-section lg:col-start-1 lg:row-span-2 lg:row-start-1">
           {/* Free text entry mounts here, directly above the meals it fills. */}
           <Section
             title="Mahlzeiten"
@@ -135,11 +148,12 @@ export default async function TodayPage() {
               )
             }
           >
-            <MealList meals={day.meals} date={today} geometry={geometry} />
+            <MealList meals={day.meals} date={today} />
           </Section>
         </div>
 
-        <div className="flex min-w-0 flex-col gap-section">
+        {!firstRun && milo}
+        <div className="flex min-w-0 flex-col gap-section lg:col-start-2 lg:row-start-2">
           {/* Suggestions for the remaining budget ("Passt noch") mount here. */}
           <Section title="Wasser, Bewegung, Gewicht">
             <BodyList

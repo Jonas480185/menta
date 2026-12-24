@@ -96,7 +96,7 @@ function relativeDayInSentence(date: IsoDate, today: IsoDate): string {
 /** Icon-only trigger; sheets pass their open handler through the spread props. */
 function AddButton({ label, ...props }: React.ComponentProps<typeof Button> & { label: string }) {
   return (
-    <Button variant="secondary" size="icon" className="rounded-control text-primary-strong" aria-label={label} {...props}>
+    <Button variant="ghost" size="icon" className="rounded-control text-primary-strong" aria-label={label} {...props}>
       <Plus aria-hidden />
     </Button>
   );

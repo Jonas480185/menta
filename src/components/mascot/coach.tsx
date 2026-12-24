@@ -30,15 +30,15 @@ export function MascotCoach({ message, className }: { message: MascotMessage; cl
   if (hidden || message.key === "default") return null;
 
   return (
-    <section aria-label="Milo, dein Coach" className={cn("flex items-center gap-3", className)}>
-      <MiloBuddy mood={message.mood} size={60} onReact={onReact} className="shrink-0" />
+    <section aria-label="Milo, dein Coach" className={cn("flex items-start gap-3", className)}>
+      <MiloBuddy mood={message.mood} size={44} onReact={onReact} className="shrink-0" />
 
-      <div className="flex min-w-0 flex-1 flex-col items-start">
-        <p aria-live="polite" className="text-body-sm text-pretty text-foreground">
+      <div className="flex min-h-11 min-w-0 flex-1 flex-col items-start justify-center">
+        <p aria-live="polite" className="text-body-sm text-pretty wrap-anywhere text-foreground">
           {reaction ?? message.text}
         </p>
         {message.action && (
-          <Button asChild variant="link" size="sm">
+          <Button asChild variant="link" size="sm" className="px-0">
             <Link href={message.action.href} className="inline-flex min-h-11 items-center">
               {message.action.label}
             </Link>
@@ -49,7 +49,8 @@ export function MascotCoach({ message, className }: { message: MascotMessage; cl
       <button
         type="button"
         aria-label="Hinweis ausblenden"
-        className="focus-ring flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-accent"
+        // The negative margin puts the glyph, not the 44 px target, on the column edge.
+        className="focus-ring -mr-3.5 flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-accent"
         onClick={() => {
           setHidden(true);
           void dismissMascotAction(message.key);
