@@ -86,6 +86,7 @@ expires_at, scopes, last_synced_at)`: Schema-Änderung, Aufgabe für den Lead.
 - Aktivität: `addActivity`, `updateActivity`, `deleteActivity`, `listActivities`, `setDailySteps`,
   `getActivitySummary`, `setAddActivityCalories`, `setStepGoal` (`@/server/services/activity`).
 - Wasser: `addWater`, `deleteWater`, `getWaterSummary`, `setWaterGoal` (`@/server/services/water`).
-- Seite `/activity?date=YYYY-MM-DD`; Dashboard-Bausteine `WaterCard`, `AddWaterButton`
-  (`@/components/water`) und `ActivityCard` (`@/components/activity`). Server Actions in
+- Seite `/activity?date=YYYY-MM-DD`; Dashboard-Bausteine `AddWaterButton`
+  (`@/components/water`) und `AddActivitySheet` (`@/components/activity`), zusammengesetzt in
+  `@/components/today/body-list`. Server Actions in
   `src/app/(app)/activity/actions.ts` revalidieren `/activity` und `/today`.

@@ -23,7 +23,7 @@ import {
   trendMessage,
 } from "@/components/weight/copy";
 import { LogWeightSheet, type EditableWeightEntry } from "@/components/weight/log-weight-sheet";
-import { WeightDeltaChip } from "@/components/weight/weight-summary-card";
+import { WeightDeltaChip } from "@/components/weight/weight-delta-chip";
 import { WeightTrendChart } from "@/components/weight/weight-trend-chart";
 import { slicePoints, WEIGHT_RANGES, type WeightRange } from "@/domain/weight";
 import { addDays, type IsoDate } from "@/lib/dates";

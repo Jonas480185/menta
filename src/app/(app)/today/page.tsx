@@ -1,18 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Flame } from "lucide-react";
+import { Flame, ScanBarcode } from "lucide-react";
 import { MascotCoach } from "@/components/mascot/coach";
-import { DailyOverview } from "@/components/dashboard/daily-overview";
-import { MealSummary } from "@/components/dashboard/meal-summary";
 import { CopyYesterdayButton } from "@/components/dashboard/copy-yesterday-button";
-import { QuickActions } from "@/components/dashboard/quick-actions";
 import { buildWeek, weekStart } from "@/components/dashboard/week";
 import { WeekStrip } from "@/components/dashboard/week-strip";
-import { WaterCard } from "@/components/water";
-import { ActivityCard } from "@/components/activity";
-import { WeightSummaryCard } from "@/components/weight/weight-summary-card";
+import { BandBalance, MacroMeters, Tagesband } from "@/components/day-band";
+import { BodyList } from "@/components/today/body-list";
+import { MealList } from "@/components/today/meal-list";
+import { Section } from "@/components/ui/section";
+import { computeDayBand } from "@/domain/day-band";
 import { addDays, todayInTimezone } from "@/lib/dates";
-import { formatDateLong, formatNumber } from "@/lib/format";
+import { formatDateLong } from "@/lib/format";
 import { getCurrentUser, getServiceContext } from "@/server/auth/context";
 import { getActivitySummary } from "@/server/services/activity";
 import { getMascotMessage, getStreak } from "@/server/services/engagement";
@@ -38,124 +37,129 @@ export default async function TodayPage() {
     getDailyTotals(ctx, weekStart(today), today),
     getCurrentUser(),
   ]);
-  const t = day.targets;
-  const weightKg = weight?.weightKg ?? 70;
+  const targets = day.targets;
+  const geometry = computeDayBand({
+    meals: day.meals.map(({ meal, totals }) => ({ id: meal.id, label: meal.name, kcal: totals.kcal })),
+    targetKcal: targets?.calories ?? null,
+    activityKcal: day.activityKcal,
+  });
   const week = buildWeek(
     today,
     weekRows.map((r) => ({ date: r.date, kcal: r.totals.kcal, target: r.targets?.calories ?? null })),
-    t?.calories ?? null,
+    targets?.calories ?? null,
   );
 
-  const hour = Number(new Intl.DateTimeFormat("de-DE", { hour: "numeric", hourCycle: "h23", timeZone: ctx.timezone }).format(new Date()));
+  const hour = Number(
+    new Intl.DateTimeFormat("de-DE", { hour: "numeric", hourCycle: "h23", timeZone: ctx.timezone }).format(new Date()),
+  );
   const greeting = hour < 5 ? "Gute Nacht" : hour < 11 ? "Guten Morgen" : hour < 18 ? "Hallo" : "Guten Abend";
   const firstName = user?.name?.trim().split(/\s+/)[0];
+  const weightEntries = Object.fromEntries(
+    trend.points.flatMap((p) => (p.weightKg === null ? [] : [[p.date, p.weightKg]])),
+  );
 
-  // Mobile: one column in reading order (via `order-*`). Desktop: main column + side rail.
   return (
-    <main className="mx-auto w-full max-w-content px-gutter pb-6 lg:max-w-wide lg:px-8">
-      <header className="sticky top-0 z-30 -mx-gutter mb-4 flex items-center justify-between bg-background/85 px-gutter pt-safe-offset-4 pb-3 backdrop-blur-lg lg:static lg:mx-0 lg:mb-6 lg:bg-transparent lg:px-0 lg:pt-8 lg:backdrop-blur-none">
-        <div>
-          <p className="text-overline text-muted-foreground uppercase">{formatDateLong(today, { weekday: true })}</p>
-          <h1 className="text-title lg:text-[2.25rem]">
-            <span className="lg:hidden">Heute</span>
-            <span className="hidden lg:inline">
-              {greeting}
-              {firstName ? `, ${firstName}` : ""}
-            </span>
-          </h1>
-        </div>
-        {streak.current > 0 && (
-          <Link
-            href="/achievements"
-            aria-label={`${streak.current} Tage in Folge geloggt`}
-            className="focus-ring flex h-11 items-center gap-1.5 rounded-full bg-kcal-soft px-3.5 text-body-sm font-semibold text-kcal-strong transition-transform hover:scale-105 active:scale-95"
-          >
-            <Flame className="size-4 fill-current" /> <span className="tabular">{streak.current}</span>
-            <span className="hidden lg:inline">Tage Serie</span>
-          </Link>
-        )}
-      </header>
-
-      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_23rem] lg:items-start lg:gap-6">
-        {/* main column */}
-        <div className="contents lg:flex lg:flex-col lg:gap-6">
-          <div className="order-3 lg:order-none">
-            {t ? (
-              <DailyOverview
-                consumedKcal={day.consumed.kcal}
-                targetKcal={t.calories}
-                budgetActivityKcal={day.activityKcal}
-                burnedKcal={activity.activeKcal}
-                macros={day.consumed}
-                macroTargets={t}
-                href={`/diary/${today}`}
-              />
-            ) : (
-              <section aria-label="Kalorien" className="rounded-card bg-card p-card shadow-xs">
-                <p className="text-body text-muted-foreground">
-                  Noch kein Kalorienziel. <Link className="text-primary-strong underline" href="/settings/goals">Ziel festlegen</Link>
-                </p>
-              </section>
-            )}
+    <main className="mx-auto w-full max-w-content px-gutter pt-safe-offset-4 pb-6 lg:max-w-wide lg:px-10 lg:pt-10">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
+        <header className="flex min-w-0 items-center justify-between gap-3 lg:flex-1">
+          <div className="min-w-0">
+            <h1 className="text-title break-words lg:text-[2.25rem]">
+              <span className="lg:hidden">Heute</span>
+              <span className="hidden lg:inline">
+                {greeting}
+                {firstName ? `, ${firstName}` : ""}
+              </span>
+            </h1>
+            <p className="text-body-sm text-muted-foreground">{formatDateLong(today, { weekday: true })}</p>
           </div>
+          <div className="flex shrink-0 items-center gap-1">
+            {streak.current > 0 && (
+              <Link
+                href="/achievements"
+                aria-label={`${streak.current} Tage in Folge geloggt`}
+                className="focus-ring flex h-11 items-center gap-1.5 rounded-control px-2.5 text-body-sm font-semibold text-muted-foreground hover:bg-accent hover:text-foreground"
+              >
+                <Flame aria-hidden className="size-4" />
+                <span className="tabular text-foreground">{streak.current}</span>
+                <span className="hidden font-medium lg:inline">{streak.current === 1 ? "Tag" : "Tage"} in Folge</span>
+              </Link>
+            )}
+            <Link
+              href="/scan"
+              aria-label="Barcode scannen"
+              className="focus-ring flex size-11 items-center justify-center rounded-control bg-secondary text-foreground hover:bg-accent lg:hidden"
+            >
+              <ScanBarcode aria-hidden className="size-5" />
+            </Link>
+          </div>
+        </header>
+        <WeekStrip className="lg:w-[22rem]" days={week} selected={today} today={today} todayHref={`/diary/${today}`} />
+      </div>
 
-          <QuickActions className="order-4 lg:order-none" />
+      <section aria-label="Kalorien und Makros" className="mt-6 grid gap-5 lg:mt-12 lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-end lg:gap-x-10 lg:gap-y-7">
+        <BandBalance geometry={geometry} />
+        <Tagesband
+          geometry={geometry}
+          hrefFor={(mealId) => `/diary/${today}#meal-${mealId}`}
+          className="lg:order-last lg:col-span-2"
+        />
+        {targets ? (
+          <MacroMeters values={day.consumed} targets={targets} />
+        ) : (
+          <p className="text-body-sm text-muted-foreground">
+            Noch kein Kalorienziel.{" "}
+            <Link className="focus-ring rounded-xs text-primary-strong underline" href="/settings/goals">
+              Ziel festlegen
+            </Link>
+          </p>
+        )}
+      </section>
 
-          <section aria-labelledby="meals-h" className="order-5 space-y-3 pt-2 lg:order-none lg:pt-0">
-            <div className="flex items-center justify-between">
-              <h2 id="meals-h" className="text-heading">Ernährung</h2>
-              {day.entryCount === 0 && yesterday.entryCount > 0 ? (
+      <MascotCoach message={message} className="mt-6 lg:mt-8 lg:w-fit lg:max-w-content" />
+
+      <div className="mt-section grid gap-section lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-x-12">
+        <div className="flex min-w-0 flex-col gap-section">
+          {/* Free text entry mounts here, directly above the meals it fills. */}
+          <Section
+            title="Mahlzeiten"
+            action={
+              day.entryCount === 0 && yesterday.entryCount > 0 ? (
                 <CopyYesterdayButton from={addDays(today, -1)} to={today} />
               ) : (
-                <Link href={`/diary/${today}`} className="focus-ring rounded-sm text-body-sm font-medium text-primary-strong hover:underline">
+                <Link
+                  href={`/diary/${today}`}
+                  className="focus-ring -my-3 flex min-h-11 items-center rounded-sm text-body-sm font-medium text-primary-strong hover:underline"
+                >
                   Tagebuch öffnen
                 </Link>
-              )}
-            </div>
-            <MealSummary meals={day.meals} date={today} />
-          </section>
-
-          {t && day.entryCount > 0 && (
-            <p className="order-9 text-center text-body-sm text-muted-foreground lg:order-none lg:text-left">
-              Insight: {formatNumber((day.consumed.proteinG * 4 * 100) / Math.max(day.consumed.kcal, 1))} % deiner Kalorien
-              heute stammen aus Protein.
-            </p>
-          )}
+              )
+            }
+          >
+            <MealList meals={day.meals} date={today} geometry={geometry} />
+          </Section>
         </div>
 
-        {/* side rail */}
-        <div className="contents lg:flex lg:flex-col lg:gap-4">
-          <WeekStrip className="order-1 lg:order-none" days={week} selected={today} today={today} todayHref={`/diary/${today}`} />
-          <div className="order-2 lg:order-none">
-            <MascotCoach message={message} />
-          </div>
-          <h2 className="order-6 pt-2 text-heading lg:order-none lg:pt-2">Aktivität & Körper</h2>
-          <div className="order-7 grid gap-4 sm:grid-cols-2 lg:order-none lg:grid-cols-1">
-            <WaterCard date={today} totalMl={water.totalMl} goalMl={water.goalMl} href="/activity" />
-            <ActivityCard
-              date={today}
-              activeKcal={activity.activeKcal}
-              minutes={activity.minutes}
-              count={activity.entries.length}
-              weightKg={weightKg}
-              weightIsFallback={!weight}
-              href="/activity"
-            />
-          </div>
-          <div className="order-8 lg:order-none">
-            <WeightSummaryCard
+        <div className="flex min-w-0 flex-col gap-section">
+          {/* Suggestions for the remaining budget ("Passt noch") mount here. */}
+          <Section title="Wasser, Bewegung, Gewicht">
+            <BodyList
               today={today}
-              href="/progress/weight"
-              data={{
-                points: trend.points,
+              water={{ totalMl: water.totalMl, goalMl: water.goalMl }}
+              activity={{
+                activeKcal: activity.activeKcal,
+                minutes: activity.minutes,
+                count: activity.entries.length,
+                weightKg: weight?.weightKg ?? 70,
+                weightIsFallback: !weight,
+              }}
+              weight={{
                 current: trend.current,
                 trendCurrent: trend.trendCurrent,
                 change7d: trend.change7d,
-                entryCount: trend.points.filter((p) => p.weightKg != null).length,
-                goal: trend.goal ? { targetKg: trend.goal.targetKg, direction: trend.goal.direction } : null,
+                entries: weightEntries,
               }}
             />
-          </div>
+          </Section>
         </div>
       </div>
     </main>
