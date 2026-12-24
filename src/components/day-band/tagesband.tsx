@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import type { DayBandGeometry, DayBandSegment } from "@/domain/day-band";
+import { type DayBandGeometry, type DayBandSegment, type SegmentLabel, segmentLabel } from "@/domain/day-band";
 import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -16,12 +16,40 @@ export interface TagesbandProps {
 
 const percent = (fraction: number) => `${fraction * 100}%`;
 
+/* Container classes per BAND_WIDTH_TIERS entry; spelled out so Tailwind can see them. */
+const SHOW_FROM = [
+  "block",
+  "hidden @min-[21rem]/band:block",
+  "hidden @min-[25rem]/band:block",
+  "hidden @min-[32.5rem]/band:block",
+  "hidden @min-[40rem]/band:block",
+  "hidden @min-[48rem]/band:block",
+  "hidden @min-[56rem]/band:block",
+  "hidden @min-[66rem]/band:block",
+];
+const HIDE_FROM = [
+  "hidden",
+  "@min-[21rem]/band:hidden",
+  "@min-[25rem]/band:hidden",
+  "@min-[32.5rem]/band:hidden",
+  "@min-[40rem]/band:hidden",
+  "@min-[48rem]/band:hidden",
+  "@min-[56rem]/band:hidden",
+  "@min-[66rem]/band:hidden",
+];
+const showFrom = (tier: number | null) => (tier === null ? "hidden" : SHOW_FROM[tier]);
+const hideFrom = (tier: number | null) => (tier === null ? "" : HIDE_FROM[tier]);
+
 /** The full-width calorie budget of one day: meals in order, free rest, target mark. */
 export function Tagesband({ geometry, hrefFor, size = "lg", className }: TagesbandProps) {
   const { segments, mark, activityStart, status } = geometry;
+  const labels = segments.map((s) => segmentLabel(s.width, s.label, formatNumber(s.kcal)));
+  // Under or on target the end of the band is the target, so a mark there would only look like a
+  // stray cursor. It appears once something continues past it.
+  const showMark = mark !== null && (status === "over" || mark < 0.995);
 
   return (
-    <div data-slot="tagesband" data-status={status} className={cn("flex flex-col", className)}>
+    <div data-slot="tagesband" data-status={status} className={cn("@container/band flex flex-col", className)}>
       <p className="sr-only">{describeBand(geometry, !hrefFor)}</p>
 
       <div className="relative">
@@ -57,7 +85,7 @@ export function Tagesband({ geometry, hrefFor, size = "lg", className }: Tagesba
                 className="absolute inset-y-0 transition-[left,width] duration-300 ease-emphasized"
                 style={{ left: percent(segment.start), width: percent(segment.width) }}
               >
-                <Segment segment={segment} index={index} href={hrefFor?.(segment.id)} size={size} />
+                <Segment segment={segment} label={labels[index]!} index={index} href={hrefFor?.(segment.id)} />
               </li>
             ))}
           </ol>
@@ -72,36 +100,36 @@ export function Tagesband({ geometry, hrefFor, size = "lg", className }: Tagesba
               style={{ left: percent(activityStart) }}
             />
           ))}
-        {mark !== null && (
+        {showMark && (
           <span
             aria-hidden
             data-slot="tagesband-mark"
-            className={cn(
-              "pointer-events-none absolute -inset-y-1.5 w-[3px] rounded-full bg-band-mark",
-              mark < 0.995 ? "-translate-x-1/2" : "-translate-x-full",
-            )}
-            style={{ left: percent(mark) }}
+            className="pointer-events-none absolute -inset-y-1.5 w-[3px] -translate-x-1/2 rounded-full bg-band-mark"
+            // Barely over: keep the mark clear of the rounded corner.
+            style={{ left: `min(${percent(mark)}, calc(100% - 0.5rem))` }}
           />
         )}
       </div>
 
       <BandAxis geometry={geometry} />
+      <BandLegend segments={segments} labels={labels} hrefFor={hrefFor} />
     </div>
   );
 }
 
 function Segment({
   segment,
+  label,
   index,
   href,
-  size,
 }: {
   segment: DayBandSegment;
+  label: SegmentLabel;
   index: number;
   href?: string;
-  size: "lg" | "md";
 }) {
   const alt = index % 2 === 1;
+  const hasShort = label.short !== null && label.from !== label.fullFrom;
   const content = (
     <>
       <span aria-hidden className={cn("absolute inset-0", alt ? "bg-band-2" : "bg-band-1")} />
@@ -113,12 +141,13 @@ function Segment({
           style={{ left: percent(segment.within) }}
         />
       )}
-      {/* Labels only where they fit whole; narrow segments are named by the meal list. */}
-      <span aria-hidden className="relative flex h-full flex-col justify-center px-2 text-band-ink">
-        <Fitting className={cn("text-caption font-semibold", size === "lg" && "lg:text-body-sm")}>{segment.label}</Fitting>
-        <Fitting className={cn("tabular text-caption", size === "lg" && "lg:text-body-sm")}>
-          {formatNumber(segment.kcal)}
-        </Fitting>
+      {/* Name and calories together or nothing; the legend names the rest. */}
+      <span aria-hidden className="relative flex h-full flex-col justify-center px-1.5 text-band-ink @min-[40rem]/band:px-2">
+        <span className={cn("text-caption leading-[1.3] whitespace-nowrap @min-[40rem]/band:text-body-sm", showFrom(label.from))}>
+          {hasShort && <span className={cn("block font-semibold", hideFrom(label.fullFrom))}>{label.short}</span>}
+          <span className={cn("font-semibold", hasShort ? showFrom(label.fullFrom) : "block")}>{segment.label}</span>
+          <span className="tabular block">{formatNumber(segment.kcal)}</span>
+        </span>
       </span>
     </>
   );
@@ -142,47 +171,77 @@ function Segment({
 }
 
 /**
- * One line that is shown completely or not at all. The text shares a wrapping row with a zero-width
- * spacer: if it does not fit beside it, it moves to a second line, which is clipped.
+ * Names every segment that has no label of its own, in band order. It repeats the segment links
+ * (which carry the accessible names) as a comfortable touch target, so it stays out of the tab order.
  */
-function Fitting({ className, children }: { className?: string; children: React.ReactNode }) {
+function BandLegend({
+  segments,
+  labels,
+  hrefFor,
+}: {
+  segments: DayBandSegment[];
+  labels: SegmentLabel[];
+  hrefFor?: (id: string) => string;
+}) {
+  if (labels.every((l) => l.from === 0)) return null;
   return (
-    <span className={cn("flex h-[1.3em] flex-wrap overflow-hidden leading-[1.3]", className)}>
-      <span className="h-full w-px" />
-      <span className="whitespace-nowrap">{children}</span>
-    </span>
+    <ul aria-hidden data-slot="tagesband-legend" className="flex flex-wrap gap-x-3">
+      {segments.map((segment, index) => {
+        const { from } = labels[index]!;
+        if (from === 0) return null;
+        const text = (
+          <>
+            <span className="min-w-0 wrap-anywhere text-muted-foreground">{segment.label}</span>
+            <span className="tabular font-semibold text-foreground">{formatNumber(segment.kcal)}</span>
+          </>
+        );
+        const row = "flex gap-1 pt-1.5 text-caption";
+        return (
+          <li key={segment.id} data-segment={segment.id} className={cn("min-w-0", hideFrom(from))}>
+            {hrefFor ? (
+              <Link href={hrefFor(segment.id)} tabIndex={-1} className={cn(row, "focus-ring min-h-11 min-w-11 items-start rounded-sm hover:underline")}>
+                {text}
+              </Link>
+            ) : (
+              <span className={row}>{text}</span>
+            )}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
 /** Numbers under the band. When over, the target label sits at the mark itself. */
 function BandAxis({ geometry }: { geometry: DayBandGeometry }) {
   const { mark, activityStart, budgetKcal, eatenKcal, status } = geometry;
-  if (mark === null) {
-    return (
-      <p className="tabular mt-2.5 text-caption text-muted-foreground">{formatNumber(eatenKcal)} kcal gegessen</p>
-    );
-  }
+  // Without a target the big number already says what was eaten.
+  if (mark === null) return null;
   // With counted activity the target is shown as its two parts, so the base stays recognisable.
   const activity = activityStart === null ? 0 : geometry.activityKcal;
   const target = activity
     ? `Ziel ${formatNumber(budgetKcal - activity)} + ${formatNumber(activity)} Aktivität`
     : `Ziel ${formatNumber(budgetKcal)}`;
 
+  const eaten = `${formatNumber(eatenKcal)} gegessen`;
+
   if (status === "over") {
+    // The row ends at the mark, so the target sits under it; with the mark far left the two
+    // no longer fit side by side and wrap into two lines.
     return (
-      <p aria-hidden className="relative mt-2.5 h-4 text-caption">
-        <span
-          className="tabular absolute top-0 font-semibold whitespace-nowrap text-foreground"
-          style={{ right: percent(1 - mark) }}
-        >
-          {target}
-        </span>
+      <p
+        aria-hidden
+        className="tabular mt-2.5 flex min-w-24 flex-wrap justify-between gap-x-3 text-caption"
+        style={{ width: percent(mark) }}
+      >
+        <span className="whitespace-nowrap text-muted-foreground">{eaten}</span>
+        <span className="ml-auto text-right font-semibold text-foreground">{target}</span>
       </p>
     );
   }
   return (
     <p aria-hidden className="tabular mt-2.5 flex justify-between gap-3 text-caption text-muted-foreground">
-      <span>{formatNumber(eatenKcal)} gegessen</span>
+      <span>{eaten}</span>
       <span className="text-right">{target}</span>
     </p>
   );

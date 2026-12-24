@@ -35,6 +35,28 @@ describe("Tagesband", () => {
     expect(text(container)).toContain("Ziel 2.200 + 488 Aktivität");
   });
 
+  it("marks the target only once something runs past it", () => {
+    const mark = (targetKcal: number) =>
+      render(<Tagesband geometry={computeDayBand({ meals, targetKcal })} />).container.querySelector(
+        '[data-slot="tagesband-mark"]',
+      );
+    expect(mark(2200)).toBeNull();
+    expect(mark(1000)).not.toBeNull();
+    expect(mark(1175)).not.toBeNull();
+  });
+
+  it("keeps the eaten total visible when over the target", () => {
+    const { container } = render(<Tagesband geometry={computeDayBand({ meals, targetKcal: 1000 })} />);
+    expect(text(container)).toContain("1.179 gegessen");
+  });
+
+  it("names every segment without its own label in the legend", () => {
+    const geometry = computeDayBand({ meals: [...meals, { id: "s", label: "Snacks", kcal: 2 }], targetKcal: 2200 });
+    const { container } = render(<Tagesband geometry={geometry} />);
+    const legend = container.querySelector('[data-slot="tagesband-legend"]')!;
+    expect(text(legend.querySelector('[data-segment="s"]')!)).toBe("Snacks2");
+  });
+
   it("states the balance, and the overshoot once past the target", () => {
     const { container, rerender } = render(<BandBalance geometry={computeDayBand({ meals, targetKcal: 2200 })} />);
     expect(text(container)).toBe("1.021kcal übrig");

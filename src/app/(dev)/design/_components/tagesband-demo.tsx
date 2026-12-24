@@ -20,6 +20,17 @@ const STATES: [name: string, input: DayBandInput][] = [
   ["Sechs Mahlzeiten", { meals: meals(490, 689, 401, 209, 217, 220), targetKcal: 2450 }],
   ["Winziges Segment", { meals: meals(490, 2, 700), targetKcal: 2200 }],
   ["Ohne Ziel", { meals: meals(490, 689), targetKcal: null }],
+  [
+    "Eigene, lange Namen",
+    {
+      meals: [
+        { id: "m0", label: "Zwischenmahlzeit am Schreibtisch", kcal: 260 },
+        { id: "m1", label: "Mittagessen", kcal: 689 },
+        { id: "m2", label: "Nachtschichtverpflegung", kcal: 90 },
+      ],
+      targetKcal: 2200,
+    },
+  ],
 ];
 
 /** Every state of the Tagesband, large, medium and as tracks. All numbers are sample values. */
