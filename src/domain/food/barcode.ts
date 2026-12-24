@@ -120,3 +120,34 @@ export function barcodeLookupVariants(input: string): string[] {
   variants.add(parsed.gtin14);
   return [...variants];
 }
+
+/**
+ * Expands an 8-digit UPC-E (number system, 6 compressed digits, check digit) to its 12-digit UPC-A.
+ * The check digit belongs to the expanded number, so a UPC-E cannot be validated in compressed form.
+ */
+export function expandUpcE(code: string): string | null {
+  const m = /^([01])(\d{6})(\d)$/.exec(code);
+  if (!m) return null;
+  const [, system, body, check] = m;
+  const last = body[5];
+  let expanded: string;
+  if (last <= "2") expanded = `${body.slice(0, 2)}${last}0000${body.slice(2, 5)}`;
+  else if (last === "3") expanded = `${body.slice(0, 3)}00000${body.slice(3, 5)}`;
+  else if (last === "4") expanded = `${body.slice(0, 4)}00000${body[4]}`;
+  else expanded = `${body.slice(0, 5)}0000${last}`;
+  return `${system}${expanded}${check}`;
+}
+
+/**
+ * Canonical barcode for a camera or photo detection, or null if it is a misread.
+ * `format` is the BarcodeDetector format name; decoders differ in whether they return
+ * UPC-E compressed (8 digits) or already expanded.
+ */
+export function readScannedBarcode(rawValue: string, format?: string): string | null {
+  if (!/^\d{8,14}$/.test(rawValue)) return null;
+  if (format === "upc_e" && rawValue.length === 8) {
+    const upcA = expandUpcE(rawValue);
+    return upcA ? normalizeBarcode(upcA) : null;
+  }
+  return normalizeBarcode(rawValue);
+}

@@ -175,7 +175,7 @@ Eine Content Security Policy mit einer Nonce pro Anfrage und weitere HTTP-Header
 
 Passwort-Reset und E-Mail-Verifizierung sind noch nicht umgesetzt. Die Schnittstelle für externe Aktivitätsanbieter ist vorbereitet; eine Verbindung zu Wearables besteht derzeit nicht.
 
-Der Kamera-Scan benötigt die Browserfunktion `BarcodeDetector`. Wenn sie nicht verfügbar ist, lässt sich der Barcode manuell eingeben. Die Kalorien- und Aktivitätsberechnungen liefern Schätzwerte; die verwendeten Formeln und Annahmen sind in der technischen Dokumentation beschrieben.
+Der Kamera-Scan nutzt die Browserfunktion `BarcodeDetector`. Fehlt sie (zum Beispiel auf dem iPhone oder in Firefox), lädt die Scan-Seite einen ZXing-Decoder als WebAssembly vom eigenen Server ([barcode-detector](https://github.com/Sec-ant/barcode-detector), MIT). Die Content Security Policy erlaubt dafür `'wasm-unsafe-eval'`. Ohne Kamera lässt sich ein Foto auswählen oder der Barcode eingeben. Die Kalorien- und Aktivitätsberechnungen liefern Schätzwerte; die verwendeten Formeln und Annahmen sind in der technischen Dokumentation beschrieben.
 
 ## Datenquellen und Lizenzen
 

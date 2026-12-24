@@ -35,6 +35,7 @@
     "@electric-sql/pglite": "^0.5.8",
     "@hookform/resolvers": "^5.9.1",
     "@radix-ui/react-slot": "^1.3.3",
+    "barcode-detector": "3.2.6",
     "better-auth": "^1.7.5",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -54,7 +55,8 @@
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.0",
     "vaul": "^1.1.2",
-    "zod": "^4.6.5"
+    "zod": "^4.6.5",
+    "zxing-wasm": "3.1.9"
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0",
