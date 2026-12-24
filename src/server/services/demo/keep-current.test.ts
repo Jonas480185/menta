@@ -2,8 +2,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { asc, eq } from "drizzle-orm";
 import { createTestDb, createTestUser } from "@/test/db";
 import type { Db } from "@/server/db/create";
-import { dailyNutrition, mealEntries, waterEntries, weightEntries } from "@/server/db/schema";
-import { keepDemoDataCurrent } from "./keep-current";
+import { dailyNutrition, mealEntries, session, waterEntries, weightEntries } from "@/server/db/schema";
+import { keepDemoDataCurrent, pruneExpiredSessions } from "./keep-current";
 
 let db: Db;
 beforeAll(async () => {
@@ -76,5 +76,22 @@ describe("keepDemoDataCurrent", () => {
     const current = await createTestUser(db);
     await seedDiary(current, ["2026-10-05", "2026-10-07"]); // a future entry does not count
     expect(await keepDemoDataCurrent(current, "2026-10-05")).toBe(0);
+  });
+});
+
+describe("pruneExpiredSessions", () => {
+  it("drops the user's expired sessions only", async () => {
+    const demo = await createTestUser(db);
+    const other = await createTestUser(db);
+    const now = new Date("2026-10-08T12:00:00Z");
+    const row = (id: string, userId: string, expiresAt: string) => ({ id, userId, token: id, expiresAt: new Date(expiresAt) });
+    await db.insert(session).values([
+      row("old", demo.userId, "2026-10-07T00:00:00Z"),
+      row("live", demo.userId, "2026-11-01T00:00:00Z"),
+      row("foreign", other.userId, "2026-10-07T00:00:00Z"),
+    ]);
+
+    expect(await pruneExpiredSessions(demo, now)).toBe(1);
+    expect((await db.select({ id: session.id }).from(session)).map((s) => s.id).sort()).toEqual(["foreign", "live"]);
   });
 });

@@ -1,4 +1,4 @@
-import { and, eq, lte, max, sql } from "drizzle-orm";
+import { and, eq, lt, lte, max, sql } from "drizzle-orm";
 import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
 import { demoShiftDays } from "@/domain/demo/shift";
 import type { IsoDate } from "@/lib/dates";
@@ -8,6 +8,7 @@ import {
   dailyNutrition,
   mascotInteractions,
   mealEntries,
+  session,
   waterEntries,
   weightEntries,
 } from "@/server/db/schema";
@@ -54,4 +55,16 @@ export async function keepDemoDataCurrent(ctx: ServiceContext, today: IsoDate): 
     }
     return days;
   });
+}
+
+/**
+ * Every demo visitor leaves a session row behind, and an expired one is only removed when its own
+ * cookie shows up again. Returns the number of rows dropped.
+ */
+export async function pruneExpiredSessions(ctx: ServiceContext, now: Date = new Date()): Promise<number> {
+  const gone = await ctx.db
+    .delete(session)
+    .where(and(eq(session.userId, ctx.userId), lt(session.expiresAt, now)))
+    .returning({ id: session.id });
+  return gone.length;
 }
