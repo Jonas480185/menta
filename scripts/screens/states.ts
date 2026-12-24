@@ -38,6 +38,26 @@ const button = (name: string | RegExp) => async (page: Page) => {
   await page.getByRole("button", { name, exact: true }).first().click();
 };
 
+const entryAction = (entry: string, action: string) => async (page: Page) => {
+  await button(`Aktionen für ${entry}`)(page);
+  await page.getByRole("menuitem", { name: action }).click();
+  if (action !== "Löschen") await page.getByRole("dialog").waitFor();
+};
+
+/** For interactions that change data: parallel captures must not act on the same row. */
+function oneAtATime(act: (page: Page) => Promise<void>) {
+  let previous: Promise<unknown> = Promise.resolve();
+  return (page: Page) => {
+    const next = previous.then(() => act(page));
+    previous = next.catch(() => {});
+    return next;
+  };
+}
+
+const openDetails = async (page: Page) => {
+  await page.getByText("Weitere Nährwerte").click();
+};
+
 /** Walks the onboarding wizard forward to the step with the given heading. */
 function onboardingStep(heading: string, then?: (page: Page) => Promise<void>) {
   return async (page: Page) => {
@@ -96,7 +116,31 @@ export const STATES: ScreenState[] = [
   state("today", "focus", "/today", { user: "partial", act: tabs(4) }),
   state("diary", "past-day", `/diary/${addDays(today, -2)}`, { user: "many" }),
   state("diary", "future-day", `/diary/${addDays(today, 2)}`, { user: "partial" }),
-  state("diary", "meal-menu", `/diary/${today}`, { user: "partial", act: button("Mahlzeit-Optionen") }),
+  state("diary", "meal-menu", `/diary/${today}`, { user: "partial", act: button("Optionen für Mittagessen") }),
+  state("diary", "entry-menu", `/diary/${today}`, { user: "partial", act: button("Aktionen für Skyr natur") }),
+  state("diary", "move-sheet", `/diary/${today}`, { user: "partial", act: entryAction("Skyr natur", "Verschieben") }),
+  state("diary", "copy-sheet", `/diary/${today}`, { user: "many", act: entryAction("Skyr natur", "Kopieren") }),
+  state("diary", "deleted", `/diary/${today}`, {
+    user: "scratch",
+    act: oneAtATime(async (page) => {
+      await page.reload();
+      await entryAction("Apfel", "Löschen")(page);
+      await page.getByRole("button", { name: "Rückgängig" }).waitFor();
+    }),
+  }),
+  state("diary", "details", `/diary/${today}`, { user: "partial", act: openDetails, fullPage: true }),
+  state("diary", "details-unknown", `/diary/${today}`, { user: "long", act: openDetails, fullPage: true }),
+  state("diary", "segment-tap", `/diary/${today}`, {
+    user: "partial",
+    act: async (page) => {
+      await page.getByRole("link", { name: "Mittagessen: 689 kcal" }).click();
+      await page.locator("section[data-flash]").waitFor();
+    },
+  }),
+  state("diary", "counted", `/diary/${today}`, { user: "counted" }),
+  state("diary", "past-over", `/diary/${addDays(today, -2)}`, { user: "counted" }),
+  state("diary", "past-empty", `/diary/${addDays(today, -1)}`, { user: "counted" }),
+  state("diary", "future-planned", `/diary/${addDays(today, 1)}`, { user: "counted" }),
   state("diary", "focus", `/diary/${today}`, { user: "partial", act: tabs(6) }),
 
   // Logging
@@ -200,7 +244,10 @@ export const STATES: ScreenState[] = [
 
   // Activity and water
   state("activity", "day", "/activity", { user: "many" }),
+  state("activity", "counted", "/activity", { user: "counted" }),
+  state("activity", "past-day", `/activity?date=${addDays(today, -1)}`, { user: "counted" }),
   state("activity", "empty", "/activity", { user: "empty" }),
+  state("activity", "over", "/activity", { user: "over" }),
   state("activity", "add-sheet", "/activity", { user: "many", act: button("Hinzufügen") }),
   state("activity", "custom-sheet", "/activity", {
     user: "many",

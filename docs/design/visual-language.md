@@ -23,6 +23,20 @@
    something to say.
 6. On phones the order is meals, Milo, the rest. Only the first-run greeting sits above the meals.
 
+## Diary and activity
+
+- **Diary:** header with day stepper (desktop: week strip beside it), balance, band, macro meters as
+  on Today. The number is worded for the day: "übrig" today, "unter dem Ziel" for a past day, "noch
+  frei" for a planned one.
+- **One ledger, not one card per meal:** meals are headings inside one list; headings, meals and
+  entries share columns, so calories (and macros, once the list is wide enough) line up.
+- **Every change can be taken back:** delete, move and copy report in a toast with "Rückgängig"
+  instead of asking first.
+- **Band segments** scroll to their meal and move focus there.
+- **Missing nutrients** read "unbekannt"; partial sums read "mindestens".
+- **Activity:** the band shows everything eaten as one block, so the activity extension is what
+  stands out. A week day counts activity exactly when its band does.
+
 ## Patterns
 
 - **Rows, not tiles.** Label and value left, one action right, hairlines between. A borderless
