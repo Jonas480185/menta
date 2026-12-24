@@ -61,7 +61,8 @@ export default async function TodayPage() {
 
   // The first-run greeting explains the screen and stays on top; routine notes wait below the meals.
   const firstRun = message.key === "welcome";
-  const milo = <MascotCoach message={message} className="lg:col-start-2 lg:row-start-1 lg:mb-8" />;
+  // On desktop he follows the body list, so both column headings keep the same baseline.
+  const milo = <MascotCoach message={message} className="lg:col-start-2 lg:row-start-2 lg:mt-8" />;
   const streakLink = (className: string) =>
     streak.current > 0 && (
       <Link
@@ -90,7 +91,11 @@ export default async function TodayPage() {
                 {firstName ? `, ${firstName}` : ""}
               </span>
             </h1>
-            <p className="text-body-sm text-muted-foreground">{formatDateLong(today, { weekday: true })}</p>
+            {/* The streak is part of the date line on desktop. */}
+            <div className="flex flex-wrap items-center gap-x-2 text-body-sm text-muted-foreground">
+              <p>{formatDateLong(today, { weekday: true })}</p>
+              {streakLink("hidden -mx-2 -my-3 px-2 lg:inline-flex")}
+            </div>
           </div>
           <div className="flex shrink-0 items-center gap-1">
             {streakLink("flex lg:hidden")}
@@ -103,11 +108,7 @@ export default async function TodayPage() {
             </Link>
           </div>
         </header>
-        <div className="lg:flex lg:items-end lg:gap-4">
-          {/* Sits on the line of the day numbers: the streak is a fact about the week. */}
-          {streakLink("hidden lg:-mb-1.5 lg:flex")}
-          <WeekStrip className="lg:w-[22rem]" days={week} selected={today} today={today} todayHref={`/diary/${today}`} />
-        </div>
+        <WeekStrip className="lg:w-[22rem]" days={week} selected={today} today={today} todayHref={`/diary/${today}`} />
       </div>
 
       <section aria-label="Kalorien und Makros" className="mt-6 grid gap-5 lg:mt-12 lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-end lg:gap-x-10 lg:gap-y-7">
@@ -153,9 +154,9 @@ export default async function TodayPage() {
         </div>
 
         {!firstRun && milo}
-        <div className="flex min-w-0 flex-col gap-section lg:col-start-2 lg:row-start-2">
+        <div className="flex min-w-0 flex-col gap-section lg:col-start-2 lg:row-start-1">
           {/* Suggestions for the remaining budget ("Passt noch") mount here. */}
-          <Section title="Wasser, Bewegung, Gewicht">
+          <Section title="Wasser, Aktivität, Gewicht">
             <BodyList
               today={today}
               water={{ totalMl: water.totalMl, goalMl: water.goalMl }}
