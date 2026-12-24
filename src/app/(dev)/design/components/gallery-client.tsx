@@ -103,6 +103,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatNumber } from "@/lib/format";
+import { TagesbandDemo } from "../_components/tagesband-demo";
 import { cn } from "@/lib/utils";
 import { z } from "@/lib/zod";
 
@@ -121,11 +122,12 @@ export function ComponentGallery() {
   return (
     <main className="mx-auto flex w-full max-w-wide flex-col gap-10 px-gutter pt-safe-offset-4 pb-safe-offset-24">
       <PageHeader
-        eyebrow="Intern · nicht indexiert"
+        eyebrow="Intern, nicht indexiert"
         title="Komponenten-Galerie"
         subtitle="Alle Bausteine aus src/components/ui in ihren Zuständen. Alle Zahlen sind Beispielwerte."
         actions={<ThemeToggle iconOnly />}
       />
+      <TagesbandDemo />
       <NutritionSection />
       <ButtonSection />
       <FieldSection />
