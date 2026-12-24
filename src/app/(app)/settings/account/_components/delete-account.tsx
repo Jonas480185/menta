@@ -63,7 +63,11 @@ export function DeleteAccount() {
 
   return (
     <>
-      <button type="button" onClick={open} className={buttonClass("destructive", "w-full sm:w-auto")}>
+      <button
+        type="button"
+        onClick={open}
+        className={buttonClass("secondary", "w-full text-destructive sm:w-auto")}
+      >
         <Trash2 aria-hidden className="size-5" />
         Konto löschen
       </button>
@@ -73,14 +77,14 @@ export function DeleteAccount() {
         aria-labelledby="delete-account-title"
         aria-describedby="delete-account-desc"
         onClose={() => reset(EMPTY)}
-        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-border bg-card p-0 text-card-foreground shadow-xl backdrop:bg-foreground/40 backdrop:backdrop-blur-sm"
+        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-card border border-border bg-card p-0 text-card-foreground shadow-xl backdrop:bg-black/50"
       >
         <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5 p-5 sm:p-6">
           <div>
-            <h2 id="delete-account-title" className="text-lg font-semibold text-foreground">
+            <h2 id="delete-account-title" className="text-heading text-foreground">
               Konto endgültig löschen?
             </h2>
-            <p id="delete-account-desc" className="mt-2 text-sm text-muted-foreground">
+            <p id="delete-account-desc" className="mt-2 text-body-sm text-muted-foreground">
               Dein Profil, deine Ziele, alle Tagebucheinträge, eigenen Lebensmittel, Rezepte sowie Gewichts-,
               Aktivitäts- und Wasserdaten werden sofort und unwiderruflich gelöscht. Tipp: Lade vorher deine Daten
               herunter.

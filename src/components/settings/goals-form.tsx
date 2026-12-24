@@ -9,6 +9,7 @@ import { NumberInput } from "@/components/ui/number-input";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { computeMacroTargets, MACRO_PRESETS, type MacroPercents } from "@/domain/macros";
 import { formatNumber } from "@/lib/format";
+import { MacroSplit } from "@/components/recipes/macro-split";
 import { useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
 import { addDayProfileAction, archiveDayProfileAction, saveGoalsAction } from "@/app/(app)/settings/actions";
@@ -69,22 +70,30 @@ export function GoalsForm({ current, calculated, auto, dayProfiles }: GoalsFormP
   };
 
   return (
-    <div className="space-y-6">
-      <section className="space-y-3 rounded-card bg-card p-card shadow-xs">
-        <h2 className="text-headline">Kalorienziel</h2>
+    <div className="grid gap-section lg:grid-cols-2 lg:items-start lg:gap-16">
+      <div className="flex flex-col gap-section">
+      <section className="space-y-3">
+        <h2 className="text-heading">Kalorienziel</h2>
         {calculated && (
-          <p className="text-body-sm text-muted-foreground">
-            Geschätzter Erhaltungsbedarf: {formatNumber(calculated.tdee)} kcal · empfohlenes Ziel: {formatNumber(calculated.target)} kcal{" "}
-            <button type="button" className="text-primary-strong underline" onClick={() => setKcal(Math.round(calculated.target))}>
-              übernehmen
+          <div>
+            <p className="text-body-sm text-muted-foreground">
+              Geschätzter Erhaltungsbedarf {formatNumber(calculated.tdee)} kcal, empfohlenes Ziel{" "}
+              {formatNumber(calculated.target)} kcal.
+            </p>
+            <button
+              type="button"
+              className="focus-ring inline-flex min-h-11 items-center rounded-xs text-body-sm font-semibold text-primary-strong hover:underline"
+              onClick={() => setKcal(Math.round(calculated.target))}
+            >
+              Empfehlung übernehmen
             </button>
-          </p>
+          </div>
         )}
         <NumberInput value={kcal} onValueChange={setKcal} min={800} max={10000} step={50} unit="kcal" aria-label="Kalorienziel" />
       </section>
 
-      <section className="space-y-3 rounded-card bg-card p-card shadow-xs">
-        <h2 className="text-headline">Makros</h2>
+      <section className="space-y-4">
+        <h2 className="text-heading">Makros</h2>
         <SegmentedControl<Mode>
           block
           value={mode}
@@ -107,52 +116,80 @@ export function GoalsForm({ current, calculated, auto, dayProfiles }: GoalsFormP
             </div>
             <div className="grid grid-cols-3 gap-2">
               {(["protein", "carbs", "fat"] as const).map((k) => (
-                <NumberInput key={k} aria-label={k} value={percents[k]} onValueChange={(v) => setPercents((p) => ({ ...p, [k]: v ?? 0 }))} min={0} max={100} unit="%" />
+                <label key={k} className="block">
+                  <span className="mb-1.5 block text-body-sm font-medium">{{ protein: "Protein", carbs: "KH", fat: "Fett" }[k]}</span>
+                  <NumberInput aria-label={k} value={percents[k]} onValueChange={(v) => setPercents((p) => ({ ...p, [k]: v ?? 0 }))} min={0} max={100} unit="%" />
+                </label>
               ))}
             </div>
           </>
         )}
         {mode === "grams" && (
           <div className="grid grid-cols-2 gap-2">
-            <NumberInput aria-label="Protein (g)" value={proteinG} onValueChange={setProteinG} min={0} max={500} unit="g P" />
-            <NumberInput aria-label="Fett (g)" value={fatG} onValueChange={setFatG} min={0} max={300} unit="g F" />
+            <label className="block">
+              <span className="mb-1.5 block text-body-sm font-medium">Protein</span>
+              <NumberInput aria-label="Protein (g)" value={proteinG} onValueChange={setProteinG} min={0} max={500} unit="g" />
+            </label>
+            <label className="block">
+              <span className="mb-1.5 block text-body-sm font-medium">Fett</span>
+              <NumberInput aria-label="Fett (g)" value={fatG} onValueChange={setFatG} min={0} max={300} unit="g" />
+            </label>
           </div>
         )}
         {"error" in preview ? (
-          <p className="text-body-sm text-destructive-strong">{preview.error}</p>
+          <p className="text-body-sm text-destructive">{preview.error}</p>
         ) : (
-          <p className="tabular text-body-sm text-muted-foreground">
-            Protein {formatNumber(preview.macros.proteinG)} g · Kohlenhydrate {formatNumber(preview.macros.carbsG)} g · Fett{" "}
-            {formatNumber(preview.macros.fatG)} g = {formatNumber(preview.macroKcal)} kcal
-          </p>
+          <div className="border-t border-border pt-4">
+            <MacroSplit {...preview.macros} />
+            <p className="tabular mt-3 text-caption text-muted-foreground">
+              Zusammen {formatNumber(preview.macroKcal)} kcal
+            </p>
+          </div>
         )}
         <Button block onClick={submit} loading={save.isPending} disabled={"error" in preview}>
           Ziele speichern
         </Button>
       </section>
+      </div>
 
-      <section className="space-y-3 rounded-card bg-card p-card shadow-xs">
-        <h2 className="text-headline">Tagesprofile</h2>
+      <section className="space-y-4">
+        <h2 className="text-heading">Tagesprofile</h2>
         <p className="text-body-sm text-muted-foreground">
           Andere Ziele an bestimmten Wochentagen, z. B. mehr Kohlenhydrate an Trainingstagen.
         </p>
-        <ul className="space-y-2">
+        {dayProfiles.length > 0 && (
+        <ul className="divide-y divide-border border-y border-border">
           {dayProfiles.map((p) => (
-            <li key={p.id} className="flex items-center justify-between gap-2 rounded-control bg-muted px-3 py-2">
+            <li key={p.id} className="flex items-center justify-between gap-2 py-3">
               <div>
                 <div className="text-body font-medium">{p.name}</div>
                 <div className="tabular text-body-sm text-muted-foreground">
                   {formatNumber(p.calorieTarget)} kcal · {p.weekdays.map((d) => WEEKDAYS[d - 1]).join(", ") || "kein Wochentag"}
                 </div>
               </div>
-              <Button size="icon-sm" variant="ghost" aria-label={`${p.name} entfernen`} onClick={() => archive.execute(p.id)}>
+              <Button size="icon" variant="ghost" aria-label={`${p.name} entfernen`} onClick={() => archive.execute(p.id)}>
                 <Trash2 />
               </Button>
             </li>
           ))}
         </ul>
-        <SegmentedControl block size="sm" value={kind} onValueChange={setKind} aria-label="Profiltyp" options={KINDS.map((k) => ({ value: k.value, label: k.label }))} />
-        <div className="flex gap-1.5" role="group" aria-label="Wochentage">
+        )}
+        <label className="block">
+          <span className="mb-1.5 block text-body-sm font-medium">Neues Profil</span>
+          <select
+            aria-label="Profiltyp"
+            value={kind}
+            onChange={(e) => setKind(e.target.value as typeof kind)}
+            className="focus-ring h-11 w-full rounded-control border border-input bg-card px-3 text-body"
+          >
+            {KINDS.map((k) => (
+              <option key={k.value} value={k.value}>
+                {k.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <div className="flex gap-1" role="group" aria-label="Wochentage">
           {WEEKDAYS.map((d, i) => {
             const on = weekdays.includes(i + 1);
             return (
@@ -161,7 +198,10 @@ export function GoalsForm({ current, calculated, auto, dayProfiles }: GoalsFormP
                 type="button"
                 aria-pressed={on}
                 onClick={() => setWeekdays((w) => (on ? w.filter((x) => x !== i + 1) : [...w, i + 1]))}
-                className={cn("focus-ring h-10 flex-1 rounded-control text-body-sm", on ? "bg-primary text-primary-foreground" : "bg-muted")}
+                className={cn(
+                  "focus-ring h-11 min-w-0 flex-1 rounded-control border text-body-sm font-medium",
+                  on ? "border-foreground bg-secondary" : "border-border text-muted-foreground hover:bg-accent",
+                )}
               >
                 {d}
               </button>

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-/** Heading + card wrapper used by the login and signup pages. */
+/** Heading, form and the link to the other auth page. Sits directly on the page. */
 export function AuthCard({
   title,
   description,
@@ -8,23 +8,20 @@ export function AuthCard({
   footer,
 }: {
   title: string;
-  description: string;
+  description?: string;
   children: ReactNode;
   footer: ReactNode;
 }) {
   return (
-    <>
-      <header className="mb-6 text-center">
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">{title}</h1>
-        <p className="mt-2 text-base text-muted-foreground">{description}</p>
+    <div className="mx-auto w-full max-w-sm border-t border-border pt-8 lg:border-0 lg:pt-0">
+      <header className="mb-6">
+        <h1 className="text-title text-foreground">{title}</h1>
+        {description && <p className="mt-1.5 text-body-sm text-pretty text-muted-foreground">{description}</p>}
       </header>
-      <section className="rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
-        {children}
-      </section>
-      <p className="mt-6 text-center text-sm text-muted-foreground">{footer}</p>
-    </>
+      {children}
+      <p className="mt-4 text-body-sm text-muted-foreground">{footer}</p>
+    </div>
   );
 }
 
-export const inlineLinkClass =
-  "inline-flex min-h-11 items-center rounded-md px-1 font-semibold text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-4 focus-visible:ring-ring/35";
+export const inlineLinkClass = "focus-ring inline-flex min-h-11 items-center rounded-sm px-1 font-semibold text-primary-strong underline-offset-4 hover:underline";

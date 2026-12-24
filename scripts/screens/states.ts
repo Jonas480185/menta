@@ -6,6 +6,7 @@ import type { Page } from "@playwright/test";
 import { id, type Fixtures, type PersonaKey } from "./fixtures";
 import { SCREENS_TODAY } from "./clock";
 import { addDays } from "../../src/lib/dates";
+import { demoStartPage } from "../../src/server/auth/demo-page";
 
 export type Device = "mobile" | "desktop";
 
@@ -104,6 +105,14 @@ const submitText = (waitFor: string) => async (page: Page) => {
   await page.getByText(waitFor).first().waitFor();
 };
 
+const demoPage = (cookiesMissing: boolean) => async (page: Page) => {
+  const response = demoStartPage("/today", { cookiesMissing });
+  const body = await response.text();
+  await page.route("**/__demo-start", (route) =>
+    route.fulfill({ body, headers: Object.fromEntries(response.headers) }),
+  );
+};
+
 const tabs = (count: number) => async (page: Page) => {
   for (let i = 0; i < count; i++) await page.keyboard.press("Tab");
 };
@@ -116,6 +125,10 @@ export const STATES: ScreenState[] = [
   state("auth", "signup", "/signup"),
   state("auth", "signup-invalid", "/signup", { act: button(/konto erstellen/i), fullPage: true }),
   state("auth", "login-focus", "/login", { act: tabs(2) }),
+  state("auth", "login-deleted", "/login?deleted=1"),
+  // The demo page only exists in demo mode, so the response is served to the browser directly.
+  state("auth", "demo-start", "/__demo-start", { prepare: demoPage(false) }),
+  state("auth", "demo-cookies", "/__demo-start", { prepare: demoPage(true) }),
 
   // Onboarding
   state("onboarding", "1-welcome", "/onboarding", { user: "fresh" }),
@@ -127,11 +140,18 @@ export const STATES: ScreenState[] = [
       ["5-weight-goal", "Zielgewicht & Tempo"],
       ["6-calories", "Dein Kalorienziel"],
       ["7-macros", "Makros"],
-      ["8-review", "Dein Plan"],
+      ["8-review", "Dein Tag ist bereit"],
     ] as const
   ).map(([name, heading]) =>
     state("onboarding", name, "/onboarding", { user: "fresh", act: onboardingStep(heading), fullPage: true }),
   ),
+  state("onboarding", "6-calories-own", "/onboarding", {
+    user: "fresh",
+    act: onboardingStep("Dein Kalorienziel", (page) =>
+      page.getByRole("textbox", { name: "Eigenes Kalorienziel" }).fill("1200"),
+    ),
+    fullPage: true,
+  }),
   state("onboarding", "7-macros-percent", "/onboarding", {
     user: "fresh",
     act: onboardingStep("Makros", (page) => page.getByRole("radio", { name: "Prozent" }).click()),
@@ -405,6 +425,17 @@ export const STATES: ScreenState[] = [
     },
   }),
 
+  state("recipes", "ingredient-amount", "/recipes/new", {
+    user: "many",
+    act: async (page) => {
+      await page.getByRole("button", { name: "Zutat hinzufügen" }).click();
+      const dialog = page.getByRole("dialog");
+      await dialog.getByRole("searchbox").fill("haferflocken");
+      await dialog.getByRole("button", { name: /^Haferflocken/ }).first().click();
+      await dialog.getByRole("button", { name: "Übernehmen" }).waitFor();
+    },
+  }),
+
   // Own foods
   state("foods", "list", "/foods", { user: "many" }),
   state("foods", "list-long", "/foods", { user: "long" }),
@@ -437,6 +468,11 @@ export const STATES: ScreenState[] = [
   state("settings", "goals", "/settings/goals", { user: "partial" }),
   state("settings", "goals-day-profiles", "/settings/goals", { user: "many" }),
   state("settings", "profile", "/settings/profile", { user: "partial" }),
+  state("settings", "goals-percent", "/settings/goals", {
+    user: "partial",
+    act: (page) => page.getByRole("radio", { name: "Prozent" }).click(),
+    fullPage: true,
+  }),
   state("settings", "meals", "/settings/meals", { user: "many" }),
   state("settings", "account", "/settings/account", { user: "partial" }),
   state("settings", "account-long", "/settings/account", { user: "long" }),

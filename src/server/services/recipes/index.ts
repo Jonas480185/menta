@@ -5,6 +5,7 @@ export {
   duplicateRecipe,
   getRecipe,
   listRecipes,
+  refreshRecipesUsing,
   updateRecipe,
   type RecipeDetail,
   type RecipeIngredientView,

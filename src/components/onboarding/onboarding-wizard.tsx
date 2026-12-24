@@ -1,12 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { NumberInput } from "@/components/ui/number-input";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { type MiloMood } from "@/components/mascot/milo";
+import { BandBalance, MacroMeters, Tagesband } from "@/components/day-band";
+import { MacroSplit } from "@/components/recipes/macro-split";
 import { MiloBuddy } from "@/components/mascot/milo-buddy";
 import {
   ACTIVITY_LEVELS,
@@ -18,15 +20,27 @@ import {
   type GoalPace,
   type GoalType,
 } from "@/domain/calories";
+import { computeDayBand } from "@/domain/day-band";
+import { EXAMPLE_DAY } from "@/domain/day-band/example";
 import { computeMacroTargets, MACRO_PRESETS, type MacroPercents } from "@/domain/macros";
-import { formatNumber, formatSignedKcal } from "@/lib/format";
+import { formatKcal, formatNumber } from "@/lib/format";
 import { useAction } from "@/lib/use-action";
-import { cn } from "@/lib/utils";
 import { completeOnboardingAction } from "@/app/onboarding/actions";
+import { Calculation } from "./calculation";
+import { ChoiceList, Field } from "./parts";
 
 type Sex = "female" | "male" | "unspecified";
 const STEPS = ["welcome", "goal", "body", "activity", "weightGoal", "calories", "macros", "review"] as const;
 type Step = (typeof STEPS)[number];
+
+const QUESTIONS: Record<Exclude<Step, "welcome" | "review">, { title: string; why: string }> = {
+  goal: { title: "Was ist dein Ziel?", why: "Davon hängt ab, ob dein Tagesziel unter oder über deinem Verbrauch liegt." },
+  body: { title: "Ein paar Eckdaten", why: "Daraus schätze ich, was dein Körper in Ruhe verbraucht." },
+  activity: { title: "Wie aktiv ist dein Alltag?", why: "Denk an einen normalen Tag. Sport kannst du später einzeln eintragen." },
+  weightGoal: { title: "Zielgewicht & Tempo", why: "Ein moderates Tempo ist leichter durchzuhalten." },
+  calories: { title: "Dein Kalorienziel", why: "So komme ich darauf. Alle Werte sind Schätzungen." },
+  macros: { title: "Makros", why: "Wie sich dein Ziel auf Protein, Kohlenhydrate und Fett verteilt." },
+};
 
 const MOOD: Record<Step, MiloMood> = {
   welcome: "happy",
@@ -38,33 +52,6 @@ const MOOD: Record<Step, MiloMood> = {
   macros: "neutral",
   review: "goal_reached",
 };
-
-function Choice({ selected, onClick, title, description }: { selected: boolean; onClick: () => void; title: string; description?: string }) {
-  return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={selected}
-      onClick={onClick}
-      className={cn(
-        "focus-ring w-full rounded-card border p-4 text-left transition-colors",
-        selected ? "border-primary bg-primary-soft" : "border-border bg-card hover:bg-accent",
-      )}
-    >
-      <div className="text-body font-medium">{title}</div>
-      {description && <div className="text-body-sm text-muted-foreground">{description}</div>}
-    </button>
-  );
-}
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <label className="block space-y-1.5">
-      <span className="text-body-sm font-medium">{label}</span>
-      {children}
-    </label>
-  );
-}
 
 export function OnboardingWizard({ today }: { today: string }) {
   const router = useRouter();
@@ -121,17 +108,24 @@ export function OnboardingWizard({ today }: { today: string }) {
     },
   });
 
-  const i = STEPS.indexOf(step);
-  const next = () => {
-    let n = STEPS[i + 1];
-    if (n === "weightGoal" && goalType === "maintain") n = "calories";
-    setStep(n);
-  };
-  const back = () => {
-    let p = STEPS[i - 1];
-    if (p === "weightGoal" && goalType === "maintain") p = "activity";
-    setStep(p);
-  };
+  // Maintaining has no target weight to ask for.
+  const steps = STEPS.filter((s) => s !== "weightGoal" || goalType !== "maintain");
+  const i = steps.indexOf(step);
+  const next = () => setStep(steps[i + 1]!);
+  const back = () => setStep(steps[i - 1]!);
+
+  // A new step starts at its heading, for screen readers and keyboard users alike.
+  const content = useRef<HTMLDivElement>(null);
+  const moved = useRef(false);
+  useEffect(() => {
+    if (step !== "welcome") moved.current = true;
+    if (!moved.current) return;
+    window.scrollTo(0, 0);
+    content.current?.querySelector("h1")?.focus({ preventScroll: true });
+  }, [step]);
+
+  const paceLabel =
+    goalType === "maintain" ? null : (GOAL_PACES.find((p) => p.goal === goalType && p.pace === pace)?.label ?? null);
   const canNext =
     (step !== "body" || (age != null && age >= 14 && !!heightCm && !!weightKg)) &&
     (step !== "macros" || !("error" in macros)) &&
@@ -157,45 +151,73 @@ export function OnboardingWizard({ today }: { today: string }) {
   };
 
   const m = "error" in macros ? null : macros.macros;
+  const belowFloor = manualKcal != null && calc != null && goalType === "lose" && manualKcal < calc.floorKcal;
 
   return (
-    <div className="flex flex-1 flex-col">
-      <div className="mb-6 flex items-center gap-3">
+    <div className="flex flex-1 flex-col lg:flex-none">
+      <div className="mb-6 flex h-11 items-center gap-3">
         {i > 0 && (
-          <Button variant="ghost" size="icon-sm" aria-label="Zurück" onClick={back}>
+          <Button variant="ghost" size="icon" aria-label="Zurück" onClick={back} className="-ml-3">
             <ArrowLeft />
           </Button>
         )}
-        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-track" role="progressbar" aria-valuenow={i + 1} aria-valuemin={1} aria-valuemax={STEPS.length} aria-label="Fortschritt">
-          <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${((i + 1) / STEPS.length) * 100}%` }} />
-        </div>
-      </div>
-
-      <div className="flex flex-1 flex-col gap-5">
-        <MiloBuddy key={step} mood={MOOD[step]} size={step === "welcome" ? 128 : 72} className={step === "welcome" ? "mx-auto mt-8" : ""} />
-
-        {step === "welcome" && (
-          <div className="space-y-3 text-center">
-            <h1 className="text-display">Willkommen bei Menta</h1>
-            <p className="text-body text-muted-foreground">
-              Ich bin Milo. In ein paar Schritten berechnen wir dein persönliches Kalorien- und Makroziel. Alles bleibt jederzeit änderbar.
-            </p>
-          </div>
-        )}
-
-        {step === "goal" && (
-          <div role="radiogroup" aria-label="Ziel" className="space-y-3">
-            <h1 className="text-title">Was ist dein Ziel?</h1>
-            {GOAL_TYPES.map((g) => (
-              <Choice key={g.id} selected={goalType === g.id} onClick={() => setGoalType(g.id)} title={g.label} description={g.description} />
+        {i > 0 && (
+          <div
+            role="progressbar"
+            aria-label="Fortschritt"
+            aria-valuenow={i}
+            aria-valuemin={0}
+            aria-valuemax={steps.length - 1}
+            aria-valuetext={`Schritt ${i} von ${steps.length - 1}`}
+            className="flex flex-1 gap-0.5 overflow-hidden rounded-full"
+          >
+            {steps.slice(1).map((s, index) => (
+              <span key={s} className={index < i ? "h-1.5 flex-1 bg-primary" : "h-1.5 flex-1 bg-band-free"} />
             ))}
           </div>
         )}
+      </div>
+
+      <div ref={content} className="flex flex-1 flex-col gap-6 lg:flex-none [&_h1]:outline-none">
+        {step === "welcome" && (
+          <>
+            <MiloBuddy mood={MOOD.welcome} size={112} className="self-start" />
+            <div>
+              <h1 tabIndex={-1} className="text-display text-balance">
+                Willkommen bei Menta
+              </h1>
+              <p className="mt-3 text-body text-pretty text-muted-foreground">
+                Ich bin Milo. In ein paar Schritten rechnen wir dein Tagesziel aus, und du siehst, wie. Alles bleibt
+                änderbar.
+              </p>
+            </div>
+            <figure className="border-t border-border pt-5">
+              <figcaption className="mb-3 text-body-sm text-pretty text-muted-foreground">
+                Dein Tag wird ein Band, so breit wie dein Ziel. Jede Mahlzeit füllt ein Stück. Ein Beispiel:
+              </figcaption>
+              <Tagesband geometry={computeDayBand(EXAMPLE_DAY)} size="md" />
+            </figure>
+          </>
+        )}
+
+        {step !== "welcome" && step !== "review" && (
+          <Question key={step} mood={MOOD[step]} title={QUESTIONS[step].title} why={QUESTIONS[step].why} />
+        )}
+
+        {step === "goal" && (
+          <ChoiceList
+            label="Ziel"
+            name="goal"
+            value={goalType}
+            onChange={setGoalType}
+            options={GOAL_TYPES.map((g) => ({ value: g.id, title: g.label, description: g.description }))}
+          />
+        )}
 
         {step === "body" && (
-          <div className="space-y-4">
-            <h1 className="text-title">Ein paar Eckdaten</h1>
-            <Field label="Geschlecht (optional, für eine genauere Schätzung)">
+          <div className="space-y-5">
+            <div>
+              <p className="mb-1.5 text-body-sm font-medium">Geschlecht</p>
               <SegmentedControl<Sex>
                 block
                 value={sex}
@@ -207,7 +229,10 @@ export function OnboardingWizard({ today }: { today: string }) {
                   { value: "unspecified", label: "Keine Angabe" },
                 ]}
               />
-            </Field>
+              <p className="mt-1.5 text-caption text-muted-foreground">
+                Optional. Mit Angabe wird die Schätzung etwas genauer.
+              </p>
+            </div>
             <Field label="Geburtsdatum">
               <input
                 type="date"
@@ -217,59 +242,62 @@ export function OnboardingWizard({ today }: { today: string }) {
                 className="focus-ring h-11 w-full rounded-control border border-input bg-card px-3.5 text-body"
               />
             </Field>
-            <Field label="Größe">
-              <NumberInput value={heightCm} onValueChange={setHeight} min={100} max={250} unit="cm" aria-label="Größe" />
-            </Field>
-            <Field label="Aktuelles Gewicht">
-              <NumberInput value={weightKg} onValueChange={setWeight} min={30} max={300} decimals={1} step={0.1} unit="kg" aria-label="Gewicht" />
-            </Field>
-          </div>
-        )}
-
-        {step === "activity" && (
-          <div role="radiogroup" aria-label="Aktivität" className="space-y-3">
-            <h1 className="text-title">Wie aktiv ist dein Alltag?</h1>
-            {ACTIVITY_LEVELS.map((a) => (
-              <Choice key={a.id} selected={activity === a.id} onClick={() => setActivity(a.id)} title={a.label} description={a.description} />
-            ))}
-          </div>
-        )}
-
-        {step === "weightGoal" && (
-          <div className="space-y-4">
-            <h1 className="text-title">Zielgewicht & Tempo</h1>
-            <Field label="Zielgewicht">
-              <NumberInput value={targetKg} onValueChange={setTarget} min={30} max={300} decimals={1} step={0.5} unit="kg" aria-label="Zielgewicht" />
-            </Field>
-            <div role="radiogroup" aria-label="Tempo" className="space-y-3">
-              {GOAL_PACES.filter((p) => p.goal === goalType).map((p) => (
-                <Choice key={p.pace} selected={pace === p.pace} onClick={() => setPace(p.pace)} title={p.label} />
-              ))}
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Größe">
+                <NumberInput value={heightCm} onValueChange={setHeight} min={100} max={250} unit="cm" aria-label="Größe" />
+              </Field>
+              <Field label="Aktuelles Gewicht">
+                <NumberInput value={weightKg} onValueChange={setWeight} min={30} max={300} decimals={1} step={0.1} unit="kg" aria-label="Gewicht" />
+              </Field>
             </div>
           </div>
         )}
 
+        {step === "activity" && (
+          <ChoiceList
+            label="Aktivität"
+            name="activity"
+            value={activity}
+            onChange={setActivity}
+            options={ACTIVITY_LEVELS.map((a) => ({ value: a.id, title: a.label, description: a.description }))}
+          />
+        )}
+
+        {step === "weightGoal" && (
+          <div className="space-y-5">
+            <Field label="Zielgewicht">
+              <NumberInput value={targetKg} onValueChange={setTarget} min={30} max={300} decimals={1} step={0.5} unit="kg" aria-label="Zielgewicht" />
+            </Field>
+            <ChoiceList
+              label="Tempo"
+              name="pace"
+              value={pace}
+              onChange={setPace}
+              options={GOAL_PACES.filter((p) => p.goal === goalType).map((p) => ({
+                value: p.pace,
+                title: p.label,
+                description: p.description,
+              }))}
+            />
+          </div>
+        )}
+
         {step === "calories" && (
-          <div className="space-y-4">
-            <h1 className="text-title">Dein Kalorienziel</h1>
-            {calc && (
-              <dl className="space-y-2 rounded-card bg-card p-card shadow-xs">
-                <div className="flex justify-between"><dt className="text-muted-foreground">Grundumsatz</dt><dd className="tabular">{formatNumber(calc.bmr)} kcal</dd></div>
-                <div className="flex justify-between"><dt className="text-muted-foreground">Geschätzter Erhaltungsbedarf</dt><dd className="tabular">{formatNumber(calc.tdee)} kcal</dd></div>
-                <div className="flex justify-between"><dt className="text-muted-foreground">{calc.adjustment < 0 ? "Gewähltes Defizit" : "Anpassung"}</dt><dd className="tabular">{formatSignedKcal(calc.adjustment)}</dd></div>
-                <div className="flex justify-between border-t border-border pt-2 text-headline"><dt>Tagesziel</dt><dd className="tabular">{formatNumber(calc.target)} kcal</dd></div>
-                {calc.warnings.map((w) => <p key={w} className="text-body-sm text-warning-strong">{w}</p>)}
-              </dl>
-            )}
-            <Field label="Eigenes Ziel (optional überschreiben)">
+          <div className="space-y-6">
+            {calc && <Calculation calc={calc} activity={activity} pace={paceLabel} />}
+            <Field label="Eigenes Ziel (optional)" hint="Leer lassen, um das berechnete Ziel zu nehmen.">
               <NumberInput value={manualKcal} onValueChange={setManualKcal} min={800} max={10000} step={50} unit="kcal" aria-label="Eigenes Kalorienziel" placeholder={calc ? String(Math.round(calc.target)) : "2000"} />
             </Field>
+            {belowFloor && (
+              <p role="status" className="text-body-sm text-over-strong">
+                Unter {formatKcal(calc.floorKcal)} empfehlen wir kein Ziel ohne ärztliche Begleitung.
+              </p>
+            )}
           </div>
         )}
 
         {step === "macros" && (
-          <div className="space-y-4">
-            <h1 className="text-title">Makros</h1>
+          <div className="space-y-5">
             <SegmentedControl<"auto" | "percent" | "grams">
               block
               value={macroMode}
@@ -290,37 +318,40 @@ export function OnboardingWizard({ today }: { today: string }) {
                     </Button>
                   ))}
                 </div>
-                {(["protein", "carbs", "fat"] as const).map((k) => (
-                  <Field key={k} label={{ protein: "Protein", carbs: "Kohlenhydrate", fat: "Fett" }[k]}>
-                    <NumberInput value={percents[k]} onValueChange={(v) => setPercents((p) => ({ ...p, [k]: v ?? 0 }))} min={0} max={100} unit="%" aria-label={k} />
-                  </Field>
-                ))}
-                <p className="text-body-sm text-muted-foreground">Summe: {percents.protein + percents.carbs + percents.fat} %</p>
+                <div className="grid grid-cols-3 gap-3">
+                  {(["protein", "carbs", "fat"] as const).map((k) => (
+                    <Field key={k} label={{ protein: "Protein", carbs: "KH", fat: "Fett" }[k]}>
+                      <NumberInput value={percents[k]} onValueChange={(v) => setPercents((p) => ({ ...p, [k]: v ?? 0 }))} min={0} max={100} unit="%" aria-label={k} />
+                    </Field>
+                  ))}
+                </div>
+                <p className="tabular text-body-sm text-muted-foreground">
+                  Summe: {percents.protein + percents.carbs + percents.fat} %
+                </p>
               </div>
             )}
             {macroMode === "grams" && (
               <div className="space-y-3">
-                <Field label="Protein">
-                  <NumberInput value={grams.proteinG} onValueChange={(v) => setGrams((g) => ({ ...g, proteinG: v }))} min={0} max={500} unit="g" aria-label="Protein in Gramm" />
-                </Field>
-                <Field label="Fett">
-                  <NumberInput value={grams.fatG} onValueChange={(v) => setGrams((g) => ({ ...g, fatG: v }))} min={0} max={300} unit="g" aria-label="Fett in Gramm" />
-                </Field>
-                <p className="text-body-sm text-muted-foreground">Kohlenhydrate werden automatisch aus den restlichen Kalorien berechnet.</p>
+                <div className="grid grid-cols-2 gap-3">
+                  <Field label="Protein">
+                    <NumberInput value={grams.proteinG} onValueChange={(v) => setGrams((g) => ({ ...g, proteinG: v }))} min={0} max={500} unit="g" aria-label="Protein in Gramm" />
+                  </Field>
+                  <Field label="Fett">
+                    <NumberInput value={grams.fatG} onValueChange={(v) => setGrams((g) => ({ ...g, fatG: v }))} min={0} max={300} unit="g" aria-label="Fett in Gramm" />
+                  </Field>
+                </div>
+                <p className="text-body-sm text-muted-foreground">Kohlenhydrate ergeben sich aus den restlichen Kalorien.</p>
               </div>
             )}
             {"error" in macros ? (
-              <p className="text-body-sm text-destructive-strong">{macros.error}</p>
+              <p role="alert" className="text-body-sm text-destructive">
+                {macros.error}
+              </p>
             ) : (
-              <div className="grid grid-cols-3 gap-2 rounded-card bg-card p-4 text-center shadow-xs">
-                {([["Protein", m!.proteinG, "text-protein-strong"], ["Kohlenh.", m!.carbsG, "text-carbs-strong"], ["Fett", m!.fatG, "text-fat-strong"]] as const).map(([l, v, c]) => (
-                  <div key={l}>
-                    <div className={cn("tabular text-stat-sm", c)}>{formatNumber(v)} g</div>
-                    <div className="text-caption text-muted-foreground">{l}</div>
-                  </div>
-                ))}
-                <p className="col-span-3 mt-2 text-body-sm text-muted-foreground">
-                  = {formatNumber(macros.macroKcal)} kcal (4/4/9 kcal pro g)
+              <div className="border-t border-border pt-5">
+                <MacroSplit {...macros.macros} />
+                <p className="tabular mt-3 text-caption text-muted-foreground">
+                  Zusammen {formatNumber(macros.macroKcal)} kcal bei 4 kcal je g Protein und Kohlenhydrate, 9 je g Fett.
                 </p>
               </div>
             )}
@@ -328,21 +359,37 @@ export function OnboardingWizard({ today }: { today: string }) {
         )}
 
         {step === "review" && m && (
-          <div className="space-y-4">
-            <h1 className="text-title">Dein Plan</h1>
-            <dl className="space-y-2 rounded-card bg-card p-card shadow-xs">
-              {calc && <div className="flex justify-between"><dt className="text-muted-foreground">Geschätzter Erhaltungsbedarf</dt><dd className="tabular">{formatNumber(calc.tdee)} kcal</dd></div>}
-              <div className="flex justify-between text-headline"><dt>Dein Ziel</dt><dd className="tabular">{formatNumber(kcal)} kcal</dd></div>
-              <div className="flex justify-between"><dt className="text-protein-strong">Protein</dt><dd className="tabular">{formatNumber(m.proteinG)} g</dd></div>
-              <div className="flex justify-between"><dt className="text-carbs-strong">Kohlenhydrate</dt><dd className="tabular">{formatNumber(m.carbsG)} g</dd></div>
-              <div className="flex justify-between"><dt className="text-fat-strong">Fett</dt><dd className="tabular">{formatNumber(m.fatG)} g</dd></div>
-            </dl>
-            <p className="text-body-sm text-muted-foreground">Du kannst alle Werte später unter Profil → Ziele anpassen.</p>
-          </div>
+          <>
+            <MiloBuddy mood={MOOD.review} size={72} className="self-start" />
+            <div>
+              <h1 tabIndex={-1} className="text-title text-balance">
+                Dein Tag ist bereit
+              </h1>
+              <p className="mt-2 text-body text-pretty text-muted-foreground">
+                Noch ist er leer. Mit deiner ersten Mahlzeit füllt sich das Band.
+              </p>
+            </div>
+            <div>
+              <BandBalance geometry={computeDayBand({ meals: [], targetKcal: kcal })} />
+              <Tagesband geometry={computeDayBand({ meals: [], targetKcal: kcal })} className="mt-3" />
+              <MacroMeters values={{ proteinG: 0, carbsG: 0, fatG: 0 }} targets={m} className="mt-6" />
+            </div>
+            <p className="border-t border-border pt-4 text-caption text-muted-foreground">
+              {manualKcal != null
+                ? "Du hast dein Ziel selbst festgelegt. "
+                : calc && `Geschätzter Erhaltungsbedarf: ${formatKcal(calc.tdee)}. `}
+              Alle Werte änderst du unter Profil, Ziele.
+            </p>
+          </>
         )}
       </div>
 
-      <div className="sticky bottom-0 mt-6 bg-background pt-3 pb-safe">
+      <div className="sticky bottom-0 mt-8 bg-background pt-3 pb-safe lg:static">
+        {finish.error && (
+          <p role="alert" className="mb-2 text-body-sm text-destructive">
+            {finish.error.message}
+          </p>
+        )}
         {step === "review" ? (
           <Button block size="lg" onClick={submit} loading={finish.isPending}>
             Los geht&apos;s
@@ -352,6 +399,20 @@ export function OnboardingWizard({ today }: { today: string }) {
             {step === "welcome" ? "Starten" : "Weiter"}
           </Button>
         )}
+      </div>
+    </div>
+  );
+}
+
+function Question({ mood, title, why }: { mood: MiloMood; title: string; why: string }) {
+  return (
+    <div>
+      <h1 tabIndex={-1} className="text-title text-balance">
+        {title}
+      </h1>
+      <div className="mt-3 flex items-center gap-3">
+        <MiloBuddy mood={mood} size={48} />
+        <p className="min-w-0 text-body-sm text-pretty text-muted-foreground">{why}</p>
       </div>
     </div>
   );

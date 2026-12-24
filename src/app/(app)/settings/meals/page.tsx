@@ -9,9 +9,16 @@ export const metadata: Metadata = { title: "Mahlzeiten" };
 export default async function MealsPage() {
   const meals = await listMeals(await getServiceContext());
   return (
-    <main className="mx-auto w-full max-w-content space-y-4 px-gutter py-6">
-      <PageHeader title="Mahlzeiten" back={{ href: "/settings", label: "Profil" }} />
-      <MealsEditor meals={meals.map((m) => ({ id: m.id, name: m.name }))} />
-    </main>
+    <div className="mx-auto w-full max-w-content px-gutter py-6 lg:max-w-wide lg:px-10">
+      {/* Same left edge as the other settings pages, the form itself stays narrow. */}
+      <div className="lg:max-w-xl">
+        <PageHeader
+          title="Mahlzeiten"
+          eyebrow="Die Reihenfolge hier ist die Reihenfolge im Tagesband."
+          back={{ href: "/settings", label: "Profil" }}
+        />
+        <MealsEditor meals={meals.map((m) => ({ id: m.id, name: m.name }))} />
+      </div>
+    </div>
   );
 }

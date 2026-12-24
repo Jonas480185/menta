@@ -8,8 +8,8 @@ export default function RecipeLoading() {
         <Skeleton className="h-5 w-20" />
         <Skeleton className="h-8 w-2/3" />
       </div>
-      <Skeleton className="h-80 w-full rounded-card" />
-      <Skeleton className="h-56 w-full rounded-card" />
+      <Skeleton className="h-64 w-full rounded-card" />
+      <Skeleton className="h-40 w-full rounded-card" />
     </div>
   );
 }

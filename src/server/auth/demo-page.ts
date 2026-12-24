@@ -1,9 +1,14 @@
+import { computeDayBand, segmentLabel } from "@/domain/day-band";
+import { EXAMPLE_DAY } from "@/domain/day-band/example";
+import { formatNumber } from "@/lib/format";
 import { DEMO_LOGIN_PATH } from "./redirects";
 
 /** Plain HTML for visitors without an automatic sign-in: no database, no scripts, no assets. */
 export function demoStartPage(next: string, { cookiesMissing = false } = {}): Response {
   const action = `${DEMO_LOGIN_PATH}?next=${encodeURIComponent(next)}`;
-  const note = cookiesMissing ? "<p>Die Demo braucht Cookies, damit du angemeldet bleibst.</p>" : "";
+  const note = cookiesMissing
+    ? `<p class="note" role="status">Die Demo braucht Cookies, damit du angemeldet bleibst.</p>`
+    : "";
   const html = `<!doctype html>
 <html lang="de">
 <head>
@@ -13,12 +18,16 @@ export function demoStartPage(next: string, { cookiesMissing = false } = {}): Re
 <meta name="robots" content="noindex">
 <meta name="description" content="Demo von Menta, einem Ernährungstagebuch mit Beispieldaten.">
 <title>Menta Demo</title>
+<style>${STYLES}</style>
 </head>
-<body style="font-family:system-ui,sans-serif;max-width:32rem;margin:4rem auto;padding:0 1.5rem">
+<body>
+<main>
 <h1>Menta Demo</h1>
-<p>Menta ist ein Ernährungstagebuch. Die Demo zeigt ein gemeinsames Konto mit Beispieldaten.</p>
+<p>Menta ist ein Ernährungstagebuch: Kalorien und Makros pro Tag, nach Mahlzeiten. Die Demo ist ein gemeinsames Konto mit Beispieldaten.</p>
+${exampleDay()}
 ${note}
-<form method="post" action="${action}"><button type="submit" style="font:inherit;min-height:44px;padding:0 1.25rem">Demo starten</button></form>
+<form method="post" action="${action}"><button type="submit">Demo starten</button></form>
+</main>
 </body>
 </html>`;
   return new Response(html, {
@@ -29,3 +38,63 @@ ${note}
     },
   });
 }
+
+/** Width tier of the band on a small phone, see BAND_WIDTH_TIERS. */
+const NARROWEST_TIER = 1;
+
+/** The Tagesband in static HTML: the app's stylesheet and components are not available here. */
+function exampleDay(): string {
+  const geometry = computeDayBand({ meals: EXAMPLE_DAY.meals, targetKcal: EXAMPLE_DAY.targetKcal });
+  // As in the app: a segment shows name and calories, or else its number and a legend entry.
+  const parts = geometry.segments.map((s, i) => ({
+    ...s,
+    number: i + 1,
+    shade: `s${(i % 2) + 1}`,
+    fits: (segmentLabel(s.width, s.label, formatNumber(s.kcal)) ?? Infinity) <= NARROWEST_TIER,
+  }));
+  const segments = parts
+    .map((s) => {
+      const text = s.fits ? `<span><b>${s.label}</b>${formatNumber(s.kcal)}</span>` : `<b>${s.number}</b>`;
+      return `<div class="${s.shade}" style="width:${(s.width * 100).toFixed(2)}%">${text}</div>`;
+    })
+    .join("");
+  const legend = parts
+    .filter((s) => !s.fits)
+    .map((s) => `<li><span class="key ${s.shade}">${s.number}</span>${s.label} <b>${formatNumber(s.kcal)}</b></li>`)
+    .join("");
+  return `<figure>
+<figcaption>Ein Beispieltag</figcaption>
+<p class="balance"><strong>${formatNumber(geometry.freeKcal)}</strong> kcal übrig</p>
+<div class="band" aria-hidden="true">${segments}</div>
+${legend ? `<ul>${legend}</ul>` : ""}
+<p class="axis"><span>${formatNumber(geometry.eatenKcal)} gegessen</span><span>Ziel ${formatNumber(geometry.budgetKcal)}</span></p>
+</figure>`;
+}
+
+/* Colour values mirror the tokens in globals.css. */
+const STYLES = `
+:root{--bg:#f6f8f7;--fg:#0b0f0e;--muted:#59635f;--line:#e1e6e4;--free:#e5e9e7;--b1:#1fc98e;--b2:#6fdeb7}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0f0e;--fg:#f6f8f7;--muted:#9aa3a0;--line:#242a28;--free:#1e2422;--b2:#159a6e}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--fg);line-height:1.5;font-variant-numeric:tabular-nums}
+main{max-width:34rem;margin:0 auto;padding:2.5rem 1.25rem}
+h1{font-size:1.75rem;line-height:1.2;margin-bottom:.5rem}
+p{color:var(--muted)}
+figure{margin:2rem 0;padding:1.5rem 0;border-block:1px solid var(--line)}
+figcaption{font-size:.875rem;color:var(--muted)}
+.balance{font-weight:500;margin:.25rem 0 .75rem}
+.balance strong{font-size:3.75rem;line-height:1;letter-spacing:-.03em;color:var(--fg);margin-right:.4rem}
+.band{display:flex;height:4.5rem;border-radius:1rem;overflow:hidden;background:var(--free)}
+.band div{display:flex;align-items:center;justify-content:center;border-right:2px solid var(--bg);font-size:.75rem;color:#0b0f0e;overflow:hidden}
+.band div>span{width:100%;padding:0 .375rem;line-height:1.3;white-space:nowrap}
+.band div>span b{display:block}
+.s1{background:var(--b1)}.s2{background:var(--b2)}
+ul{display:flex;flex-wrap:wrap;gap:.25rem 1rem;list-style:none;margin-top:.625rem;font-size:.75rem;color:var(--muted)}
+li{display:flex;align-items:center;gap:.375rem}
+li b{color:var(--fg)}
+.key{display:inline-flex;width:1.125rem;height:1.125rem;align-items:center;justify-content:center;border-radius:.25rem;font-weight:700;color:#0b0f0e}
+.axis{display:flex;justify-content:space-between;margin-top:.625rem;font-size:.75rem}
+.note{margin-bottom:1rem}
+button{font:inherit;font-weight:600;width:100%;min-height:52px;border:0;border-radius:.75rem;background:var(--b1);color:#0b0f0e;cursor:pointer}
+button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
+`;

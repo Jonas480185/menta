@@ -1,14 +1,18 @@
-import { PlusCircle } from "lucide-react";
+import { ChevronLeft, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
 import { RecipeDetailActions } from "@/components/recipes/recipe-detail-actions";
 import { RecipeNutritionSummary } from "@/components/recipes/recipe-nutrition-summary";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
+import { Section } from "@/components/ui/section";
 import { formatPortions, type OptionalRecipeNutrient, type RecipeNutrients } from "@/domain/recipes";
-import { formatGrams, formatKcal, formatMg } from "@/lib/format";
+import { todayInTimezone } from "@/lib/dates";
+import { formatGrams, formatKcal, formatMg, formatNumber, NBSP } from "@/lib/format";
+
+import { getServiceContext } from "@/server/auth/context";
+import { getDailyTargets } from "@/server/services/nutrition";
 
 import { loadRecipe } from "../load";
 
@@ -24,24 +28,43 @@ export default async function RecipeDetailPage({ params }: PageProps<"/recipes/[
   const { nutrition } = recipe;
   // The "1 Portion" serving is the linked food's default, so the log screen preselects it.
   const logHref = recipe.foodId ? `/log/food/${recipe.foodId}` : null;
+  const ctx = await getServiceContext();
+  const targets = await getDailyTargets(ctx, todayInTimezone(ctx.timezone));
+  const totalKcal = nutrition.totals.kcal;
 
   return (
-    <div className="mx-auto flex max-w-content flex-col gap-4 px-gutter py-6">
+    <div className="mx-auto max-w-wide px-gutter py-6 lg:px-10">
+      {/* Actions share the back row, so a long recipe name gets the full width. */}
+      <div className="flex items-center justify-between gap-4">
+        <Link
+          href="/recipes"
+          className="focus-ring -ml-2 inline-flex h-11 items-center gap-0.5 rounded-control pr-3 pl-1 text-body-sm font-medium text-muted-foreground hover:text-foreground"
+        >
+          <ChevronLeft className="size-5" aria-hidden="true" />
+          Rezepte
+        </Link>
+        <div className="flex shrink-0 items-center gap-2">
+          <RecipeDetailActions recipeId={recipe.id} recipeName={recipe.name} />
+        </div>
+      </div>
       <PageHeader
-        back={{ href: "/recipes", label: "Rezepte" }}
         eyebrow={formatPortions(recipe.servings)}
         title={recipe.name}
         subtitle={recipe.description ?? undefined}
-        actions={<RecipeDetailActions recipeId={recipe.id} recipeName={recipe.name} />}
       />
 
-      <Card>
-        <CardContent className="flex flex-col gap-5">
-          <RecipeNutritionSummary nutrition={nutrition} servings={recipe.servings} variant="detail" />
+      <div className="grid gap-section lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-16">
+        <div className="flex flex-col gap-6 lg:sticky lg:top-6">
+          <RecipeNutritionSummary
+            nutrition={nutrition}
+            servings={recipe.servings}
+            variant="detail"
+            targetKcal={targets?.calories}
+          />
           {logHref ? (
             <Button asChild size="lg" block>
               <Link href={logHref}>
-                <PlusCircle aria-hidden="true" />
+                <Plus aria-hidden="true" />
                 Portion loggen
               </Link>
             </Button>
@@ -50,50 +73,41 @@ export default async function RecipeDetailPage({ params }: PageProps<"/recipes/[
               Speichere das Rezept erneut, um Portionen eintragen zu können.
             </p>
           )}
-        </CardContent>
-      </Card>
+        </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            Zutaten
-            <span className="ml-2 text-body-sm font-medium text-muted-foreground tabular">
-              {recipe.ingredients.length}
-            </span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <ul className="flex flex-col divide-y divide-border">
-            {recipe.ingredients.map((ing) => (
-              <li key={ing.id} className="flex min-h-14 items-center gap-3 py-2.5">
-                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="truncate text-body font-medium text-foreground">{ing.food.name}</span>
-                  <span className="truncate text-body-sm text-muted-foreground tabular">
-                    {ing.amountLabel}
-                  </span>
-                </div>
-                <span className="shrink-0 text-body-sm font-semibold text-foreground tabular">
-                  {formatKcal(ing.kcal)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </CardContent>
-      </Card>
+        <div className="flex flex-col gap-section">
+          <Section title="Zutaten" description={`Für ${formatPortions(recipe.servings)}`}>
+            <ul className="divide-y divide-border border-y border-border">
+              {recipe.ingredients.map((ing) => (
+                <li key={ing.id} className="flex min-h-14 items-center gap-4 py-2.5">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-body font-medium break-words">{ing.food.name}</p>
+                    <p className="tabular text-body-sm text-muted-foreground">{ing.amountLabel}</p>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <p className="tabular text-body-sm font-semibold">{formatKcal(ing.kcal)}</p>
+                    {totalKcal > 0 && (
+                      <p className="tabular text-caption text-muted-foreground">
+                        {formatNumber((ing.kcal / totalKcal) * 100)}
+                        {NBSP}%
+                      </p>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </Section>
 
-      <Card variant="muted">
-        <CardHeader>
-          <CardTitle className="text-headline">Pro 100 g</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <NutrientTable n={nutrition.per100g} incomplete={nutrition.incomplete} />
-          {nutrition.incomplete.length > 0 && (
-            <p className="mt-3 text-caption text-muted-foreground">
-              „mind.“ bedeutet: Nicht für alle Zutaten sind diese Werte bekannt.
-            </p>
-          )}
-        </CardContent>
-      </Card>
+          <Section title="Nährwerte pro 100 g">
+            <NutrientTable n={nutrition.per100g} incomplete={nutrition.incomplete} />
+            {nutrition.incomplete.length > 0 && (
+              <p className="text-caption text-muted-foreground">
+                „mind.“ bedeutet: Nicht für alle Zutaten sind diese Werte bekannt.
+              </p>
+            )}
+          </Section>
+        </div>
+      </div>
     </div>
   );
 }
@@ -116,7 +130,7 @@ const ROWS: { key: keyof RecipeNutrients; label: string; unit: "kcal" | "g" | "m
 function NutrientTable({ n, incomplete }: { n: RecipeNutrients; incomplete: OptionalRecipeNutrient[] }) {
   const fmt = { kcal: formatKcal, g: formatGrams, mg: formatMg };
   return (
-    <dl className="flex flex-col divide-y divide-border">
+    <dl className="divide-y divide-border border-y border-border">
       {ROWS.filter((r) => n[r.key] != null).map((r) => (
         <div key={r.key} className="flex items-baseline justify-between gap-4 py-2">
           <dt

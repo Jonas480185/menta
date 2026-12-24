@@ -19,7 +19,6 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <AuthCard
       title="Willkommen zurück"
-      description="Melde dich an und mach da weiter, wo du aufgehört hast."
       footer={
         <>
           Noch kein Konto?{" "}

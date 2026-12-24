@@ -305,8 +305,72 @@ export async function updateRecipe(
     await tx.db.delete(recipeIngredients).where(eq(recipeIngredients.recipeId, recipeId));
     await insertIngredients(tx, recipeId, ingredients);
     const foodId = await upsertRecipeFood(tx.db, tx.userId, recipe, agg);
+    await refreshRecipesUsing(tx, foodId);
     return { id: recipeId, foodId };
   });
+}
+
+/**
+ * Brings every recipe of the user that contains `foodId` up to date after that food changed:
+ * ingredient weights follow the (possibly resized) serving, and the linked food gets new per-100 g
+ * values. Continues into recipes that use one of those recipes. Diary entries are snapshots and
+ * stay as they are. Run inside the transaction that changed the food.
+ */
+export async function refreshRecipesUsing(ctx: ServiceContext, foodId: string): Promise<void> {
+  await refreshUsers(ctx, foodId, new Set());
+}
+
+/** `path` holds the foods already being refreshed, so recipes that contain each other terminate. */
+async function refreshUsers(ctx: ServiceContext, foodId: string, path: Set<string>): Promise<void> {
+  path.add(foodId);
+  const users = await ctx.db
+    .selectDistinct({ id: recipes.id })
+    .from(recipes)
+    .innerJoin(recipeIngredients, eq(recipeIngredients.recipeId, recipes.id))
+    .where(and(eq(recipes.userId, ctx.userId), eq(recipeIngredients.foodId, foodId)));
+
+  for (const { id } of users) {
+    const linked = await refreshRecipe(ctx, id);
+    if (linked && !path.has(linked)) await refreshUsers(ctx, linked, path);
+  }
+  path.delete(foodId);
+}
+
+async function refreshRecipe(ctx: ServiceContext, recipeId: string): Promise<string | null> {
+  const recipe = await findOwnRecipe(ctx, recipeId);
+  const rows = await ctx.db.select().from(recipeIngredients).where(eq(recipeIngredients.recipeId, recipeId));
+  const byId = await loadVisibleFoods(
+    ctx.db,
+    ctx.userId,
+    rows.map((r) => r.foodId),
+  );
+  const ingredients: ResolvedIngredient[] = [];
+  for (const row of rows) {
+    const food = byId.get(row.foodId);
+    if (!food) continue;
+    const serving = food.servings.find((s) => s.id === row.servingId);
+    const grams = serving ? serving.grams * row.quantity : row.grams;
+    if (grams !== row.grams) {
+      await ctx.db.update(recipeIngredients).set({ grams }).where(eq(recipeIngredients.id, row.id));
+    }
+    ingredients.push({
+      foodId: row.foodId,
+      servingId: row.servingId,
+      servingLabel: serving?.label ?? null,
+      quantity: row.quantity,
+      grams,
+      food,
+    });
+  }
+  if (ingredients.length === 0) return null;
+
+  let agg = aggregate(recipe, ingredients);
+  // A food edit must not fail because of an older cooked weight. The linked food then uses the
+  // lightest weight that is still plausible; the recipe keeps what was typed and the editor says so.
+  if (agg.totalWeightG + 1e-6 < agg.minTotalWeightG) {
+    agg = aggregate({ servings: recipe.servings, totalWeightG: Math.ceil(agg.minTotalWeightG) }, ingredients);
+  }
+  return upsertRecipeFood(ctx.db, ctx.userId, recipe, agg);
 }
 
 /** The user's recipe with ingredients (food names, serving labels) and computed nutrition. */
