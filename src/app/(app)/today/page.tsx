@@ -15,7 +15,7 @@ import { formatDateLong } from "@/lib/format";
 import { getCurrentUser, getServiceContext } from "@/server/auth/context";
 import { getActivitySummary } from "@/server/services/activity";
 import { getMascotMessage, getStreak } from "@/server/services/engagement";
-import { getDailyTotals, getDaySummary } from "@/server/services/nutrition";
+import { getCountedActivityByDate, getDailyTotals, getDaySummary } from "@/server/services/nutrition";
 import { getCurrentWeight } from "@/server/services/profile";
 import { getWaterSummary } from "@/server/services/water";
 import { getWeightTrend } from "@/server/services/weight";
@@ -26,7 +26,7 @@ export const metadata: Metadata = { title: "Heute" };
 export default async function TodayPage() {
   const ctx = await getServiceContext();
   const today = todayInTimezone(ctx.timezone);
-  const [day, yesterday, message, streak, water, activity, trend, weight, weekRows, user] = await Promise.all([
+  const [day, yesterday, message, streak, water, activity, trend, weight, weekRows, weekActivity, user] = await Promise.all([
     getDaySummary(ctx, today),
     getDaySummary(ctx, addDays(today, -1)),
     getMascotMessage(ctx),
@@ -36,6 +36,7 @@ export default async function TodayPage() {
     getWeightTrend(ctx, { from: addDays(today, -30), to: today }),
     getCurrentWeight(ctx),
     getDailyTotals(ctx, weekStart(today), today),
+    getCountedActivityByDate(ctx, weekStart(today), today),
     getCurrentUser(),
   ]);
   const targets = day.targets;
@@ -48,6 +49,7 @@ export default async function TodayPage() {
     today,
     weekRows.map((r) => ({ date: r.date, kcal: r.totals.kcal, target: r.targets?.calories ?? null })),
     targets?.calories ?? null,
+    weekActivity,
   );
 
   const hour = hourInTimezone(ctx.timezone);

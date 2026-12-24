@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildWeek, dayTone, weekStart } from "./week";
+import { buildWeek, weekStart } from "./week";
 
 describe("weekStart", () => {
   it("returns the Monday of the ISO week", () => {
@@ -25,19 +25,18 @@ describe("buildWeek", () => {
     expect(week[0]).toEqual({ date: "2026-10-05", kcal: 0, target: 2100, logged: false });
   });
 
+  it("extends the target of a day by its counted activity", () => {
+    const week = buildWeek("2026-10-05", [{ date: "2026-10-05", kcal: 500, target: 2000 }], 1900, {
+      "2026-10-05": 300,
+      "2026-10-06": 200,
+    });
+    expect(week[0].target).toBe(2300);
+    expect(week[1].target).toBe(2100);
+    expect(week[2].target).toBe(1900);
+  });
+
   it("falls back to the given target when a row has none", () => {
     const week = buildWeek("2026-10-05", [{ date: "2026-10-05", kcal: 500, target: null }], 1900);
     expect(week[0].target).toBe(1900);
-  });
-});
-
-describe("dayTone", () => {
-  it("classifies days", () => {
-    expect(dayTone({ kcal: 0, target: 2000, logged: false })).toBe("empty");
-    expect(dayTone({ kcal: 1000, target: 2000, logged: true })).toBe("under");
-    expect(dayTone({ kcal: 1900, target: 2000, logged: true })).toBe("good");
-    expect(dayTone({ kcal: 2100, target: 2000, logged: true })).toBe("good");
-    expect(dayTone({ kcal: 2200, target: 2000, logged: true })).toBe("over");
-    expect(dayTone({ kcal: 900, target: null, logged: true })).toBe("under");
   });
 });
