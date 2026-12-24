@@ -45,6 +45,19 @@ describe("demo guards", () => {
     expect(() => assertNotDemo()).not.toThrow();
   });
 
+  it("does not list the sessions of other visitors", async () => {
+    const signIn = await demoAuth.handler(
+      new Request(`${ORIGIN}/api/auth/sign-in/email`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Origin: ORIGIN },
+        body: JSON.stringify(DEMO),
+      }),
+    );
+    const cookie = signIn.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ");
+    const res = await demoAuth.handler(new Request(`${ORIGIN}/api/auth/list-sessions`, { headers: { cookie } }));
+    expect(res.status).toBe(404);
+  });
+
   it("switches off account-changing auth endpoints but keeps sign-in", async () => {
     const post = (path: string, body: unknown) =>
       demoAuth.handler(
