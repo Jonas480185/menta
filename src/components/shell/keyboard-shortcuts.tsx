@@ -25,6 +25,13 @@ export function Kbd({ children, className }: { children: React.ReactNode; classN
   );
 }
 
+const HELP_EVENT = "menta:shortcut-help";
+
+/** Opens the shortcut help from a button, without lifting the dialog state into the shell. */
+export function openShortcutHelp() {
+  window.dispatchEvent(new Event(HELP_EVENT));
+}
+
 /** Global desktop shortcuts (n, /, 1-4, w, g, ?, ⌘K) and the "?" help dialog. */
 export function KeyboardShortcuts() {
   const router = useRouter();
@@ -50,8 +57,13 @@ export function KeyboardShortcuts() {
         else router.push("/log");
       }
     };
+    const openHelp = () => setHelp(true);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener(HELP_EVENT, openHelp);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener(HELP_EVENT, openHelp);
+    };
   }, [router]);
 
   return (
