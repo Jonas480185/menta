@@ -105,6 +105,7 @@ Die Beispielkonfiguration reicht für den lokalen Start. PGlite speichert die Da
 | `pnpm build` · `pnpm start` | Anwendung bauen und starten |
 | `pnpm check` | Typprüfung, Lint, Vitest-Tests und Build ausführen |
 | `pnpm test:e2e` | Playwright-Test mit eigenem Server und temporärer Datenbank ausführen |
+| `pnpm screens` | Alle Ansichten in Hell und Dunkel, mobil und am Desktop nach `.shots/` rendern (`--only today`, `--list`) |
 | `pnpm db:migrate` | Datenbankschema aktualisieren |
 | `pnpm db:seed` | Lebensmittel und Beispieldaten anlegen |
 | `pnpm db:reset` | Lokale PGlite-Daten löschen und die Datenbank neu anlegen |

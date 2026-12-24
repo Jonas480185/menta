@@ -45,4 +45,7 @@ next-env.d.ts
 /data/raw/
 /test-results/
 /playwright-report/
+
+# screenshot tool output (pnpm screens)
+/.shots/
 !.env.example
