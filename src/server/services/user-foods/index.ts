@@ -1,6 +1,7 @@
 import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { inTransaction, type ServiceContext } from "@/server/context";
+import { refreshRecipesUsing } from "@/server/services/recipes";
 import { foods, foodServings } from "@/server/db/schema";
 import { normalizeFoodText } from "@/domain/food/normalize";
 import { validateNutrients } from "@/domain/food/validation";
@@ -112,6 +113,7 @@ export async function updateUserFood(ctx: ServiceContext, id: string, raw: UserF
   return inTransaction(ctx, async (tx) => {
     const [row] = await tx.db.update(foods).set(rowValues(tx, input)).where(eq(foods.id, id)).returning();
     await writeServings(tx, id, input);
+    await refreshRecipesUsing(tx, id);
     return row;
   });
 }
