@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 import {
   barcodeLookupVariants,
   cleanBarcodeInput,
+  expandUpcE,
   gtinCheckDigit,
   isValidGtin,
   normalizeBarcode,
   parseBarcode,
+  readScannedBarcode,
 } from "./barcode";
 
 describe("gtinCheckDigit", () => {
@@ -29,9 +31,8 @@ describe("isValidGtin", () => {
     "%s is valid",
     (code) => expect(isValidGtin(code)).toBe(true),
   );
-  it.each(["4000417025006", "1234567", "123456789", "abc", "", "400041702500512"])(
-    "%s is invalid",
-    (code) => expect(isValidGtin(code)).toBe(false),
+  it.each(["4000417025006", "1234567", "123456789", "abc", "", "400041702500512"])("%s is invalid", (code) =>
+    expect(isValidGtin(code)).toBe(false),
   );
 });
 
@@ -114,5 +115,40 @@ describe("barcodeLookupVariants", () => {
 
   it("returns [] for garbage", () => {
     expect(barcodeLookupVariants("abc")).toEqual([]);
+  });
+});
+
+describe("expandUpcE", () => {
+  it.each([
+    ["04252614", "042100005264"], // last digit 1: manufacturer takes it as third digit
+    ["01234531", "012300000451"],
+    ["01234543", "012340000053"],
+    ["01234565", "012345000065"],
+  ])("%s → %s", (upcE, upcA) => {
+    expect(expandUpcE(upcE)).toBe(upcA);
+  });
+
+  it("rejects other number systems and lengths", () => {
+    expect(expandUpcE("21234565")).toBeNull();
+    expect(expandUpcE("0123456")).toBeNull();
+  });
+});
+
+describe("readScannedBarcode", () => {
+  it("accepts a detection with a correct check digit", () => {
+    expect(readScannedBarcode("4000417025005", "ean_13")).toBe("4000417025005");
+    expect(readScannedBarcode("40896243", "ean_8")).toBe("40896243");
+    expect(readScannedBarcode("036000291452", "upc_a")).toBe("0036000291452");
+  });
+
+  it("validates UPC-E on its expanded form, compressed or not", () => {
+    expect(readScannedBarcode("04252614", "upc_e")).toBe("0042100005264");
+    expect(readScannedBarcode("0042100005264", "upc_e")).toBe("0042100005264");
+  });
+
+  it("drops misreads and non-product codes", () => {
+    expect(readScannedBarcode("4000417025006", "ean_13")).toBeNull();
+    expect(readScannedBarcode("https://example.com", "qr_code")).toBeNull();
+    expect(readScannedBarcode("123", "ean_8")).toBeNull();
   });
 });
