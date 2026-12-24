@@ -7,14 +7,10 @@ import { buttonClass, type ButtonVariant } from "./button-styles";
 
 export { buttonClass };
 
-/*
- * Minimal, accessible form primitives for the auth + account screens.
- * Styled with semantic tokens only; meant to be swapped for src/components/ui once the
- * component library lands.
- */
+/* Form fields with label, hint and error for the auth and account screens. */
 
 const inputClass = cn(
-  "h-12 w-full rounded-xl border border-input bg-background px-4 text-base text-foreground",
+  "h-12 w-full rounded-control border border-input bg-card px-3.5 text-body text-foreground",
   "placeholder:text-muted-foreground outline-none transition-[border-color,box-shadow] duration-150",
   "focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/25",
   "aria-[invalid=true]:border-destructive aria-[invalid=true]:focus-visible:ring-destructive/25",
@@ -122,7 +118,7 @@ export function PasswordField({
           aria-pressed={visible}
           aria-controls={id}
           className={cn(
-            "absolute inset-y-0 right-0 flex w-12 cursor-pointer items-center justify-center rounded-r-xl",
+            "absolute inset-y-0 right-0 flex w-12 cursor-pointer items-center justify-center rounded-r-control",
             "text-muted-foreground transition-colors duration-150 hover:text-foreground",
             "outline-none focus-visible:ring-4 focus-visible:ring-ring/25 motion-reduce:transition-none",
           )}
@@ -178,7 +174,7 @@ export function FormMessage({ tone = "error", children }: { tone?: "error" | "su
     <div
       role={tone === "error" ? "alert" : "status"}
       className={cn(
-        "flex items-start gap-2 rounded-xl border px-3.5 py-3 text-sm",
+        "flex items-start gap-2 rounded-control border px-3.5 py-3 text-body-sm",
         tone === "error"
           ? "border-destructive/30 bg-destructive/10 text-destructive"
           : "border-success/30 bg-success/10 text-foreground",
