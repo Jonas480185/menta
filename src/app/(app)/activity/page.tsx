@@ -1,124 +1,138 @@
-import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import {
-  ActivityList,
-  AddActivityCaloriesToggle,
-  AddActivitySheet,
-  StepsCard,
-} from "@/components/activity";
+import { ActivityList, AddActivityCaloriesToggle, AddActivitySheet, StepsRow } from "@/components/activity";
+import { Tagesband } from "@/components/day-band";
+import { DayHeader, dayTitle } from "@/components/diary/day-header";
 import { Button } from "@/components/ui/button";
-import { IconButton } from "@/components/ui/icon-button";
-import { PageHeader } from "@/components/ui/page-header";
+import { Section } from "@/components/ui/section";
 import { WaterPanel } from "@/components/water";
-import { isIsoDate, addDays, todayInTimezone, type IsoDate } from "@/lib/dates";
-import { formatDateLong, formatRelativeDay } from "@/lib/format";
+import { computeDayBand, type DayBandGeometry } from "@/domain/day-band";
+import { isIsoDate, todayInTimezone } from "@/lib/dates";
+import { formatNumber, NBSP } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { requireOnboardedContext } from "@/server/auth/context";
 import { getActivitySummary } from "@/server/services/activity";
+import { getDaySummary } from "@/server/services/nutrition";
 import { getWaterSummary } from "@/server/services/water";
 
 export const metadata: Metadata = { title: "Aktivität" };
 
-function resolveDate(raw: string | undefined, today: IsoDate): IsoDate {
-  return raw && isIsoDate(raw) ? raw : today;
-}
-
-export default async function ActivityPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ date?: string }>;
-}) {
+export default async function ActivityPage({ searchParams }: { searchParams: Promise<{ date?: string }> }) {
   const ctx = await requireOnboardedContext();
   const today = todayInTimezone(ctx.timezone);
   const { date: rawDate } = await searchParams;
-  const date = resolveDate(rawDate, today);
+  const date = rawDate && isIsoDate(rawDate) ? rawDate : today;
   const isToday = date === today;
 
-  const [activity, water] = await Promise.all([getActivitySummary(ctx, date), getWaterSummary(ctx, date)]);
+  const [activity, water, day] = await Promise.all([
+    getActivitySummary(ctx, date),
+    getWaterSummary(ctx, date),
+    getDaySummary(ctx, date),
+  ]);
+  const geometry = computeDayBand({
+    // One block for everything eaten: here the question is what activity adds, not which meal.
+    meals: [{ id: "eaten", label: "Gegessen", kcal: day.consumed.kcal }],
+    targetKcal: day.targets?.calories ?? null,
+    activityKcal: day.activityKcal,
+  });
+  const { title, subtitle } = dayTitle(date, today);
 
   return (
-    <main className="mx-auto w-full max-w-content px-gutter py-6">
-      <PageHeader
-        eyebrow={formatRelativeDay(date, today)}
+    <main className="mx-auto w-full max-w-content px-gutter pt-safe-offset-4 pb-6 lg:max-w-wide lg:px-10 lg:pt-10">
+      <DayHeader
         title="Aktivität"
-        subtitle={formatDateLong(date, { weekday: false })}
-        actions={
-          <div className="flex items-center gap-1">
-            <IconButton label="Vorheriger Tag" size="sm" variant="ghost" asChild>
-              <Link href={`/activity?date=${addDays(date, -1)}`}>
-                <ChevronLeft />
-              </Link>
-            </IconButton>
-            {!isToday && (
-              <Button variant="ghost" size="sm" asChild>
-                <Link href="/activity">Heute</Link>
-              </Button>
-            )}
-            {isToday ? (
-              <IconButton label="Nächster Tag" size="sm" variant="ghost" disabled>
-                <ChevronRight />
-              </IconButton>
-            ) : (
-              <IconButton label="Nächster Tag" size="sm" variant="ghost" asChild>
-                <Link href={`/activity?date=${addDays(date, 1)}`}>
-                  <ChevronRight />
-                </Link>
-              </IconButton>
-            )}
-          </div>
-        }
+        subtitle={`${title}, ${subtitle.replace(/^[^,]+, /, "")}`}
+        date={date}
+        today={today}
+        hrefFor={(d) => (d === today ? "/activity" : `/activity?date=${d}`)}
+        allowFuture={false}
       />
 
-      <div className="flex flex-col gap-6">
-        <section aria-labelledby="water-heading" className="flex flex-col gap-3">
-          <h2 id="water-heading" className="sr-only">
-            Wasser
-          </h2>
-          <WaterPanel date={date} isToday={isToday} goalMl={water.goalMl} entries={water.entries} timezone={ctx.timezone} />
-        </section>
-
-        <section aria-labelledby="steps-heading" className="flex flex-col gap-3">
-          <h2 id="steps-heading" className="sr-only">
-            Schritte
-          </h2>
-          <StepsCard
-            date={date}
-            steps={activity.steps}
-            stepGoal={activity.stepGoal}
-            stepsKcalEstimate={activity.stepsKcalEstimate}
-            weightIsFallback={activity.weightIsFallback}
-            href={null}
-          />
-        </section>
-
-        <section aria-labelledby="activities-heading" className="flex flex-col gap-3">
-          <div className="flex items-center justify-between gap-2">
-            <h2 id="activities-heading" className="text-heading text-foreground">
-              Aktivitäten
-            </h2>
-            <AddActivitySheet
-              date={date}
-              weightKg={activity.weightKg}
-              weightIsFallback={activity.weightIsFallback}
-              trigger={
-                <Button variant="soft" size="sm">
-                  <Plus aria-hidden="true" />
-                  Hinzufügen
-                </Button>
-              }
+      <section aria-label="Aktivität und Tagesbudget" className="mt-6 flex flex-col gap-5 lg:mt-12 lg:gap-7">
+        {activity.entries.length === 0 ? (
+          // A giant zero would say less than a sentence.
+          <p className="text-heading">
+            {isToday ? "Heute noch keine Aktivität" : "Keine Aktivität"}
+          </p>
+        ) : (
+          <p data-slot="activity-total" className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+            <span className="numeric text-hero lg:text-hero-lg">{formatNumber(activity.activeKcal)}</span>
+            <span className="text-body font-medium text-muted-foreground">
+              kcal durch Aktivität{activity.minutes > 0 ? ` in ${formatNumber(activity.minutes)}${NBSP}min` : ""}
+            </span>
+          </p>
+        )}
+        {day.targets && (
+          <div>
+            <p className={cn("mb-2.5 text-body-sm", geometry.status === "over" ? "text-over-strong" : "text-muted-foreground")}>
+              {budgetSentence(geometry, isToday, activity.activeKcal)}
+            </p>
+            <Tagesband
+              geometry={geometry}
+              size="md"
+              eatenOnAxis={false}
+              emptyLabel={isToday ? undefined : "Nichts eingetragen"}
+              hrefFor={() => `/diary/${date}`}
             />
           </div>
-          <ActivityList date={date} entries={activity.entries} isToday={isToday} />
-        </section>
+        )}
+        <AddActivityCaloriesToggle enabled={activity.addActivityCalories} className="border-t border-border pt-3" />
+        {!day.targets && (
+          <p className="text-body-sm text-muted-foreground">
+            Noch kein Kalorienziel.{" "}
+            <Link className="focus-ring rounded-xs text-primary-strong underline" href="/settings/goals">
+              Ziel festlegen
+            </Link>
+          </p>
+        )}
+      </section>
 
-        <section aria-labelledby="budget-heading" className="flex flex-col gap-3 rounded-card border border-border bg-card p-card">
-          <h2 id="budget-heading" className="sr-only">
-            Kalorienbudget
-          </h2>
-          <AddActivityCaloriesToggle enabled={activity.addActivityCalories} />
-        </section>
+      <div className="mt-section grid grid-cols-[minmax(0,1fr)] gap-y-section lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-x-12">
+        <div className="flex min-w-0 flex-col gap-section">
+          <Section
+            title="Aktivitäten"
+            action={
+              <AddActivitySheet
+                date={date}
+                weightKg={activity.weightKg}
+                weightIsFallback={activity.weightIsFallback}
+                trigger={
+                  <Button variant="soft" size="sm" className="-my-2">
+                    <Plus aria-hidden="true" />
+                    Hinzufügen
+                  </Button>
+                }
+              />
+            }
+          >
+            <ActivityList date={date} entries={activity.entries} isToday={isToday} />
+          </Section>
+          <Section title="Schritte">
+            <StepsRow
+              date={date}
+              steps={activity.steps}
+              stepGoal={activity.stepGoal}
+              stepsKcalEstimate={activity.stepsKcalEstimate}
+              weightIsFallback={activity.weightIsFallback}
+            />
+          </Section>
+        </div>
+        <Section title="Wasser">
+          <WaterPanel date={date} isToday={isToday} goalMl={water.goalMl} entries={water.entries} timezone={ctx.timezone} />
+        </Section>
       </div>
     </main>
   );
+}
+
+/** What the band below says in words, including whether activity is part of the budget. */
+function budgetSentence({ status, freeKcal, overKcal, activityKcal }: DayBandGeometry, isToday: boolean, burned: number) {
+  const state =
+    status === "over"
+      ? `${formatNumber(overKcal)} kcal über dem Ziel`
+      : `${formatNumber(freeKcal)} kcal ${isToday ? "übrig" : "unter dem Ziel"}`;
+  if (activityKcal > 0) return `${state}, inklusive ${formatNumber(activityKcal)} kcal aus Aktivität`;
+  return burned > 0 ? `${state}. Die Aktivität ist nicht eingerechnet.` : state;
 }
