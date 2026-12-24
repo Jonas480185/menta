@@ -36,6 +36,15 @@
 - **Milo** speaks in one line with at most one link; he is not decoration.
 - **Not found and error** screens use `FallbackScreen`: centred, Milo, one sentence, the way out.
 
+## Logging
+
+- **Food lists** are plain rows between hairlines: the name wraps, one line of facts below, a mint
+  plus only where one tap logs the usual portion, always with an undo toast.
+- **Preview before logging:** food detail and the text entry review show the day band with the new
+  amount as a last, dashed segment (`pendingId`).
+- **Meal choice** wraps; it never scrolls sideways.
+- **One primary action** sticks to the bottom on phones.
+
 ## Do not
 
 Pastel icon circles, two-column tile grids, mint panels, rings for calorie budgets, side-stripe

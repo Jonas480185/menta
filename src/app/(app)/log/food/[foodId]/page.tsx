@@ -49,7 +49,11 @@ export default async function LogFoodPage({ params, searchParams }: PageProps<"/
 
   return (
     <main className="mx-auto w-full max-w-content px-gutter pt-4 lg:max-w-wide lg:px-10 lg:py-8">
-      <PageHeader title="" back={{ href: entry ? `/diary/${date}` : `/log?date=${date}&meal=${mealId}`, label: "Zurück" }} className="pt-0 pb-2 [&_h1]:hidden" />
+      <PageHeader
+        title=""
+        back={{ href: entry ? `/diary/${date}` : `/log?date=${date}&meal=${mealId}`, label: "Zurück" }}
+        className="pt-0 pb-2 [&_h1]:hidden"
+      />
       <LogFoodForm
         food={{
           id: food.id,
@@ -64,7 +68,12 @@ export default async function LogFoodPage({ params, searchParams }: PageProps<"/
             fiberG: food.nutrients.fiberG ?? null,
             sugarG: food.nutrients.sugarG ?? null,
           },
-          servings: food.servings.map((s) => ({ id: s.id, label: s.label, grams: s.grams, isDefault: s.isDefault })),
+          servings: food.servings.map((s) => ({
+            id: s.id,
+            label: s.label,
+            grams: s.grams,
+            isDefault: s.isDefault,
+          })),
           isFavorite: food.isFavorite,
           source: food.source,
         }}
@@ -74,7 +83,12 @@ export default async function LogFoodPage({ params, searchParams }: PageProps<"/
         entryId={entry?.id}
         targets={
           day.targets
-            ? { calories: day.targets.calories, proteinG: day.targets.proteinG, carbsG: day.targets.carbsG, fatG: day.targets.fatG }
+            ? {
+                calories: day.targets.calories,
+                proteinG: day.targets.proteinG,
+                carbsG: day.targets.carbsG,
+                fatG: day.targets.fatG,
+              }
             : null
         }
         day={previewDay(day, date === today, entry?.id)}

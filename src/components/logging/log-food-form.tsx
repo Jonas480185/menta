@@ -134,7 +134,10 @@ export function LogFoodForm({
     <form onSubmit={submit} className="flex flex-col gap-section">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-title break-words">{food.name}</h1>
+          {/* A very long product name steps down so that the amount stays on the first screen. */}
+          <h1 className={cn("break-words", food.name.length > 48 ? "text-heading" : "text-title")}>
+            {food.name}
+          </h1>
           {food.brandName && <p className="text-body break-words text-muted-foreground">{food.brandName}</p>}
           {food.source === "off" && (
             <p className="mt-1 text-caption text-muted-foreground">Quelle: Open Food Facts</p>

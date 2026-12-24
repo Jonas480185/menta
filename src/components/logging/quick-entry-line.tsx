@@ -120,7 +120,7 @@ function FoodSwap({
           </Button>
         </p>
       )}
-      {search.status === "done" && results.length === 0 && (
+      {search.status === "done" && search.items.length === 0 && (
         <p className="px-2 text-body-sm text-muted-foreground">Nichts gefunden.</p>
       )}
       {search.status !== "idle" && results.length > 0 && (

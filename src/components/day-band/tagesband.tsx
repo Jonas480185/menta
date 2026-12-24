@@ -94,7 +94,7 @@ export function Tagesband({ geometry, hrefFor, size = "lg", pendingId, className
                   <span
                     aria-hidden
                     data-slot="tagesband-pending"
-                    className="pointer-events-none absolute inset-y-1 right-1.5 left-1 rounded-sm border-2 border-dashed border-band-ink/70"
+                    className="pointer-events-none absolute inset-y-0.5 right-1 left-0.5 rounded-sm border-2 border-dashed border-band-ink/70"
                   />
                 )}
               </li>
