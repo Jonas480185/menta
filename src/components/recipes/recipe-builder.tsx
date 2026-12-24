@@ -1,13 +1,12 @@
 "use client";
 
-import { Pencil, Plus, Trash2, UtensilsCrossed } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useMemo, useState } from "react";
 
 import { createRecipeAction, updateRecipeAction } from "@/app/(app)/recipes/actions";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { EmptyState } from "@/components/ui/empty-state";
+import { Section } from "@/components/ui/section";
 import { Input } from "@/components/ui/input";
 import { NumberInput } from "@/components/ui/number-input";
 import { QuantityStepper } from "@/components/ui/quantity-stepper";
@@ -150,12 +149,11 @@ export function RecipeBuilder({ initial }: RecipeBuilderProps) {
       <form
         onSubmit={submit}
         noValidate
-        className="flex flex-col gap-6 lg:grid lg:grid-cols-[1fr_20rem] lg:items-start"
+        className="flex flex-col gap-section lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-start lg:gap-16"
       >
-        <div className="flex min-w-0 flex-col gap-6">
+        <div className="flex min-w-0 flex-col gap-section">
           {/* Basics */}
-          <Card>
-            <CardContent className="flex flex-col gap-5">
+          <div className="flex flex-col gap-5">
               <Field id={ids.name} label="Name" error={errorOf("name")}>
                 <Input
                   id={ids.name}
@@ -229,31 +227,16 @@ export function RecipeBuilder({ initial }: RecipeBuilderProps) {
                   />
                 </Field>
               </div>
-            </CardContent>
-          </Card>
+          </div>
 
           {/* Ingredients */}
-          <Card>
-            <CardHeader>
-              <CardTitle id={ids.ingredients}>
-                Zutaten
-                {ingredients.length > 0 && (
-                  <span className="ml-2 text-body-sm font-medium text-muted-foreground tabular">
-                    {ingredients.length}
-                  </span>
-                )}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-3">
+          <Section title={<span id={ids.ingredients}>Zutaten</span>}>
               {ingredients.length === 0 ? (
-                <EmptyState
-                  size="sm"
-                  icon={<UtensilsCrossed />}
-                  title="Noch keine Zutaten"
-                  description="Füge die Zutaten mit ihrer Menge hinzu, die Nährwerte rechnen wir live mit."
-                />
+                <p className="border-t border-border pt-3 text-body-sm text-muted-foreground">
+                  Noch keine Zutaten. Füge sie mit ihrer Menge hinzu, die Nährwerte rechnet Menta mit.
+                </p>
               ) : (
-                <ul aria-labelledby={ids.ingredients} className="-mx-2 flex flex-col divide-y divide-border">
+                <ul aria-labelledby={ids.ingredients} className="divide-y divide-border border-y border-border">
                   {ingredients.map((ing, idx) => {
                     const err =
                       errorOf(`ingredients.${idx}.foodId`) ?? errorOf(`ingredients.${idx}.servingId`);
@@ -262,14 +245,14 @@ export function RecipeBuilder({ initial }: RecipeBuilderProps) {
                         <button
                           type="button"
                           onClick={() => openEdit(ing.key)}
-                          className="flex min-h-14 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-control px-2 py-2 text-left focus-ring transition-colors duration-150 hover:bg-accent"
+                          className="flex min-h-14 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-control py-2 text-left focus-ring transition-colors duration-150 hover:bg-accent"
                           aria-label={`${ing.food.name}, ${draftAmountLabel(ing)} bearbeiten`}
                         >
                           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                            <span className="truncate text-body font-medium text-foreground">
+                            <span className="text-body font-medium break-words text-foreground">
                               {ing.food.name}
                             </span>
-                            <span className="truncate text-body-sm text-muted-foreground tabular">
+                            <span className="text-body-sm text-muted-foreground tabular">
                               {draftAmountLabel(ing)}
                             </span>
                             {err && <span className="text-body-sm text-destructive">{err}</span>}
@@ -309,28 +292,29 @@ export function RecipeBuilder({ initial }: RecipeBuilderProps) {
                 <Plus aria-hidden="true" />
                 Zutat hinzufügen
               </Button>
-            </CardContent>
-          </Card>
+          </Section>
         </div>
 
         {/* Live nutrition + save (sticky on desktop) */}
-        <div className="flex flex-col gap-4 lg:sticky lg:top-6">
-          <Card aria-live="polite">
-            <CardHeader>
-              <CardTitle>Nährwerte</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {nutrition && ingredients.length > 0 ? (
-                <RecipeNutritionSummary nutrition={nutrition} servings={servings} variant="live" />
-              ) : (
-                <p className="text-body-sm text-muted-foreground">
-                  Sobald du Zutaten hinzufügst, siehst du hier Kalorien und Makros pro Portion.
-                </p>
-              )}
-            </CardContent>
-          </Card>
+        <div className="flex flex-col gap-6 lg:sticky lg:top-6">
+          <Section title="Nährwerte" aria-live="polite">
+            {nutrition && ingredients.length > 0 ? (
+              <RecipeNutritionSummary nutrition={nutrition} servings={servings} variant="live" />
+            ) : (
+              <p className="text-body-sm text-muted-foreground">
+                Mit der ersten Zutat stehen hier Kalorien und Makros pro Portion.
+              </p>
+            )}
+          </Section>
 
-          <div className="sticky bottom-0 z-10 -mx-gutter flex flex-col gap-2 border-t border-border bg-background/95 px-gutter pt-3 pb-[max(env(safe-area-inset-bottom),0.75rem)] backdrop-blur lg:static lg:mx-0 lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+          <div className="sticky bottom-0 z-10 -mx-gutter flex flex-col gap-2 border-t border-border bg-background px-gutter pt-3 pb-[max(env(safe-area-inset-bottom),0.75rem)] lg:static lg:mx-0 lg:border-0 lg:p-0">
+            {/* The summary is further down on phones: keep the number in view while adding. */}
+            {nutrition && ingredients.length > 0 && (
+              <p aria-hidden className="flex items-baseline justify-between gap-3 text-body-sm text-muted-foreground lg:hidden">
+                <span>Pro Portion</span>
+                <span className="tabular text-headline text-foreground">{formatKcal(nutrition.perServing.kcal)}</span>
+              </p>
+            )}
             <Button
               type="submit"
               size="lg"

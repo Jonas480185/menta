@@ -2,7 +2,7 @@ import { ChefHat, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { RecipeCard } from "@/components/recipes/recipe-card";
+import { RecipeRow } from "@/components/recipes/recipe-row";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
@@ -16,10 +16,10 @@ export default async function RecipesPage() {
   const recipes = await listRecipes(ctx);
 
   return (
-    <div className="mx-auto max-w-content px-gutter py-6">
+    <div className="mx-auto max-w-wide px-gutter py-6 lg:px-10">
       <PageHeader
         title="Rezepte"
-        subtitle={recipes.length > 0 ? "Koch einmal, logge immer wieder." : undefined}
+        eyebrow={recipes.length > 0 ? "Nährwerte je Portion" : undefined}
         actions={
           recipes.length > 0 ? (
             <Button asChild size="sm">
@@ -36,8 +36,8 @@ export default async function RecipesPage() {
         <EmptyState
           className="mt-6"
           icon={<ChefHat />}
-          title="Koch einmal, logge immer wieder."
-          description="Leg ein Rezept mit seinen Zutaten an. Danach trägst du eine Portion mit einem Tipp ein."
+          title="Noch keine Rezepte"
+          description="Leg eines mit seinen Zutaten an. Menta rechnet die Nährwerte pro Portion aus."
           action={
             <Button asChild>
               <Link href="/recipes/new">
@@ -48,10 +48,10 @@ export default async function RecipesPage() {
           }
         />
       ) : (
-        <ul className="mt-2 flex flex-col gap-3">
+        <ul className="divide-y divide-border border-y border-border">
           {recipes.map((r) => (
             <li key={r.id}>
-              <RecipeCard recipe={r} />
+              <RecipeRow recipe={r} />
             </li>
           ))}
         </ul>

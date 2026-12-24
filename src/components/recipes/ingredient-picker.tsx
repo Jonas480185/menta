@@ -8,7 +8,6 @@ import { AdaptiveSheet } from "@/components/ui/adaptive-sheet";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
-import { MacroChips } from "@/components/ui/macro-chips";
 import { NumberInput } from "@/components/ui/number-input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { focusRing } from "@/components/ui/tokens";
@@ -17,6 +16,7 @@ import { cn } from "@/lib/utils";
 import type { IngredientFoodOption } from "@/server/services/recipes";
 
 import { defaultAmount, draftGrams, pickableServings } from "./ingredient-draft";
+import { MacroLine } from "./macro-split";
 
 export interface IngredientSelection {
   food: IngredientFoodOption;
@@ -212,19 +212,19 @@ function SearchStep({
           />
         )}
         {state.status === "done" && state.results.length > 0 && (
-          <ul className="-mx-2 flex flex-col" aria-label="Suchergebnisse">
+          <ul className="divide-y divide-border border-y border-border" aria-label="Suchergebnisse">
             {state.results.map((food) => (
               <li key={food.id}>
                 <button
                   type="button"
                   onClick={() => onPick(food)}
                   className={cn(
-                    "flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-control px-2 py-2.5 text-left transition-colors duration-150 hover:bg-accent active:bg-muted",
+                    "flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-control py-2.5 text-left transition-colors duration-150 hover:bg-accent active:bg-muted",
                     focusRing,
                   )}
                 >
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="truncate text-body font-medium text-foreground">{food.name}</span>
+                    <span className="line-clamp-2 text-body font-medium break-words text-foreground">{food.name}</span>
                     <span className="truncate text-body-sm text-muted-foreground">
                       {food.source === "recipe" ? "Eigenes Rezept" : (food.brandName ?? sourceLabel(food))}
                     </span>
@@ -324,10 +324,10 @@ function AmountStep({
                 aria-checked={checked}
                 onClick={() => setServing(o.id)}
                 className={cn(
-                  "min-h-11 cursor-pointer rounded-full border px-4 text-body-sm font-medium transition-colors duration-150",
+                  "min-h-11 cursor-pointer rounded-control border px-4 text-body-sm font-medium transition-colors duration-150",
                   checked
-                    ? "border-transparent bg-primary text-primary-foreground"
-                    : "border-border bg-card text-foreground hover:bg-accent",
+                    ? "border-foreground bg-secondary text-foreground"
+                    : "border-border text-muted-foreground hover:bg-accent hover:text-foreground",
                   focusRing,
                 )}
               >
@@ -362,18 +362,18 @@ function AmountStep({
 
       <div
         id={`${amountId}-preview`}
-        className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-card bg-surface-inset px-4 py-3"
+        className="flex flex-col gap-1.5 border-y border-border py-3"
       >
         <span className="text-body-sm text-muted-foreground tabular">
           {formatNumber(grams, { maxFractionDigits: grams < 10 ? 1 : 0 })}
           {NBSP}
-          {food.basis} ={" "}
-          <span className="font-semibold text-foreground">{formatKcal(food.per100.kcal * f)}</span>
+          {food.basis} ergeben{" "}
+          <span className="text-headline text-foreground">{formatKcal(food.per100.kcal * f)}</span>
         </span>
-        <MacroChips
-          protein={food.per100.proteinG * f}
-          carbs={food.per100.carbsG * f}
-          fat={food.per100.fatG * f}
+        <MacroLine
+          proteinG={food.per100.proteinG * f}
+          carbsG={food.per100.carbsG * f}
+          fatG={food.per100.fatG * f}
         />
       </div>
 
