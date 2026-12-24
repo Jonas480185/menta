@@ -69,27 +69,31 @@ export interface AchievementDef {
   title: string;
   description: string;
   icon: string;
-  unlocked: (f: AchievementFacts) => boolean;
+  /** The fact this counts, and the value that unlocks it. */
+  fact: keyof AchievementFacts;
+  target: number;
+  /** Unit for "2 von 3 …"; absent where a single step unlocks it and counting says nothing. */
+  unit?: string;
 }
 
 export const ACHIEVEMENTS: readonly AchievementDef[] = [
-  { key: "first_entry", title: "Der Anfang", description: "Erstes Lebensmittel geloggt.", icon: "sprout", unlocked: (f) => f.totalEntries >= 1 },
-  { key: "streak_3", title: "Drei am Stück", description: "3 Tage in Folge geloggt.", icon: "flame", unlocked: (f) => f.longestStreak >= 3 },
-  { key: "streak_7", title: "Eine Woche", description: "7 Tage in Folge geloggt.", icon: "flame", unlocked: (f) => f.longestStreak >= 7 },
-  { key: "streak_30", title: "Ein Monat", description: "30 Tage in Folge geloggt.", icon: "calendar-check", unlocked: (f) => f.longestStreak >= 30 },
-  { key: "streak_100", title: "Hundert Tage", description: "100 Tage in Folge geloggt.", icon: "trophy", unlocked: (f) => f.longestStreak >= 100 },
-  { key: "entries_100", title: "Gut sortiert", description: "100 Einträge geloggt.", icon: "list-checks", unlocked: (f) => f.totalEntries >= 100 },
-  { key: "first_custom_food", title: "Eigene Küche", description: "Erstes eigenes Lebensmittel angelegt.", icon: "chef-hat", unlocked: (f) => f.customFoods >= 1 },
-  { key: "first_recipe", title: "Rezeptbuch", description: "Erstes Rezept gespeichert.", icon: "book-open", unlocked: (f) => f.recipes >= 1 },
-  { key: "first_weight", title: "Startpunkt", description: "Erstes Gewicht eingetragen.", icon: "scale", unlocked: (f) => f.weightEntries >= 1 },
-  { key: "weight_10", title: "Trend im Blick", description: "10 Gewichtseinträge.", icon: "chart-line", unlocked: (f) => f.weightEntries >= 10 },
-  { key: "protein_5", title: "Proteinprofi", description: "An 5 Tagen das Protein-Ziel erreicht.", icon: "beef", unlocked: (f) => f.proteinGoalDays >= 5 },
-  { key: "water_7", title: "Gut hydriert", description: "An 7 Tagen das Wasserziel erreicht.", icon: "droplets", unlocked: (f) => f.waterGoalDays >= 7 },
-  { key: "consistency_80", title: "Beständig", description: "80 % der letzten 4 Wochen geloggt.", icon: "badge-check", unlocked: (f) => f.consistency >= 80 },
+  { key: "first_entry", title: "Der Anfang", description: "Erstes Lebensmittel geloggt.", icon: "sprout", fact: "totalEntries", target: 1 },
+  { key: "streak_3", title: "Drei am Stück", description: "3 Tage in Folge geloggt.", icon: "flame", fact: "longestStreak", target: 3, unit: "Tagen in Folge" },
+  { key: "streak_7", title: "Eine Woche", description: "7 Tage in Folge geloggt.", icon: "flame", fact: "longestStreak", target: 7, unit: "Tagen in Folge" },
+  { key: "streak_30", title: "Ein Monat", description: "30 Tage in Folge geloggt.", icon: "calendar-check", fact: "longestStreak", target: 30, unit: "Tagen in Folge" },
+  { key: "streak_100", title: "Hundert Tage", description: "100 Tage in Folge geloggt.", icon: "trophy", fact: "longestStreak", target: 100, unit: "Tagen in Folge" },
+  { key: "entries_100", title: "Gut sortiert", description: "100 Einträge geloggt.", icon: "list-checks", fact: "totalEntries", target: 100, unit: "Einträgen" },
+  { key: "first_custom_food", title: "Eigene Küche", description: "Erstes eigenes Lebensmittel angelegt.", icon: "chef-hat", fact: "customFoods", target: 1 },
+  { key: "first_recipe", title: "Rezeptbuch", description: "Erstes Rezept gespeichert.", icon: "book-open", fact: "recipes", target: 1 },
+  { key: "first_weight", title: "Startpunkt", description: "Erstes Gewicht eingetragen.", icon: "scale", fact: "weightEntries", target: 1 },
+  { key: "weight_10", title: "Trend im Blick", description: "10 Gewichtseinträge.", icon: "chart-line", fact: "weightEntries", target: 10, unit: "Messungen" },
+  { key: "protein_5", title: "Proteinprofi", description: "An 5 Tagen das Protein-Ziel erreicht.", icon: "beef", fact: "proteinGoalDays", target: 5, unit: "Tagen" },
+  { key: "water_7", title: "Gut hydriert", description: "An 7 Tagen das Wasserziel erreicht.", icon: "droplets", fact: "waterGoalDays", target: 7, unit: "Tagen" },
+  { key: "consistency_80", title: "Beständig", description: "80 % der letzten 4 Wochen geloggt.", icon: "badge-check", fact: "consistency", target: 80, unit: "%" },
 ];
 
 export function evaluateAchievementRules(facts: AchievementFacts, unlocked: ReadonlySet<string>): string[] {
-  return ACHIEVEMENTS.filter((a) => !unlocked.has(a.key) && a.unlocked(facts)).map((a) => a.key);
+  return ACHIEVEMENTS.filter((a) => !unlocked.has(a.key) && facts[a.fact] >= a.target).map((a) => a.key);
 }
 
 // ── Milo coaching rules ────────────────────────────────────────────────────

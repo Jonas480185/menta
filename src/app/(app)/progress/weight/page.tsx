@@ -15,7 +15,7 @@ export default async function WeightPage() {
   const [trend, entries] = await Promise.all([getWeightTrend(ctx), listWeights(ctx, { to: today })]);
 
   return (
-    <main className="mx-auto w-full max-w-content px-gutter py-6">
+    <main className="mx-auto w-full max-w-content px-gutter pt-safe-offset-4 pb-8 lg:max-w-wide lg:px-10 lg:pt-8">
       <WeightProgressView trend={trend} entries={entries} today={today} />
     </main>
   );

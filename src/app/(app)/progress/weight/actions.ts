@@ -12,7 +12,7 @@ import {
 } from "@/server/services/weight";
 
 function revalidateWeight() {
-  revalidatePath("/progress/weight");
+  revalidatePath("/progress", "layout");
   revalidatePath("/today");
 }
 

@@ -94,9 +94,16 @@ export async function evaluateAchievementsSafe(ctx: ServiceContext): Promise<str
 }
 
 export async function listAchievements(ctx: ServiceContext) {
-  const rows = await ctx.db.select().from(userAchievements).where(eq(userAchievements.userId, ctx.userId));
+  const [rows, facts] = await Promise.all([
+    ctx.db.select().from(userAchievements).where(eq(userAchievements.userId, ctx.userId)),
+    gatherFacts(ctx),
+  ]);
   const by = new Map(rows.map((r) => [r.achievementKey, r.unlockedAt]));
-  return ACHIEVEMENTS.map(({ unlocked: _u, ...a }) => (void _u, { ...a, unlockedAt: by.get(a.key) ?? null }));
+  return ACHIEVEMENTS.map(({ fact, ...a }) => ({
+    ...a,
+    value: Math.min(facts[fact], a.target),
+    unlockedAt: by.get(a.key) ?? null,
+  }));
 }
 
 /** Data a page already loads for itself, handed over so it is not queried a second time. */

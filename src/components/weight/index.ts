@@ -8,4 +8,3 @@ export {
   type LogWeightSheetProps,
 } from "./log-weight-sheet";
 export { describeWeightChart, WeightTrendChart, type WeightTrendChartProps } from "./weight-trend-chart";
-export { WeightDeltaChip } from "./weight-delta-chip";

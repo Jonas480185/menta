@@ -17,6 +17,10 @@ export interface TagesbandProps {
   emptyLabel?: string;
   /** Off where the band itself already names what was eaten. */
   eatenOnAxis?: boolean;
+  /** Word after the eaten total under the band; averages are not "gegessen" today. */
+  eatenLabel?: string;
+  /** Replaces the screen reader sentence where "übrig" would be wrong (an average day). */
+  summary?: string;
   className?: string;
 }
 
@@ -56,6 +60,8 @@ export function Tagesband({
   pendingId,
   emptyLabel = "Noch nichts eingetragen",
   eatenOnAxis = true,
+  eatenLabel = "gegessen",
+  summary,
   className,
 }: TagesbandProps) {
   const { segments, mark, activityStart, status } = geometry;
@@ -66,7 +72,7 @@ export function Tagesband({
 
   return (
     <div data-slot="tagesband" data-status={status} className={cn("@container/band flex flex-col", className)}>
-      <p className="sr-only">{describeBand(geometry, !hrefFor)}</p>
+      <p className="sr-only">{summary ?? describeBand(geometry, !hrefFor)}</p>
 
       <div className="relative">
         <div
@@ -135,7 +141,7 @@ export function Tagesband({
       </div>
 
       <BandLegend segments={segments} labels={labels} hrefFor={hrefFor} />
-      <BandAxis geometry={geometry} showEaten={eatenOnAxis} />
+      <BandAxis geometry={geometry} showEaten={eatenOnAxis} eatenLabel={eatenLabel} />
     </div>
   );
 }
@@ -261,7 +267,7 @@ function BandLegend({
 }
 
 /** Numbers under the band. When over, the target label sits at the mark itself. */
-function BandAxis({ geometry, showEaten }: { geometry: DayBandGeometry; showEaten: boolean }) {
+function BandAxis({ geometry, showEaten, eatenLabel }: { geometry: DayBandGeometry; showEaten: boolean; eatenLabel: string }) {
   const { mark, activityStart, budgetKcal, eatenKcal, status } = geometry;
   // Without a target the big number already says what was eaten.
   if (mark === null) return null;
@@ -271,7 +277,7 @@ function BandAxis({ geometry, showEaten }: { geometry: DayBandGeometry; showEate
     ? `Ziel ${formatNumber(budgetKcal - activity)} + ${formatNumber(activity)} Aktivität`
     : `Ziel ${formatNumber(budgetKcal)}`;
 
-  const eaten = showEaten ? `${formatNumber(eatenKcal)} gegessen` : "";
+  const eaten = showEaten ? `${formatNumber(eatenKcal)} ${eatenLabel}` : "";
 
   if (status === "over") {
     // The row ends at the mark, so the target sits under it; with the mark far left the two

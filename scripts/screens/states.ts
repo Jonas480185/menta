@@ -22,6 +22,11 @@ export interface ScreenState {
   /** Default: true without `act`, false with it. */
   fullPage?: boolean;
   devices?: Device[];
+  /**
+   * Takes back what `act` saved. Shots of such a state run one at a time, so each starts from
+   * the same data.
+   */
+  restore?: (page: Page) => Promise<void>;
   /** The state is an error page: skip the "no error boundary" check. */
   isError?: boolean;
 }
@@ -306,7 +311,66 @@ export const STATES: ScreenState[] = [
   ),
   state("progress", "demo", "/progress", { user: "demo" }),
   state("progress", "empty", "/progress", { user: "empty" }),
+  state("progress", "partial", "/progress", { user: "partial" }),
+  state("progress", "protein", "/progress", {
+    user: "demo",
+    fullPage: true,
+    act: (page) => page.getByRole("radio", { name: "Protein" }).click(),
+  }),
+  state("progress", "chart-focus", "/progress?range=7d", {
+    user: "many",
+    fullPage: true,
+    act: async (page) => {
+      await page.locator("[aria-label$='Pfeiltasten wechseln'] button[tabindex='0']").focus();
+      await page.keyboard.press("ArrowLeft");
+    },
+  }),
+
+  // Weekly review
+  state("progress", "week-running", `/progress/week/${addDays(today, -2)}`, { user: "many" }),
+  state("progress", "week-past", `/progress/week/${addDays(today, -9)}`, { user: "demo" }),
+  state("progress", "week-first", `/progress/week/${addDays(today, -9)}`, { user: "partial" }),
+  state("progress", "week-empty", `/progress/week/${addDays(today, -16)}`, { user: "empty" }),
+  state("progress", "week-new-user", `/progress/week/${addDays(today, -2)}`, { user: "empty" }),
+  state("progress", "week-long", `/progress/week/${addDays(today, -2)}`, { user: "long" }),
+  state("progress", "week-day-open", `/progress/week/${addDays(today, -9)}`, {
+    user: "many",
+    fullPage: true,
+    act: (page) => page.locator("summary").nth(1).click(),
+  }),
+
+  // Expenditure
+  state("progress", "energy-suggestion", "/progress/energy", { user: "steady" }),
+  state("progress", "energy-derivation", "/progress/energy", {
+    user: "demo",
+    fullPage: true,
+    act: (page) => page.getByText("So rechnet Menta").click(),
+  }),
+  state("progress", "energy-collecting", "/progress/energy", { user: "partial" }),
+  state("progress", "energy-empty", "/progress/energy", { user: "empty" }),
+  state("progress", "energy-implausible", "/progress/energy", { user: "implausible" }),
+  state("progress", "energy-accepted", "/progress/energy", {
+    user: "steady",
+    fullPage: true,
+    act: async (page) => {
+      await page.getByRole("button", { name: "Als Tagesziel übernehmen" }).click();
+      await page.getByRole("button", { name: "Rückgängig" }).waitFor();
+    },
+    restore: async (page) => {
+      await page.getByRole("button", { name: "Rückgängig" }).click();
+      await page.getByRole("button", { name: "Als Tagesziel übernehmen" }).waitFor();
+    },
+  }),
+
   state("weight", "history", "/progress/weight", { user: "many" }),
+  state("weight", "chart-focus", "/progress/weight", {
+    user: "demo",
+    fullPage: true,
+    act: async (page) => {
+      await page.locator(".recharts-surface[tabindex='0']").focus();
+      await page.keyboard.press("ArrowRight");
+    },
+  }),
   state("weight", "demo", "/progress/weight", { user: "demo" }),
   state("weight", "first-entry", "/progress/weight", { user: "empty" }),
   state("weight", "log-sheet", "/progress/weight", { user: "many", act: button("Eintragen") }),

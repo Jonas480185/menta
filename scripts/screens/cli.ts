@@ -147,6 +147,17 @@ interface Result {
   warning: string | null;
 }
 
+const locks = new Map<string, Promise<void>>();
+
+/** One holder per key at a time; resolves to the function that hands it on. */
+async function lock(key: string): Promise<() => void> {
+  const previous = locks.get(key);
+  let release!: () => void;
+  locks.set(key, new Promise<void>((resolve) => (release = resolve)));
+  await previous;
+  return release;
+}
+
 /** Takes one screenshot. Returns problems instead of throwing, so a run goes on. */
 async function capture(
   contextFor: ReturnType<typeof createContexts>,
@@ -154,6 +165,7 @@ async function capture(
   { state, device, theme }: Job,
   file: string,
 ): Promise<Result> {
+  const release = state.restore ? await lock(state.name) : null;
   const context = await contextFor(state.user, device, theme);
   const page = await context.newPage();
   page.setDefaultTimeout(30_000);
@@ -190,7 +202,13 @@ async function capture(
   } catch (err) {
     problem ??= (err as Error).message;
   } finally {
+    try {
+      await state.restore?.(page);
+    } catch (err) {
+      problem ??= `not restored: ${(err as Error).message.split("\n")[0]}`;
+    }
     await page.close();
+    release?.();
   }
   return { problem, warning };
 }
