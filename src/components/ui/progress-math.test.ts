@@ -1,13 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  arcLength,
-  clamp,
-  computeProgress,
-  dashOffset,
-  describeProgress,
-  ringGeometry,
-  sanitize,
-} from "./progress-math";
+import { clamp, computeProgress, describeProgress, sanitize } from "./progress-math";
 
 describe("progress-math", () => {
   it("clamps and sanitizes", () => {
@@ -35,7 +27,7 @@ describe("progress-math", () => {
     expect(p.isOver).toBe(false);
   });
 
-  it("computes overflow as a second lap, capped at one extra lap", () => {
+  it("computes the overflow past the target, capped at one extra target", () => {
     const p = computeProgress(2500, 2000);
     expect(p.isOver).toBe(true);
     expect(p.fill).toBe(1);
@@ -48,18 +40,6 @@ describe("progress-math", () => {
   it("never divides by zero without a target", () => {
     const p = computeProgress(300, 0);
     expect(p).toMatchObject({ ratio: 0, fill: 0, isOver: false, overflow: 0 });
-  });
-
-  it("computes ring geometry and dash offsets", () => {
-    const g = ringGeometry(120, 12);
-    expect(g.center).toBe(60);
-    expect(g.radius).toBe(54);
-    expect(g.circumference).toBeCloseTo(2 * Math.PI * 54);
-    expect(arcLength(100, 0.25)).toBe(25);
-    expect(arcLength(100, 2)).toBe(100);
-    expect(dashOffset(100, 0.25)).toBe(75);
-    expect(dashOffset(100, 0)).toBe(100);
-    expect(dashOffset(100, -1)).toBe(100);
   });
 
   it("describes progress in German", () => {

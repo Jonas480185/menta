@@ -4,7 +4,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Bell,
   Copy,
-  Droplets,
   Ellipsis,
   Flame,
   Footprints,
@@ -42,7 +41,6 @@ import {
   BottomSheetTrigger,
 } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
-import { CalorieBudget } from "@/components/ui/calorie-budget";
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -69,20 +67,16 @@ import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ListGroup, ListItem, ListItemIcon } from "@/components/ui/list";
-import { MacroBar } from "@/components/ui/macro-bar";
 import { MacroChips, NutritionBadge } from "@/components/ui/macro-chips";
-import { MacroRings } from "@/components/ui/macro-rings";
 import { NumberInput, numberFieldProps } from "@/components/ui/number-input";
 import { PageHeader } from "@/components/ui/page-header";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { ProgressRing } from "@/components/ui/progress-ring";
 import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Section } from "@/components/ui/section";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Separator } from "@/components/ui/separator";
 import {
   Sheet,
   SheetBody,
@@ -144,67 +138,14 @@ export function ComponentGallery() {
 /* ------------------------------------------------------------------------------------ */
 
 function NutritionSection() {
-  const [kcal, setKcal] = useState([1450]);
-  const target = 2000;
   return (
-    <Section title="Ernährung" description="Ringe, Balken und Chips für Dashboard und Tagebuch (Beispielwerte).">
+    <Section title="Ernährung" description="Chips und Kennzahlen (Beispielwerte). Das Tagesband steht auf /design.">
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>CalorieBudget + ProgressRing</CardTitle>
-            <CardDescription>Regler bewegen: Feder-Animation, 0 = Ziel-Anzeige, über 2.250 = zweite Runde.</CardDescription>
+            <CardTitle>MacroChips · NutritionBadge</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-5">
-            <CalorieBudget consumed={kcal[0]} target={target} activity={250} />
-            <Slider value={kcal} onValueChange={setKcal} min={0} max={4000} step={50} thumbLabels={["Gegessene Kalorien"]} />
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>ProgressRing: Zustände</CardTitle>
-            <CardDescription>0 %, 72 %, genau 100 %, 125 % und 230 % (Überlauf gedeckelt).</CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-wrap items-center gap-4">
-            {[0, 72, 100, 125, 230].map((v, i) => (
-              <ProgressRing
-                key={v}
-                value={v}
-                max={100}
-                label={`Beispiel ${v} Prozent`}
-                unit="%"
-                size={72}
-                tone={(["water", "protein", "success", "kcal", "fat"] as const)[i]}
-              >
-                <span className="text-sm font-semibold tabular-nums">{v}%</span>
-              </ProgressRing>
-            ))}
-            <ProgressRing value={1.6} max={2.5} label="Wasser" unit="l" size={72} tone="water" track="soft">
-              <Droplets className="size-5 text-water" aria-hidden="true" />
-            </ProgressRing>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>MacroBar</CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-4">
-            <MacroBar label="Protein" consumed={82} target={140} tone="protein" />
-            <MacroBar label="Kohlenhydrate" consumed={140} target={140} tone="carbs" />
-            <MacroBar label="Fett" consumed={86} target={70} tone="fat" />
-            <MacroBar label="Ballaststoffe" consumed={12} target={30} tone="fiber" size="sm" />
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>MacroRings · MacroChips · NutritionBadge</CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-5">
-            <MacroRings
-              protein={{ consumed: 82, target: 140 }}
-              carbs={{ consumed: 190, target: 220 }}
-              fat={{ consumed: 81, target: 70 }}
-            />
-            <Separator />
             <MacroChips kcal={230} protein={12.4} carbs={30} fat={5} />
             <MacroChips protein={24} carbs={3} fat={11} variant="soft" />
             <div className="flex flex-wrap gap-2">

@@ -141,7 +141,7 @@ Hex-Werte im Code nur über `BRAND.colors` in Nicht-CSS-Kontexten (Manifest, OG-
 
 | Rolle | Name | Hex | Einsatz | Kontrast |
 |---|---|---|---|---|
-| Primär | **Menta Mint** | `#1FC98E` | Bildmarke, Milo, Fortschritt (Ringe/Balken), primärer CTA-Hintergrund, Fokus-Akzent | auf Ink 9,0 : 1 · auf Paper 2,0 : 1 (**kein Text auf Hell!**) |
+| Primär | **Menta Mint** | `#1FC98E` | Bildmarke, Milo, Fortschritt (Band/Balken), primärer CTA-Hintergrund, Fokus-Akzent | auf Ink 9,0 : 1 · auf Paper 2,0 : 1 (**kein Text auf Hell!**) |
 | Primär, textfähig | Mint Deep | `#167957` | Mint als Text/Icon auf hellem Grund (Links, Werte) | auf Paper 5,0 : 1 · auf Weiß 5,4 : 1 |
 | Primär, leise | Mint Soft | `#E0F7EF` | große Flächen, Hervorhebung, ausgewählte Zeilen (hell) | Hintergrund für Ink-Text |
 | Auf Primär | Ink | `#0B0F0E` | Text/Icons **auf** Mint-Flächen (nie Weiß auf Mint: 2,1 : 1) | 9,0 : 1 |
@@ -194,7 +194,7 @@ Die Schriftwahl und Typo-Scale verantwortet Design System. Aus Markensicht gilt:
 - **Lebensmittel-Darstellung:** über Icons (lucide-react, konsistente Strichstärke) oder einfache geometrische Piktogramme:
   keine fotorealistischen Lebensmittel.
 - **Leere Zustände:** Milo in passender Stimmung + ein Satz + eine Aktion. Keine großen Illustrationen, die Inhalte verdrängen.
-- **Datenvisualisierung ist Bildsprache:** Ringe, Balken, Trendlinien sind die eigentlichen „Bilder“ der App.
+- **Datenvisualisierung ist Bildsprache:** Tagesband, Balken, Trendlinien sind die eigentlichen „Bilder“ der App.
   Sie dürfen schön sein: präzise, dünn, großzügig gesetzt.
 
 ## 7. Mascot-Briefing: Milo

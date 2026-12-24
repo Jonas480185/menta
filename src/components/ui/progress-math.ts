@@ -1,5 +1,5 @@
 /**
- * Pure math behind ProgressRing, MacroBar, MacroRings and CalorieBudget.
+ * Pure math behind the macro meters.
  * Framework-free and fully unit-tested (progress-math.test.ts).
  */
 
@@ -52,30 +52,6 @@ export function computeProgress(value: number, max: number): Progress {
     remaining: m - v,
     overAmount: isOver ? v - m : 0,
   };
-}
-
-export interface RingGeometry {
-  /** Centre coordinate (x = y) inside a `size × size` viewBox. */
-  center: number;
-  /** Radius of the stroke's centre line (stroke stays fully inside the viewBox). */
-  radius: number;
-  circumference: number;
-}
-
-export function ringGeometry(size: number, strokeWidth: number): RingGeometry {
-  const center = size / 2;
-  const radius = Math.max(0, (size - strokeWidth) / 2);
-  return { center, radius, circumference: 2 * Math.PI * radius };
-}
-
-/** Visible arc length for a fraction (0‥1) of the circumference. */
-export function arcLength(circumference: number, fraction: number): number {
-  return circumference * clamp(fraction, 0, 1);
-}
-
-/** `stroke-dashoffset` that reveals `fraction` of a circle drawn with dasharray = circumference. */
-export function dashOffset(circumference: number, fraction: number): number {
-  return circumference - arcLength(circumference, fraction);
 }
 
 export interface DescribeProgressOptions {
