@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ChevronLeft, Download, LogOut } from "lucide-react";
+import { useId } from "react";
+import { Download, LogOut } from "lucide-react";
+import { PageHeader } from "@/components/ui/page-header";
 import { requireUser } from "@/server/auth/context";
 import { isDemoMode } from "@/server/auth/demo";
 import { buttonClass } from "@/app/(auth)/_components/button-styles";
@@ -11,6 +12,7 @@ import { PasswordForm } from "./_components/password-form";
 
 export const metadata: Metadata = { title: "Konto" };
 
+/** One concern per block: what it is on the left, the controls beside it on wide screens. */
 function Section({
   title,
   description,
@@ -22,21 +24,19 @@ function Section({
   children: React.ReactNode;
   tone?: "default" | "danger";
 }) {
-  const id = `section-${title.toLowerCase().replace(/\W+/g, "-")}`;
+  const id = useId();
   return (
     <section
       aria-labelledby={id}
-      className={
-        tone === "danger"
-          ? "rounded-2xl border border-destructive/40 bg-card p-5 text-card-foreground sm:p-6"
-          : "rounded-2xl border border-border bg-card p-5 text-card-foreground sm:p-6"
-      }
+      className="grid gap-4 border-t border-border py-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:gap-16"
     >
-      <h2 id={id} className={tone === "danger" ? "text-lg font-semibold text-destructive" : "text-lg font-semibold"}>
-        {title}
-      </h2>
-      {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
-      <div className="mt-5">{children}</div>
+      <div>
+        <h2 id={id} className={tone === "danger" ? "text-heading text-destructive" : "text-heading"}>
+          {title}
+        </h2>
+        {description && <p className="mt-1 text-body-sm text-pretty text-muted-foreground">{description}</p>}
+      </div>
+      <div>{children}</div>
     </section>
   );
 }
@@ -46,29 +46,20 @@ export default async function AccountSettingsPage() {
   const demo = isDemoMode();
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-6 sm:py-10">
-      <header className="flex flex-col gap-2">
-        <Link
-          href="/settings"
-          className="-ml-2 inline-flex min-h-11 w-fit items-center gap-1 rounded-lg px-2 text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-4 focus-visible:ring-ring/35"
-        >
-          <ChevronLeft aria-hidden className="size-4" />
-          Einstellungen
-        </Link>
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Konto</h1>
-      </header>
+    <div className="mx-auto w-full max-w-content px-gutter py-6 lg:max-w-wide lg:px-10">
+      <PageHeader title="Konto" back={{ href: "/settings", label: "Profil" }} />
 
       <Section title="Profil" description="So wirst du in der App angesprochen.">
         <dl className="mb-5 flex flex-col gap-1">
-          <dt className="text-sm font-medium text-foreground">E-Mail</dt>
-          <dd className="break-all text-base text-muted-foreground">{user.email}</dd>
+          <dt className="text-body-sm font-medium">E-Mail</dt>
+          <dd className="text-body break-all text-muted-foreground">{user.email}</dd>
         </dl>
         {demo ? null : <NameForm defaultName={user.name} />}
       </Section>
 
       {demo ? (
         <Section title="Demo-Konto">
-          <p className="text-sm text-muted-foreground">
+          <p className="text-body-sm text-muted-foreground">
             Du bist im gemeinsamen Demo-Konto angemeldet. Einträge, Ziele und Rezepte kannst du frei ausprobieren,
             Name, Passwort und Abmelden sind hier deaktiviert, damit die Demo für alle funktioniert.
           </p>

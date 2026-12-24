@@ -1,35 +1,73 @@
 import type { Metadata } from "next";
-import { ChefHat, Dumbbell, Target, Trophy, User, UtensilsCrossed, Apple, Settings } from "lucide-react";
-import { ListGroup, ListItem } from "@/components/ui/list";
+import { Apple, ChefHat, Dumbbell, Settings, Target, Trophy, User, UtensilsCrossed } from "lucide-react";
+import { ListGroup, ListItem, ListItemIcon } from "@/components/ui/list";
+import { PageHeader } from "@/components/ui/page-header";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
-import { getCurrentUser } from "@/server/auth/context";
+import { getActivityLevel } from "@/domain/calories";
+import { formatKcal, formatNumber } from "@/lib/format";
+import { getCurrentUser, getServiceContext } from "@/server/auth/context";
+import { getDefaultGoalProfile } from "@/server/services/goals";
+import { listMeals } from "@/server/services/logging";
+import { getProfile } from "@/server/services/profile";
 
 export const metadata: Metadata = { title: "Profil" };
 
 export default async function SettingsPage() {
-  const user = await getCurrentUser();
+  const ctx = await getServiceContext();
+  const [user, goal, profile, meals] = await Promise.all([
+    getCurrentUser(),
+    getDefaultGoalProfile(ctx),
+    getProfile(ctx),
+    listMeals(ctx),
+  ]);
+  const body = [
+    profile.heightCm ? `${formatNumber(profile.heightCm)} cm` : null,
+    getActivityLevel(profile.activityLevel).label,
+  ]
+    .filter(Boolean)
+    .join(", ");
+
   return (
-    <main className="mx-auto w-full max-w-content space-y-6 px-gutter py-6">
-      <header>
-        <h1 className="text-title">Profil</h1>
-        <p className="text-body text-muted-foreground">{user?.name}</p>
-      </header>
-      <ListGroup title="Ziele & Daten">
-        <ListItem href="/settings/goals" leading={<Target className="size-5" />} title="Kalorien- & Makroziele" chevron />
-        <ListItem href="/settings/profile" leading={<User className="size-5" />} title="Körperdaten & Aktivität" chevron />
-        <ListItem href="/settings/meals" leading={<UtensilsCrossed className="size-5" />} title="Mahlzeiten" chevron />
-      </ListGroup>
-      <ListGroup title="Mehr">
-        <ListItem href="/foods" leading={<Apple className="size-5" />} title="Eigene Lebensmittel & Favoriten" chevron />
-        <ListItem href="/recipes" leading={<ChefHat className="size-5" />} title="Rezepte" chevron />
-        <ListItem href="/activity" leading={<Dumbbell className="size-5" />} title="Aktivität & Wasser" chevron />
-        <ListItem href="/achievements" leading={<Trophy className="size-5" />} title="Erfolge" chevron />
-        <ListItem href="/settings/account" leading={<Settings className="size-5" />} title="Konto" chevron />
-      </ListGroup>
-      <section className="space-y-2">
-        <h2 className="text-overline text-muted-foreground">Darstellung</h2>
-        <ThemeToggle />
-      </section>
-    </main>
+    <div className="mx-auto w-full max-w-content px-gutter py-6 lg:max-w-wide lg:px-10">
+      <PageHeader title="Profil" eyebrow={user?.name} />
+      <div className="grid gap-section lg:grid-cols-2 lg:items-start lg:gap-x-16">
+        <ListGroup variant="plain" title="Ziele und Daten">
+          <ListItem
+            href="/settings/goals"
+            leading={<Icon icon={Target} />}
+            title="Kalorien und Makros"
+            description={goal ? `${formatKcal(goal.calorieTarget)} am Tag` : "Noch kein Ziel"}
+          />
+          <ListItem href="/settings/profile" leading={<Icon icon={User} />} title="Körperdaten und Aktivität" description={body} />
+          <ListItem
+            href="/settings/meals"
+            leading={<Icon icon={UtensilsCrossed} />}
+            title="Mahlzeiten"
+            description={meals.map((m) => m.name).join(", ")}
+          />
+        </ListGroup>
+        <ListGroup variant="plain" title="Bereiche">
+          <ListItem href="/foods" leading={<Icon icon={Apple} />} title="Eigene Lebensmittel und Favoriten" />
+          <ListItem href="/recipes" leading={<Icon icon={ChefHat} />} title="Rezepte" />
+          <ListItem href="/activity" leading={<Icon icon={Dumbbell} />} title="Aktivität und Wasser" />
+          <ListItem href="/achievements" leading={<Icon icon={Trophy} />} title="Erfolge" />
+        </ListGroup>
+        <ListGroup variant="plain" title="App">
+          <ListItem href="/settings/account" leading={<Icon icon={Settings} />} title="Konto" description={user?.email} />
+        </ListGroup>
+        <section className="flex flex-col items-start gap-2">
+          <h2 className="text-overline text-muted-foreground">Darstellung</h2>
+          <ThemeToggle />
+        </section>
+      </div>
+    </div>
+  );
+}
+
+function Icon({ icon: Glyph }: { icon: typeof Target }) {
+  return (
+    <ListItemIcon>
+      <Glyph />
+    </ListItemIcon>
   );
 }

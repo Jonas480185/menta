@@ -18,22 +18,22 @@ export function MealsEditor({ meals }: { meals: { id: string; name: string }[] }
   };
   return (
     <div className="space-y-4">
-      <ul className="divide-y divide-border rounded-card bg-card shadow-xs">
+      <ul className="divide-y divide-border border-y border-border">
         {meals.map((m, i) => (
-          <li key={m.id} className="flex items-center gap-2 px-3 py-2">
+          <li key={m.id} className="flex items-center gap-1 py-2">
             <Input
               aria-label="Name der Mahlzeit"
               defaultValue={m.name}
               onBlur={(e) => e.target.value.trim() !== m.name && run({ type: "rename", id: m.id, name: e.target.value })}
-              wrapperClassName="flex-1"
+              wrapperClassName="min-w-0 flex-1"
             />
-            <Button size="icon-sm" variant="ghost" aria-label="Nach oben" disabled={i === 0} onClick={() => run({ type: "move", id: m.id, dir: -1 })}>
+            <Button size="icon" variant="ghost" aria-label="Nach oben" disabled={i === 0} onClick={() => run({ type: "move", id: m.id, dir: -1 })}>
               <ArrowUp />
             </Button>
-            <Button size="icon-sm" variant="ghost" aria-label="Nach unten" disabled={i === meals.length - 1} onClick={() => run({ type: "move", id: m.id, dir: 1 })}>
+            <Button size="icon" variant="ghost" aria-label="Nach unten" disabled={i === meals.length - 1} onClick={() => run({ type: "move", id: m.id, dir: 1 })}>
               <ArrowDown />
             </Button>
-            <Button size="icon-sm" variant="ghost" aria-label={`${m.name} entfernen`} onClick={() => run({ type: "archive", id: m.id })}>
+            <Button size="icon" variant="ghost" aria-label={`${m.name} entfernen`} onClick={() => run({ type: "archive", id: m.id })}>
               <Trash2 />
             </Button>
           </li>
@@ -47,7 +47,9 @@ export function MealsEditor({ meals }: { meals: { id: string; name: string }[] }
         }}
       >
         <Input aria-label="Neue Mahlzeit" placeholder="z. B. Pre-Workout" value={name} onChange={(e) => setName(e.target.value)} wrapperClassName="flex-1" />
-        <Button type="submit" variant="soft">Hinzufügen</Button>
+        <Button type="submit" variant="soft" disabled={!name.trim()}>
+          Hinzufügen
+        </Button>
       </form>
     </div>
   );

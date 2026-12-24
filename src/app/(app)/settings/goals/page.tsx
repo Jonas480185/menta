@@ -18,7 +18,7 @@ export default async function GoalsPage() {
     calculateCaloriesForUser(ctx).catch(() => null),
   ]);
   return (
-    <main className="mx-auto w-full max-w-content space-y-4 px-gutter py-6">
+    <div className="mx-auto w-full max-w-content px-gutter py-6 lg:max-w-wide lg:px-10">
       <PageHeader title="Ziele" back={{ href: "/settings", label: "Profil" }} />
       <GoalsForm
         current={
@@ -50,6 +50,6 @@ export default async function GoalsPage() {
           .filter((p) => !p.isDefault && !p.archivedAt)
           .map((p) => ({ id: p.id, name: p.name, calorieTarget: p.calorieTarget, proteinG: p.proteinG, carbsG: p.carbsG, fatG: p.fatG, weekdays: p.weekdays }))}
       />
-    </main>
+    </div>
   );
 }
