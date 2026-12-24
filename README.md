@@ -104,7 +104,7 @@ Die Beispielkonfiguration reicht für den lokalen Start. PGlite speichert die Da
 | `pnpm dev` | Entwicklungsserver starten |
 | `pnpm build` · `pnpm start` | Anwendung bauen und starten |
 | `pnpm check` | Typprüfung, Lint, Vitest-Tests und Build ausführen |
-| `pnpm test:e2e` | Playwright-Test gegen einen laufenden Server ausführen |
+| `pnpm test:e2e` | Playwright-Test mit eigenem Server und temporärer Datenbank ausführen |
 | `pnpm db:migrate` | Datenbankschema aktualisieren |
 | `pnpm db:seed` | Lebensmittel und Beispieldaten anlegen |
 | `pnpm db:reset` | Lokale PGlite-Daten löschen und die Datenbank neu anlegen |
@@ -162,9 +162,9 @@ Weitere Dokumentation: [Architektur](docs/ARCHITECTURE.md) · [Lebensmitteldaten
 
 ## Tests und Sicherheit
 
-Die [GitHub-Actions-Pipeline](.github/workflows/ci.yml) führt Typprüfung, Lint, Vitest-Tests und einen Produktionsbuild aus. Die Tests prüfen Berechnungen, UI-Komponenten und Datenbankzugriffe mit temporären PGlite-Datenbanken.
+Die [GitHub-Actions-Pipeline](.github/workflows/ci.yml) führt Typprüfung, Lint, Vitest-Tests und einen Produktionsbuild aus, in einem zweiten Job den Playwright-Test. Die Tests prüfen Berechnungen, UI-Komponenten und Datenbankzugriffe mit temporären PGlite-Datenbanken.
 
-Ein separater [Playwright-Test](e2e/core-flow.spec.ts) prüft Registrierung, Einrichtung, Lebensmittelsuche, Erfassung, Mengenänderung und Speicherung nach dem Neuladen. Er wird mit `pnpm test:e2e` ausgeführt und ist derzeit nicht Teil der CI.
+Ein separater [Playwright-Test](e2e/core-flow.spec.ts) prüft Registrierung, Einrichtung, Lebensmittelsuche, Erfassung, Mengenänderung und Speicherung nach dem Neuladen. Er wird mit `pnpm test:e2e` ausgeführt, baut die Anwendung selbst und legt dafür eine temporäre Datenbank an. Lokal nutzt er das installierte Google Chrome; mit `PLAYWRIGHT_CHANNEL=chromium` den Browser aus `playwright install chromium`.
 
 Zugriffe auf persönliche Daten werden serverseitig anhand der Sitzung und des jeweiligen Nutzers geprüft. Eingaben werden validiert, SQL-Abfragen verwenden Parameter. better-auth übernimmt Passwort-Hashing, Sitzungscookies und Rate-Limiting. Das Löschen eines Kontos erfordert das Passwort.
 

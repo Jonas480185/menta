@@ -32,3 +32,21 @@ jobs:
         env:
           # Build-only placeholder; the real secret is provided by the deployment environment.
           BETTER_AUTH_SECRET: ci-build-placeholder-secret-not-used-at-runtime
+
+  e2e:
+    name: End-to-end
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      # Builds the app, seeds a temporary database and starts the server itself.
+      - run: pnpm test:e2e
+        env:
+          PLAYWRIGHT_CHANNEL: chromium
