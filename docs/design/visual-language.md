@@ -12,19 +12,20 @@
 ## Today (the reference screen)
 
 1. Header: "Heute" (desktop: greeting) with the date below, streak, scan button (mobile).
-2. Week strip: seven small upright bands (desktop: right of the header).
-3. Balance, band, macro meters. On desktop the meters sit beside the number and the band spans
-   the full width.
-4. Milo, only when he has a message other than the default.
-5. Left column: meals as a plain list; each filled row shows its place in the band. The free text
-   entry belongs directly above this list.
-6. Right column (below on mobile): suggestions for the remaining budget, then water, activity and
-   weight as one list with one action per row.
+2. Week strip: seven small upright bands (desktop: right of the header, with the streak on the same
+   baseline). Days still to come have no track; an empty track means nothing was logged.
+3. Balance, band (with its legend), macro meters. On desktop the meters sit beside the number and
+   the band spans the full width.
+4. Left column: meals as a plain list, named as in the band. The free text entry belongs directly
+   above this list.
+5. Right column: Milo, then suggestions for the remaining budget, then water, activity and weight as
+   one list with one action per row.
+6. On phones the order is meals, Milo, the rest. Only the first-run greeting sits above the meals.
 
 ## Patterns
 
-- **Rows, not tiles.** Label and value left, one action right, hairlines between. A 44 px neutral
-  square with a mint plus is the standard "add".
+- **Rows, not tiles.** Label and value left, one action right, hairlines between. A borderless
+  44 px button with a mint plus is the standard "add"; a filled one only when it carries text.
 - **One big number per screen**, with its unit and meaning beside it ("1.021 kcal übrig").
 - **Empty states** keep the structure (empty band, meal names with add buttons) and add at most one
   sentence.

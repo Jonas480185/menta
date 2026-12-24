@@ -79,7 +79,7 @@ const geometry = computeDayBand({
 });
 <BandBalance geometry={geometry} />                       // the big number
 <Tagesband geometry={geometry} hrefFor={(id) => url} />   // size="lg" (default) | "md"
-<BandTrack geometry={geometry} highlightId={id} className="h-1.5" />        // one meal in place
+<BandTrack geometry={geometry} highlightId={id} className="h-1.5 w-24" />   // one meal in place
 <BandTrack geometry={geometry} orientation="vertical" className="h-10 w-2.5" />  // one day
 <MacroMeters values={consumed} targets={targets} />
 ```
@@ -88,9 +88,18 @@ Behaviour to rely on:
 
 - The band spans the budget, or the eaten total if larger. Past the target mark segments turn orange.
 - Activity extends the band: hatched zone, dashed base target, axis "Ziel 2.200 + 488 Aktivität".
-- Tiny values keep a minimum width (`minShare`).
-- Segment labels show only if they fit whole. Identification never depends on colour: every place
-  that shows the band also lists the meals by name (with a `BandTrack` per row on Today).
+- Every segment is at least 7 % wide (`minShare`, about 24 px on a phone) so it reads as a block,
+  not a divider. On a full day (97 % or more) a leftover too small for that is not drawn.
+- A segment shows name and calories, or nothing. Never a number alone. Default meal names have a
+  short form for narrow segments ("Früh", "Mittag", "Abend"). `segmentLabel` decides from the share
+  and an estimated text width; container queries apply it at the actual band width.
+- Every unlabelled segment is named with its calories in the legend row under the band, in band
+  order. Legend entries link like their segment and give small segments a 44 px target.
+- The target mark appears only when something continues past it (over target, or activity budget).
+  Otherwise the end of the band is the target.
+- Over target the axis keeps "x gegessen" beside the target label, stacked when the mark is far left.
+  Without a target there is no axis line.
 - With `hrefFor`, segments are links with an accessible name; without it the screen reader summary
   lists the meals.
-- `BandTrack` is decorative (`aria-hidden`): the numbers next to it must say the same.
+- `BandTrack` is decorative (`aria-hidden`): the numbers next to it must say the same. With
+  `highlightId` it shows that one meal on a plain track. Do not stack tracks as a list legend.
