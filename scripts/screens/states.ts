@@ -64,11 +64,24 @@ const openDetails = async (page: Page) => {
   await page.getByText("Weitere Nährwerte").click();
 };
 
+/** The wizard starts empty, so the walk has to answer what it requires. */
+async function fillOnboardingStep(page: Page) {
+  const birthDate = page.getByLabel(/^Geburtsdatum/);
+  if (await birthDate.isVisible()) {
+    await birthDate.fill("1992-04-12");
+    await page.getByRole("textbox", { name: "Größe" }).fill("174");
+    await page.getByRole("textbox", { name: "Gewicht", exact: true }).fill("78");
+  }
+  const target = page.getByRole("textbox", { name: "Zielgewicht" });
+  if (await target.isVisible()) await target.fill("72");
+}
+
 /** Walks the onboarding wizard forward to the step with the given heading. */
 function onboardingStep(heading: string, then?: (page: Page) => Promise<void>) {
   return async (page: Page) => {
     for (let i = 0; i < 10; i++) {
       if (await page.getByRole("heading", { name: heading }).isVisible()) break;
+      await fillOnboardingStep(page);
       await page.getByRole("button", { name: /^(Starten|Weiter)$/ }).click();
     }
     await page.getByRole("heading", { name: heading }).waitFor();

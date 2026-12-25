@@ -1,5 +1,6 @@
 import { computeCalorieTarget, safetyFloorKcal } from "@/domain/calories/target";
 import { SAFETY } from "@/domain/calories/constants";
+import { deficitBlock } from "@/domain/calories/eligibility";
 import type { BodyProfile, CalorieCalculation, CalorieWarning, GoalSettings } from "@/domain/calories/types";
 import { ENERGY_BALANCE } from "./constants";
 import type { ExpenditureEstimate } from "./estimate";
@@ -70,8 +71,11 @@ export function suggestTarget(input: SuggestionInput): TargetSuggestion {
 
   // A low measurement (often a sign of incomplete logging) must not pull the target below the
   // floor this person would get from the formula.
+  // Without a deficit on offer, a low measurement must not create one through the back door.
+  const block = deficitBlock({ ...body, targetWeightKg: goal.type === "lose" ? goal.targetWeightKg : null });
   const floor = Math.max(
     SAFETY.minTargetKcal[body.sex],
+    block ? Math.round(formula.tdee / 10) * 10 : 0,
     goal.type === "lose" ? safetyFloorKcal(body, formula.bmr, formula.tdee) : 0,
   );
   const targetKcal = Math.max(floor, calc.target);

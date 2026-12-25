@@ -2,9 +2,10 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { inTransaction, type ServiceContext } from "@/server/context";
 import { userProfiles } from "@/server/db/schema";
+import { calculateAge, deficitBlock } from "@/domain/calories";
 import { todayInTimezone } from "@/lib/dates";
 import { updateProfile } from "@/server/services/profile";
-import { recalculateAndStore } from "@/server/services/calories";
+import { assertTargetAllowed, recalculateAndStore } from "@/server/services/calories";
 import { upsertDefaultGoalProfile } from "@/server/services/goals";
 import { refreshTargetsFrom } from "@/server/services/nutrition";
 import { upsertWeight } from "@/server/services/weight";
@@ -33,19 +34,27 @@ export type OnboardingInput = z.infer<typeof onboardingSchema>;
 export async function completeOnboarding(ctx: ServiceContext, raw: OnboardingInput): Promise<void> {
   const input = onboardingSchema.parse(raw);
   await inTransaction(ctx, async (tx) => {
+    const today = todayInTimezone(tx.timezone);
+    const blocked =
+      input.goalType === "lose" &&
+      !!deficitBlock({
+        ...input,
+        ageYears: ageFrom(input.birthDate, today),
+      });
+    const goalType = blocked ? "maintain" : input.goalType;
     await updateProfile(tx, {
       sex: input.sex,
       birthDate: input.birthDate,
       heightCm: input.heightCm,
       startWeightKg: input.weightKg,
-      targetWeightKg: input.goalType === "maintain" ? null : input.targetWeightKg,
+      targetWeightKg: goalType === "maintain" ? null : input.targetWeightKg,
       activityLevel: input.activityLevel,
-      goalType: input.goalType,
-      goalPace: input.goalType === "maintain" ? null : input.goalPace,
+      goalType,
+      goalPace: goalType === "maintain" ? null : input.goalPace,
     });
-    const today = todayInTimezone(tx.timezone);
     await upsertWeight(tx, { date: today, weightKg: input.weightKg });
     await recalculateAndStore(tx);
+    await assertTargetAllowed(tx, input.calorieTarget);
     await upsertDefaultGoalProfile(tx, {
       calorieTarget: input.calorieTarget,
       calorieSource: input.calorieSource,
@@ -56,4 +65,13 @@ export async function completeOnboarding(ctx: ServiceContext, raw: OnboardingInp
     await refreshTargetsFrom(tx, today);
     await tx.db.update(userProfiles).set({ onboardingCompletedAt: new Date() }).where(eq(userProfiles.userId, tx.userId));
   });
+}
+
+/** An unreadable date is left to the profile validation, which words the error. */
+function ageFrom(birthDate: string, today: string): number | null {
+  try {
+    return calculateAge(birthDate, today);
+  } catch {
+    return null;
+  }
 }

@@ -225,6 +225,13 @@ describe("target suggestion", () => {
       ...patch,
     });
 
+  it("never suggests less than the formula maintenance to somebody who gets no deficit", () => {
+    const thin = { ...body, heightCm: 180, weightKg: 55 };
+    const result = suggest({ body: thin, estimate: estimate(1800), currentTargetKcal: 2600 });
+    expect(result).toMatchObject({ status: "available" });
+    if (result.status === "available") expect(result.targetKcal).toBeGreaterThanOrEqual(Math.round(formula.tdee / 10) * 10);
+  });
+
   it("applies the goal's pace to the measured expenditure", () => {
     expect(suggest({})).toMatchObject({ status: "available", targetKcal: 2500, differenceKcal: 200 });
   });

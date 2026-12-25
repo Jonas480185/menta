@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { NumberInput } from "@/components/ui/number-input";
@@ -12,10 +12,13 @@ import { MacroSplit } from "@/components/recipes/macro-split";
 import { MiloBuddy } from "@/components/mascot/milo-buddy";
 import {
   ACTIVITY_LEVELS,
+  DEFICIT_BLOCK_MESSAGES,
   GOAL_PACES,
   GOAL_TYPES,
   calculateAge,
   calculateCalories,
+  deficitBlock,
+  lowestHealthyWeightKg,
   type ActivityLevel,
   type GoalPace,
   type GoalType,
@@ -27,6 +30,7 @@ import { formatKcal, formatNumber } from "@/lib/format";
 import { useAction } from "@/lib/use-action";
 import { completeOnboardingAction } from "@/app/onboarding/actions";
 import { Calculation } from "./calculation";
+import { clearDraft, readDraft, writeDraft } from "./draft";
 import { ChoiceList, Field } from "./parts";
 
 type Sex = "female" | "male" | "unspecified";
@@ -53,16 +57,43 @@ const MOOD: Record<Step, MiloMood> = {
   review: "goal_reached",
 };
 
-export function OnboardingWizard({ today }: { today: string }) {
+/** What the app accepts as body data; the engine's own limits are wider. */
+const LIMITS = {
+  ageYears: { min: 14, max: 120 },
+  heightCm: { min: 100, max: 250 },
+  weightKg: { min: 30, max: 300 },
+  kcal: { min: 800, max: 10_000 },
+};
+
+const within = (value: number | null, { min, max }: { min: number; max: number }) =>
+  value !== null && value >= min && value <= max;
+
+interface Draft {
+  goalType: GoalType;
+  pace: GoalPace;
+  sex: Sex;
+  birthDate: string;
+  heightCm: number | null;
+  weightKg: number | null;
+  targetKg: number | null;
+  activity: ActivityLevel;
+  manualKcal: number | null;
+  macroMode: "auto" | "percent" | "grams";
+  percents: MacroPercents;
+  grams: { proteinG: number | null; fatG: number | null };
+}
+
+export function OnboardingWizard({ today, userKey }: { today: string; userKey: string }) {
   const router = useRouter();
   const [step, setStep] = useState<Step>("welcome");
   const [goalType, setGoalType] = useState<GoalType>("lose");
   const [pace, setPace] = useState<GoalPace>("moderate");
   const [sex, setSex] = useState<Sex>("unspecified");
-  const [birthDate, setBirthDate] = useState("1995-01-01");
-  const [heightCm, setHeight] = useState<number | null>(175);
-  const [weightKg, setWeight] = useState<number | null>(80);
-  const [targetKg, setTarget] = useState<number | null>(75);
+  // Nothing is prefilled: a target computed from invented body data would look like the user's own.
+  const [birthDate, setBirthDate] = useState("");
+  const [heightCm, setHeight] = useState<number | null>(null);
+  const [weightKg, setWeight] = useState<number | null>(null);
+  const [targetKg, setTarget] = useState<number | null>(null);
   const [activity, setActivity] = useState<ActivityLevel>("light");
   const [manualKcal, setManualKcal] = useState<number | null>(null);
   const [macroMode, setMacroMode] = useState<"auto" | "percent" | "grams">("auto");
@@ -77,17 +108,32 @@ export function OnboardingWizard({ today }: { today: string }) {
     }
   }, [birthDate, today]);
 
+  const bodyValid =
+    within(age, LIMITS.ageYears) && within(heightCm, LIMITS.heightCm) && within(weightKg, LIMITS.weightKg);
+
+  // Under 18 or underweight today: losing weight is not on offer at all.
+  const bodyBlock = bodyValid ? deficitBlock({ ageYears: age, heightCm, weightKg }) : null;
+  const effectiveGoal: GoalType = goalType === "lose" && bodyBlock ? "maintain" : goalType;
+  const targetBlock =
+    effectiveGoal === "lose" && targetKg !== null
+      ? deficitBlock({ ageYears: age, heightCm, targetWeightKg: targetKg })
+      : null;
+
   const calc = useMemo(() => {
-    if (!age || !heightCm || !weightKg) return null;
+    if (!bodyValid || !age || !heightCm || !weightKg) return null;
     try {
       return calculateCalories(
         { ageYears: age, sex, heightCm, weightKg, activityLevel: activity },
-        { type: goalType, pace: goalType === "maintain" ? null : pace, targetWeightKg: targetKg },
+        {
+          type: effectiveGoal,
+          pace: effectiveGoal === "maintain" ? null : pace,
+          targetWeightKg: effectiveGoal === "maintain" ? null : targetKg,
+        },
       );
     } catch {
       return null;
     }
-  }, [age, sex, heightCm, weightKg, activity, goalType, pace, targetKg]);
+  }, [bodyValid, age, sex, heightCm, weightKg, activity, effectiveGoal, pace, targetKg]);
 
   const kcal = manualKcal ?? (calc ? Math.round(calc.target) : 2000);
   const macros = useMemo(() => {
@@ -95,24 +141,108 @@ export function OnboardingWizard({ today }: { today: string }) {
       if (macroMode === "percent") return computeMacroTargets({ mode: "percent", kcal, percents });
       if (macroMode === "grams")
         return computeMacroTargets({ mode: "grams", kcal, proteinG: grams.proteinG ?? 0, fatG: grams.fatG ?? 0 });
-      return computeMacroTargets({ mode: "auto", kcal, weightKg: weightKg ?? 70, targetWeightKg: targetKg, heightCm, goal: goalType, activityLevel: activity });
+      return computeMacroTargets({ mode: "auto", kcal, weightKg: weightKg ?? 70, targetWeightKg: targetKg, heightCm, goal: effectiveGoal, activityLevel: activity });
     } catch (e) {
       return { error: (e as Error).message };
     }
-  }, [macroMode, kcal, percents, grams, weightKg, targetKg, heightCm, goalType, activity]);
+  }, [macroMode, kcal, percents, grams, weightKg, targetKg, heightCm, effectiveGoal, activity]);
 
   const finish = useAction(completeOnboardingAction, {
     onSuccess: () => {
+      clearDraft(userKey);
       router.replace("/today");
       router.refresh();
     },
   });
 
   // Maintaining has no target weight to ask for.
-  const steps = STEPS.filter((s) => s !== "weightGoal" || goalType !== "maintain");
+  const steps = STEPS.filter((s) => s !== "weightGoal" || effectiveGoal !== "maintain");
   const i = steps.indexOf(step);
-  const next = () => setStep(steps[i + 1]!);
-  const back = () => setStep(steps[i - 1]!);
+
+  const draft: Draft = {
+    goalType,
+    pace,
+    sex,
+    birthDate,
+    heightCm,
+    weightKg,
+    targetKg,
+    activity,
+    manualKcal,
+    macroMode,
+    percents,
+    grams,
+  };
+  const restored = useRef(false);
+  const restore = useEffectEvent(() => {
+    const saved = readDraft<Draft>(userKey);
+    restored.current = true;
+    if (!saved) return;
+    if (saved.goalType) setGoalType(saved.goalType);
+    if (saved.pace) setPace(saved.pace);
+    if (saved.sex) setSex(saved.sex);
+    if (saved.birthDate) setBirthDate(saved.birthDate);
+    if (saved.heightCm !== undefined) setHeight(saved.heightCm);
+    if (saved.weightKg !== undefined) setWeight(saved.weightKg);
+    if (saved.targetKg !== undefined) setTarget(saved.targetKg);
+    if (saved.activity) setActivity(saved.activity);
+    if (saved.manualKcal !== undefined) setManualKcal(saved.manualKcal);
+    if (saved.macroMode) setMacroMode(saved.macroMode);
+    if (saved.percents) setPercents(saved.percents);
+    if (saved.grams) setGrams(saved.grams);
+    setStep(stepFromUrl());
+  });
+  useEffect(() => {
+    queueMicrotask(restore);
+    const onPop = () => setStep(stepFromUrl());
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+  useEffect(() => {
+    // Not before the stored answers are back, or the empty form would overwrite them.
+    if (restored.current && step !== "welcome") writeDraft(userKey, draft);
+  });
+
+  // Errors appear once somebody tries to go on, not while they are still typing.
+  const [attempted, setAttempted] = useState<Step | null>(null);
+  const tried = attempted === step;
+  const belowMaintenance =
+    bodyBlock && calc && manualKcal !== null && manualKcal < Math.round(calc.tdee / 10) * 10
+      ? `Bitte mindestens ${formatKcal(Math.round(calc.tdee / 10) * 10)}. Ein Defizit planen wir hier nicht.`
+      : null;
+  const birthError = !birthDate
+    ? tried
+      ? "Bitte gib dein Geburtsdatum an."
+      : null
+    : within(age, LIMITS.ageYears)
+      ? null
+      : `Menta ist für Menschen von ${LIMITS.ageYears.min} bis ${LIMITS.ageYears.max} Jahren. Bitte prüfe das Datum.`;
+
+  const stepValid: Record<Step, boolean> = {
+    welcome: true,
+    goal: true,
+    body: bodyValid,
+    activity: true,
+    weightGoal: within(targetKg, LIMITS.weightKg) && !targetBlock,
+    calories: (manualKcal === null || within(manualKcal, LIMITS.kcal)) && !belowMaintenance,
+    macros: !("error" in macros),
+    review: true,
+  };
+
+  const next = () => {
+    if (!stepValid[step]) return setAttempted(step);
+    const target = steps[i + 1]!;
+    window.history.pushState({ wizard: true }, "", `?schritt=${target}`);
+    setAttempted(null);
+    setStep(target);
+  };
+  // Without an own history entry (the address was opened directly) "Zurück" must not leave the app.
+  const back = () => {
+    if (window.history.state?.wizard) return window.history.back();
+    const previous = steps[i - 1]!;
+    window.history.replaceState(null, "", `?schritt=${previous}`);
+    setStep(previous);
+  };
 
   // A new step starts at its heading, for screen readers and keyboard users alike.
   const content = useRef<HTMLDivElement>(null);
@@ -125,23 +255,21 @@ export function OnboardingWizard({ today }: { today: string }) {
   }, [step]);
 
   const paceLabel =
-    goalType === "maintain" ? null : (GOAL_PACES.find((p) => p.goal === goalType && p.pace === pace)?.label ?? null);
-  const canNext =
-    (step !== "body" || (age != null && age >= 14 && !!heightCm && !!weightKg)) &&
-    (step !== "macros" || !("error" in macros)) &&
-    (step !== "weightGoal" || !!targetKg);
+    effectiveGoal === "maintain"
+      ? null
+      : (GOAL_PACES.find((p) => p.goal === effectiveGoal && p.pace === pace)?.label ?? null);
 
   const submit = () => {
-    if ("error" in macros || !weightKg || !heightCm) return;
+    if ("error" in macros || !bodyValid || !weightKg || !heightCm) return;
     void finish.execute({
       sex,
       birthDate,
       heightCm,
       weightKg,
-      targetWeightKg: goalType === "maintain" ? null : targetKg,
+      targetWeightKg: effectiveGoal === "maintain" ? null : targetKg,
       activityLevel: activity,
-      goalType,
-      goalPace: goalType === "maintain" ? null : pace,
+      goalType: effectiveGoal,
+      goalPace: effectiveGoal === "maintain" ? null : pace,
       calorieTarget: kcal,
       calorieSource: manualKcal != null ? "manual" : "calculated",
       macroMode,
@@ -151,7 +279,7 @@ export function OnboardingWizard({ today }: { today: string }) {
   };
 
   const m = "error" in macros ? null : macros.macros;
-  const belowFloor = manualKcal != null && calc != null && goalType === "lose" && manualKcal < calc.floorKcal;
+  const belowFloor = manualKcal != null && calc != null && effectiveGoal === "lose" && manualKcal < calc.floorKcal;
 
   return (
     <div className="flex flex-1 flex-col lg:flex-none">
@@ -205,13 +333,20 @@ export function OnboardingWizard({ today }: { today: string }) {
         )}
 
         {step === "goal" && (
-          <ChoiceList
-            label="Ziel"
-            name="goal"
-            value={goalType}
-            onChange={setGoalType}
-            options={GOAL_TYPES.map((g) => ({ value: g.id, title: g.label, description: g.description }))}
-          />
+          <div className="space-y-3">
+            <ChoiceList
+              label="Ziel"
+              name="goal"
+              value={effectiveGoal}
+              onChange={setGoalType}
+              options={GOAL_TYPES.filter((g) => g.id !== "lose" || !bodyBlock).map((g) => ({
+                value: g.id,
+                title: g.label,
+                description: g.description,
+              }))}
+            />
+            {bodyBlock && <Note>{DEFICIT_BLOCK_MESSAGES[bodyBlock]}</Note>}
+          </div>
         )}
 
         {step === "body" && (
@@ -233,23 +368,36 @@ export function OnboardingWizard({ today }: { today: string }) {
                 Optional. Mit Angabe wird die Schätzung etwas genauer.
               </p>
             </div>
-            <Field label="Geburtsdatum">
-              <input
-                type="date"
-                value={birthDate}
-                max={today}
-                onChange={(e) => setBirthDate(e.target.value)}
-                className="focus-ring h-11 w-full rounded-control border border-input bg-card px-3.5 text-body"
-              />
-            </Field>
-            <div className="grid grid-cols-2 gap-3">
-              <Field label="Größe">
-                <NumberInput value={heightCm} onValueChange={setHeight} min={100} max={250} unit="cm" aria-label="Größe" />
+            <div>
+              <Field label="Geburtsdatum" hint={birthError ? undefined : "Ab 14 Jahren."}>
+                <input
+                  type="date"
+                  value={birthDate}
+                  max={today}
+                  required
+                  aria-invalid={birthError ? true : undefined}
+                  aria-describedby={birthError ? "birth-error" : undefined}
+                  onChange={(e) => setBirthDate(e.target.value)}
+                  className="focus-ring h-11 w-full rounded-control border border-input bg-card px-3.5 text-body aria-invalid:border-destructive"
+                />
               </Field>
-              <Field label="Aktuelles Gewicht">
-                <NumberInput value={weightKg} onValueChange={setWeight} min={30} max={300} decimals={1} step={0.1} unit="kg" aria-label="Gewicht" />
-              </Field>
+              {birthError && <FieldError id="birth-error">{birthError}</FieldError>}
             </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Field label="Größe">
+                  <NumberInput value={heightCm} onValueChange={setHeight} {...LIMITS.heightCm} unit="cm" placeholder="z. B. 172" aria-label="Größe" />
+                </Field>
+                {tried && heightCm === null && <FieldError>Bitte gib deine Größe an.</FieldError>}
+              </div>
+              <div>
+                <Field label="Aktuelles Gewicht">
+                  <NumberInput value={weightKg} onValueChange={setWeight} {...LIMITS.weightKg} decimals={1} step={0.1} unit="kg" placeholder="z. B. 70" aria-label="Gewicht" />
+                </Field>
+                {tried && weightKg === null && <FieldError>Bitte gib dein Gewicht an.</FieldError>}
+              </div>
+            </div>
+            {bodyBlock && goalType === "lose" && <Note>{DEFICIT_BLOCK_MESSAGES[bodyBlock]}</Note>}
           </div>
         )}
 
@@ -265,15 +413,37 @@ export function OnboardingWizard({ today }: { today: string }) {
 
         {step === "weightGoal" && (
           <div className="space-y-5">
-            <Field label="Zielgewicht">
-              <NumberInput value={targetKg} onValueChange={setTarget} min={30} max={300} decimals={1} step={0.5} unit="kg" aria-label="Zielgewicht" />
-            </Field>
+            <div>
+              <Field label="Zielgewicht">
+                <NumberInput value={targetKg} onValueChange={setTarget} {...LIMITS.weightKg} decimals={1} step={0.5} unit="kg" placeholder={targetExample(effectiveGoal, weightKg, heightCm)} aria-label="Zielgewicht" />
+              </Field>
+              {tried && targetKg === null && <FieldError>Bitte gib dein Zielgewicht an.</FieldError>}
+              {targetBlock && within(targetKg, LIMITS.weightKg) && heightCm && (
+                <div className="mt-2 space-y-2">
+                  <FieldError>
+                    Dieses Zielgewicht läge unter dem Normalbereich (BMI unter 18,5). Für deine Größe sind es
+                    mindestens {formatNumber(lowestHealthyWeightKg(heightCm), { maxFractionDigits: 1 })} kg.
+                  </FieldError>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => {
+                      setGoalType("maintain");
+                      window.history.replaceState(window.history.state, "", "?schritt=calories");
+                      setStep("calories");
+                    }}
+                  >
+                    Stattdessen Gewicht halten
+                  </Button>
+                </div>
+              )}
+            </div>
             <ChoiceList
               label="Tempo"
               name="pace"
               value={pace}
               onChange={setPace}
-              options={GOAL_PACES.filter((p) => p.goal === goalType).map((p) => ({
+              options={GOAL_PACES.filter((p) => p.goal === effectiveGoal).map((p) => ({
                 value: p.pace,
                 title: p.label,
                 description: p.description,
@@ -285,9 +455,11 @@ export function OnboardingWizard({ today }: { today: string }) {
         {step === "calories" && (
           <div className="space-y-6">
             {calc && <Calculation calc={calc} activity={activity} pace={paceLabel} />}
+            {bodyBlock && <Note>{DEFICIT_BLOCK_MESSAGES[bodyBlock]}</Note>}
             <Field label="Eigenes Ziel (optional)" hint="Leer lassen, um das berechnete Ziel zu nehmen.">
-              <NumberInput value={manualKcal} onValueChange={setManualKcal} min={800} max={10000} step={50} unit="kcal" aria-label="Eigenes Kalorienziel" placeholder={calc ? String(Math.round(calc.target)) : "2000"} />
+              <NumberInput value={manualKcal} onValueChange={setManualKcal} {...LIMITS.kcal} step={50} unit="kcal" aria-label="Eigenes Kalorienziel" placeholder={calc ? String(Math.round(calc.target)) : "2000"} />
             </Field>
+            {belowMaintenance && <FieldError>{belowMaintenance}</FieldError>}
             {belowFloor && (
               <p role="status" className="text-body-sm text-over-strong">
                 Unter {formatKcal(calc.floorKcal)} empfehlen wir kein Ziel ohne ärztliche Begleitung.
@@ -395,12 +567,41 @@ export function OnboardingWizard({ today }: { today: string }) {
             Los geht&apos;s
           </Button>
         ) : (
-          <Button block size="lg" onClick={next} disabled={!canNext}>
+          <Button block size="lg" onClick={next}>
             {step === "welcome" ? "Starten" : "Weiter"}
           </Button>
         )}
       </div>
     </div>
+  );
+}
+
+const stepFromUrl = (): Step => {
+  const value = new URLSearchParams(window.location.search).get("schritt");
+  return STEPS.find((s) => s === value) ?? "welcome";
+};
+
+/** An example derived from the person's own weight and direction, never a fixed figure. */
+function targetExample(goal: GoalType, weightKg: number | null, heightCm: number | null): string | undefined {
+  if (!weightKg) return undefined;
+  const floor = heightCm ? lowestHealthyWeightKg(heightCm) : 0;
+  const example = goal === "gain" ? weightKg + 3 : Math.max(weightKg - 5, floor);
+  return `z. B. ${formatNumber(Math.round(example))}`;
+}
+
+function Note({ children }: { children: React.ReactNode }) {
+  return (
+    <p role="status" className="rounded-card bg-surface-inset p-3 text-body-sm text-pretty">
+      {children}
+    </p>
+  );
+}
+
+function FieldError({ id, children }: { id?: string; children: React.ReactNode }) {
+  return (
+    <p id={id} role="alert" className="mt-1.5 text-body-sm text-destructive">
+      {children}
+    </p>
   );
 }
 

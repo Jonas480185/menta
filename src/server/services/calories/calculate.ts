@@ -3,6 +3,8 @@ import { eq } from "drizzle-orm";
 import {
   calculateAge,
   calculateCalories,
+  DEFICIT_BLOCK_MESSAGES,
+  deficitBlock,
   CalorieOverridesSchema,
   isCalorieInputError,
   type BodyProfile,
@@ -121,4 +123,33 @@ export async function recalculateAndStore(ctx: ServiceContext): Promise<UserCalo
     .returning({ userId: userProfiles.userId });
   if (!row) throw new AppError("NOT_FOUND", "Profil nicht gefunden.");
   return calculation;
+}
+
+export interface NoDeficit {
+  message: string;
+  /** The formula's maintenance estimate, rounded: the lowest target that may be set. */
+  minimumKcal: number;
+}
+
+/** Set when this person gets no calorie deficit; null otherwise or while body data is missing. */
+export async function noDeficitFor(ctx: ServiceContext): Promise<NoDeficit | null> {
+  let calc: UserCalorieCalculation;
+  try {
+    calc = await calculateCaloriesForUser(ctx);
+  } catch (err) {
+    if (err instanceof AppError && err.code === "VALIDATION") return null;
+    throw err;
+  }
+  const { body, goal } = calc.input;
+  const block = deficitBlock({ ...body, targetWeightKg: goal.type === "lose" ? goal.targetWeightKg : null });
+  if (!block) return null;
+  return { message: DEFICIT_BLOCK_MESSAGES[block], minimumKcal: Math.round(calc.tdee / 10) * 10 };
+}
+
+/** Refuses a target below maintenance where no deficit is offered. */
+export async function assertTargetAllowed(ctx: ServiceContext, calorieTarget: number): Promise<void> {
+  const rule = await noDeficitFor(ctx);
+  if (!rule || calorieTarget >= rule.minimumKcal) return;
+  const message = `Bitte mindestens ${rule.minimumKcal} kcal. Ein Defizit planen wir in deinem Fall nicht.`;
+  throw validationError({ calorieTarget: [message] }, message);
 }

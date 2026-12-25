@@ -11,7 +11,15 @@ test("signup → onboarding → log food → change portion → persists after r
   await page.waitForURL("**/onboarding");
   await page.getByRole("button", { name: "Starten" }).click();
   await page.getByRole("radio", { name: /Abnehmen/ }).click();
-  for (let i = 0; i < 4; i++) await page.getByRole("button", { name: "Weiter" }).click();
+  const next = page.getByRole("button", { name: "Weiter" });
+  await next.click();
+  await page.getByLabel(/^Geburtsdatum/).fill("1992-04-12");
+  await page.getByRole("textbox", { name: "Größe" }).fill("174");
+  await page.getByRole("textbox", { name: "Gewicht", exact: true }).fill("78");
+  await next.click();
+  await next.click();
+  await page.getByRole("textbox", { name: "Zielgewicht" }).fill("72");
+  await next.click();
   await expect(page.getByText("Geschätzter Erhaltungsbedarf")).toBeVisible();
   await page.getByRole("button", { name: "Weiter" }).click();
   await page.getByRole("button", { name: "Weiter" }).click();
