@@ -30,6 +30,12 @@ beforeAll(async () => {
       food("Fettarme Milch 1,5 %", "curated"),
       food("Vollmilch 3,5 %", "curated"),
       food("Vollmilchschokolade", "curated"),
+      // Alphabetically ahead of "Vollmilch", so a plain A to Z cut would drop the more usual one.
+      food("Buttermilch", "curated"),
+      food("Kakao (Schokomilch)", "curated"),
+      food("Kokosmilch (Dose)", "curated"),
+      food("Kondensmilch 7,5 %", "curated"),
+      food("Magermilch 0,3 %", "curated"),
     ]);
 });
 

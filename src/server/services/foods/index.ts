@@ -9,7 +9,7 @@ import { OpenFoodFactsProvider } from "@/server/food/providers/open-food-facts";
 import type { FoodDetails, NormalizedFood } from "@/server/food/types";
 import { barcodeLookupVariants, normalizeBarcode } from "@/domain/food/barcode";
 import { displayBrand, displayName, mergeAlike } from "@/domain/food/listing";
-import { genericFoodFor } from "@/domain/quick-entry/generic";
+import { GENERIC_TARGETS, genericFoodFor } from "@/domain/quick-entry/generic";
 import { normalizeFoodText } from "@/domain/food/normalize";
 import { env } from "@/lib/env";
 import { notFound } from "@/lib/errors";
@@ -302,8 +302,10 @@ export async function searchFoods(
   const norm = normalizeFoodText(q);
   // The other staples of the word: "Vollmilch" for "milch". The text search matches word starts,
   // so German compounds, which carry the word at their end, need their own look at the basics.
-  const compounds = await curatedCompounds(ctx.db, norm);
-  const staples = new Set([...(basicId ? [basicId] : []), ...compounds.map((c) => c.id)]);
+  const compounds = await curatedCompounds(ctx.db, norm, basicId);
+  // Position in this list is the order among the basics, the word's own food first.
+  const staples = [...(basicId ? [basicId] : []), ...compounds.map((c) => c.id)];
+  const stapleRank = (id: string) => (staples.indexOf(id) + 1 || staples.length + 1) - 1;
   for (const staple of [...(basicId ? [{ id: basicId, name: generic!.name }] : []), ...compounds]) {
     if (rows.some((r) => r.id === staple.id)) continue;
     rows.push({ ...staple, source: "curated", owner_user_id: null } as (typeof rows)[number]);
@@ -356,7 +358,7 @@ export async function searchFoods(
       const tier =
         group <= 3 && name.startsWith(norm)
           ? 0
-          : staples.has(r.id) || r.owner_user_id
+          : staples.includes(r.id) || r.owner_user_id
             ? 1
             : name === norm && exactSlots-- > 0
               ? 2
@@ -366,7 +368,7 @@ export async function searchFoods(
     .sort(
       (a, b) =>
         a.tier - b.tier ||
-        Number(b.r.id === basicId) - Number(a.r.id === basicId) ||
+        stapleRank(a.r.id) - stapleRank(b.r.id) ||
         a.group - b.group ||
         penalty(a.r) - penalty(b.r) ||
         a.i - b.i,
@@ -397,12 +399,19 @@ export async function searchFoods(
 
 /** Shorter words end too many unrelated ones ("ei" is in "Salbei"). */
 const MIN_COMPOUND_QUERY = 4;
-const MAX_COMPOUNDS = 3;
+const MAX_COMPOUNDS = 5;
 
-/** Curated basics with a word that ends in the query, the most used first. */
-async function curatedCompounds(db: DbOrTx, norm: string): Promise<{ id: string; name: string }[]> {
+/**
+ * Curated basics with a word that ends in the query. Those an everyday word already points to
+ * ("Vollmilch") come first: the catalog carries no popularity to tell the usual ones apart.
+ */
+async function curatedCompounds(
+  db: DbOrTx,
+  norm: string,
+  exceptId: string | undefined,
+): Promise<{ id: string; name: string }[]> {
   if (norm.length < MIN_COMPOUND_QUERY || /[^\p{L}]/u.test(norm)) return [];
-  return db
+  const rows = await db
     .select({ id: foods.id, name: foods.name })
     .from(foods)
     .where(
@@ -412,8 +421,12 @@ async function curatedCompounds(db: DbOrTx, norm: string): Promise<{ id: string;
         sql`${foods.nameNormalized} ~ ${`${norm}( |,|$)`}`,
       ),
     )
-    .orderBy(desc(foods.popularity), asc(foods.name))
-    .limit(MAX_COMPOUNDS);
+    .orderBy(desc(foods.popularity), asc(foods.name));
+  const usual = (name: string) => Number(GENERIC_TARGETS.includes(name));
+  return rows
+    .filter((r) => r.id !== exceptId)
+    .sort((a, b) => usual(b.name) - usual(a.name))
+    .slice(0, MAX_COMPOUNDS);
 }
 
 async function searchExternal(
