@@ -8,6 +8,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 
+import { walkToCalories } from "./onboarding";
+
 const CAMERA_EAN = "4012345678901";
 const PHOTO_EAN = "2012345678903";
 
@@ -73,9 +75,8 @@ async function signUp(page: Page) {
   await page.getByLabel("Passwort", { exact: true }).fill("sicheres-passwort-1");
   await page.getByRole("button", { name: /konto erstellen/i }).click();
   await page.waitForURL("**/onboarding");
-  await page.getByRole("button", { name: "Starten" }).click();
-  await page.getByRole("radio", { name: /Abnehmen/ }).click();
-  for (let i = 0; i < 6; i++) await page.getByRole("button", { name: "Weiter" }).click();
+  await walkToCalories(page);
+  for (let i = 0; i < 2; i++) await page.getByRole("button", { name: "Weiter" }).click();
   await page.getByRole("button", { name: /Los geht/ }).click();
   await page.waitForURL("**/today");
 }

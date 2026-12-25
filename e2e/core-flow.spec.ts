@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { walkToCalories } from "./onboarding";
+
 test("signup → onboarding → log food → change portion → persists after reload", async ({ page }) => {
   const email = `e2e-${Date.now()}@example.com`;
   await page.goto("/signup");
@@ -9,17 +11,7 @@ test("signup → onboarding → log food → change portion → persists after r
   await page.getByRole("button", { name: /konto erstellen/i }).click();
 
   await page.waitForURL("**/onboarding");
-  await page.getByRole("button", { name: "Starten" }).click();
-  await page.getByRole("radio", { name: /Abnehmen/ }).click();
-  const next = page.getByRole("button", { name: "Weiter" });
-  await next.click();
-  await page.getByLabel(/^Geburtsdatum/).fill("1992-04-12");
-  await page.getByRole("textbox", { name: "Größe" }).fill("174");
-  await page.getByRole("textbox", { name: "Gewicht", exact: true }).fill("78");
-  await next.click();
-  await next.click();
-  await page.getByRole("textbox", { name: "Zielgewicht" }).fill("72");
-  await next.click();
+  await walkToCalories(page);
   await expect(page.getByText("Geschätzter Erhaltungsbedarf")).toBeVisible();
   await page.getByRole("button", { name: "Weiter" }).click();
   await page.getByRole("button", { name: "Weiter" }).click();
