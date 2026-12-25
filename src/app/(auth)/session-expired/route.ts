@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getAuth } from "@/server/auth/server";
 import { clearAuthCookies } from "@/server/auth/cookies";
-import { LOGIN_PATH, safeNextPath } from "@/server/auth/redirects";
+import { expiredLoginPath, safeNextPath } from "@/server/auth/redirects";
 
 /**
  * Reached when a request carries a session cookie that no longer maps to a valid session
@@ -18,10 +18,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(new URL(next ?? "/", request.url));
   }
 
-  const target = new URL(LOGIN_PATH, request.url);
-  target.searchParams.set("expired", "1");
-  if (next && next !== "/") target.searchParams.set("next", next);
-  const response = NextResponse.redirect(target);
+  const response = NextResponse.redirect(new URL(expiredLoginPath(next), request.url));
   clearAuthCookies(
     response.cookies,
     request.cookies.getAll().map((c) => c.name),

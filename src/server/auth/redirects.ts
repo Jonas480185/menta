@@ -73,3 +73,11 @@ export function loginPath(next?: string | null): string {
   const safe = safeNextPath(next);
   return safe && safe !== "/" ? `${LOGIN_PATH}?next=${encodeURIComponent(safe)}` : LOGIN_PATH;
 }
+
+/** The login page with its "your session expired" notice: "/login?expired=1&next=%2Fdiary". */
+export function expiredLoginPath(next?: string | null): string {
+  const query = new URLSearchParams({ expired: "1" });
+  const safe = safeNextPath(next);
+  if (safe && safe !== "/") query.set("next", safe);
+  return `${LOGIN_PATH}?${query}`;
+}

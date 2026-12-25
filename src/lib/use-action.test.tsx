@@ -104,6 +104,22 @@ describe("useAction", () => {
     expect(toastMock.error).toHaveBeenCalledWith(NETWORK_ERROR.message);
   });
 
+  it("stays quiet when the call ends in a redirect, e.g. to the login page", async () => {
+    const { result } = renderHook(() =>
+      useAction(async (): Promise<ActionResult<void>> => {
+        throw Object.assign(new Error("NEXT_REDIRECT"), {
+          digest: "NEXT_REDIRECT;replace;/session-expired;307;",
+        });
+      }),
+    );
+    let res: ActionResult<void> | undefined;
+    await act(async () => {
+      res = await result.current.execute();
+    });
+    expect(res?.ok).toBe(false);
+    expect(toastMock.error).not.toHaveBeenCalled();
+  });
+
   it("keeps execute stable and uses the latest action", async () => {
     const first = vi.fn(async () => ok(1));
     const second = vi.fn(async () => ok(2));

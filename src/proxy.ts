@@ -23,10 +23,15 @@ function isDemoMode(): boolean {
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const hasSessionCookie = getSessionCookie(request) !== null;
+  // A server action must reach its handler even without a session: redirecting the POST here
+  // answers it with a login page the client can only report as a broken connection. The action
+  // itself checks the session and redirects properly (server/auth/context.ts).
+  const isAction = request.method === "POST" && request.headers.has("next-action");
 
   // Public demo: no login screen, signed-out visitors land in the shared demo account.
   if (
     !hasSessionCookie &&
+    !isAction &&
     isDemoMode() &&
     (pathname === "/" || isProtectedPath(pathname) || isAuthPage(pathname))
   ) {
@@ -34,7 +39,7 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL(demoLoginPath(next), request.url));
   }
 
-  if (!hasSessionCookie && isProtectedPath(pathname)) {
+  if (!hasSessionCookie && !isAction && isProtectedPath(pathname)) {
     return NextResponse.redirect(new URL(loginPath(`${pathname}${search}`), request.url));
   }
 

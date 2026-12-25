@@ -8,7 +8,7 @@ import { Button, type ButtonProps } from "@/components/ui/button";
 import { toast, undoToast } from "@/components/ui/sonner";
 import type { IsoDate } from "@/lib/dates";
 import { formatMl } from "@/lib/format";
-import { NETWORK_ERROR } from "@/lib/use-action";
+import { toastCallError } from "@/lib/use-action";
 
 export interface AddWaterButtonProps extends Omit<ButtonProps, "onClick" | "children"> {
   date: IsoDate;
@@ -42,8 +42,8 @@ export function AddWaterButton({
       let result: Awaited<ReturnType<typeof addWaterAction>>;
       try {
         result = await addWaterAction({ date, amountMl });
-      } catch {
-        toast.error(NETWORK_ERROR.message);
+      } catch (err) {
+        toastCallError(err);
         return;
       }
       if (!result.ok) {
@@ -58,7 +58,7 @@ export function AddWaterButton({
             .then((r) => {
               if (!r.ok) toast.error(r.error.message);
             })
-            .catch(() => toast.error(NETWORK_ERROR.message));
+            .catch(toastCallError);
         },
       });
     });

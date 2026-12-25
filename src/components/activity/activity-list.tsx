@@ -9,7 +9,7 @@ import { toast, undoToast } from "@/components/ui/sonner";
 import { ruledList } from "@/components/ui/tokens";
 import type { IsoDate } from "@/lib/dates";
 import { formatNumber, NBSP } from "@/lib/format";
-import { NETWORK_ERROR } from "@/lib/use-action";
+import { toastCallError } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
 import type { ActivityEntry } from "@/server/services/activity";
 
@@ -53,17 +53,18 @@ export function ActivityList({ date, entries, isToday }: ActivityListProps) {
         durationMin: entry.durationMin,
         caloriesBurned: entry.caloriesBurned,
         note: entry.note,
-      }).catch(() => null);
-      if (!result?.ok) toast.error(result?.error.message ?? NETWORK_ERROR.message);
+      }).catch(toastCallError);
+      if (result && !result.ok) toast.error(result.error.message);
     });
   };
 
   const remove = (entry: ActivityEntry) => {
     startTransition(async () => {
       applyOptimistic({ type: "remove", id: entry.id });
-      const result = await deleteActivityAction({ id: entry.id }).catch(() => null);
-      if (!result?.ok) {
-        toast.error(result?.error.message ?? NETWORK_ERROR.message);
+      const result = await deleteActivityAction({ id: entry.id }).catch(toastCallError);
+      if (!result) return;
+      if (!result.ok) {
+        toast.error(result.error.message);
         return;
       }
       undoToast(`${entry.name} gelöscht`, { onUndo: () => restore(result.data) });

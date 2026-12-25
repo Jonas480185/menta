@@ -110,9 +110,12 @@ export const toneStrong: Record<Tone, string> = {
  */
 export const focusRing = "focus-ring";
 
-/** Focus ring for rows inside `overflow-hidden` containers (drawn inside the element). */
+/**
+ * Focus ring for rows inside `overflow-hidden` containers (drawn inside the element). The style
+ * is set explicitly because rows also carry `outline-none`, which would leave nothing to draw.
+ */
 export const focusRingInset =
-  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring";
+  "focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring";
 
 /**
  * Expands the hit area of a visually small control to ≥ 44 px on coarse pointers

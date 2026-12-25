@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ruledList } from "@/components/ui/tokens";
 import { MAX_ITEMS, MAX_TEXT_LENGTH, parseQuickEntry } from "@/domain/quick-entry/parse";
 import { formatNumber } from "@/lib/format";
-import { NETWORK_ERROR, useAction } from "@/lib/use-action";
+import { isRedirect, NETWORK_ERROR, useAction } from "@/lib/use-action";
 import {
   chooseQuickEntryFoodAction,
   logQuickEntryAction,
@@ -59,10 +59,10 @@ export function QuickEntry({
     if (!input.trim()) return setError("Schreib zuerst, was du gegessen hast.");
     setError(null);
     startResolving(async () => {
-      const result = await resolveQuickEntryAction(input).catch(() => ({
-        ok: false as const,
-        error: NETWORK_ERROR,
-      }));
+      const result = await resolveQuickEntryAction(input).catch((err: unknown) =>
+        isRedirect(err) ? null : { ok: false as const, error: NETWORK_ERROR },
+      );
+      if (!result) return;
       startResolving(() => {
         if (!result.ok) return setError(result.error.message);
         const { items, omitted, truncated } = result.data;
@@ -100,11 +100,11 @@ export function QuickEntry({
 
   async function pickFood(line: ReviewLine, foodId: string) {
     setPendingFood(foodId);
-    const result = await chooseQuickEntryFoodAction(foodId, line.item.parsed).catch(() => ({
-      ok: false as const,
-      error: NETWORK_ERROR,
-    }));
+    const result = await chooseQuickEntryFoodAction(foodId, line.item.parsed).catch((err: unknown) =>
+      isRedirect(err) ? null : { ok: false as const, error: NETWORK_ERROR },
+    );
     setPendingFood(null);
+    if (!result) return;
     if (!result.ok) return void toast.error(result.error.message);
     update(line.key, (current) => withChoice(current, result.data));
   }

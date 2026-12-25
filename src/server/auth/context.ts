@@ -14,7 +14,7 @@ import { todayInTimezone } from "@/lib/dates";
 import { logger } from "@/lib/logger";
 import { isDemoMode } from "./demo";
 import { getAuth } from "./server";
-import { loginPath, ONBOARDING_PATH, PATHNAME_HEADER } from "./redirects";
+import { expiredLoginPath, loginPath, ONBOARDING_PATH, PATHNAME_HEADER } from "./redirects";
 
 export interface SessionUser {
   id: string;
@@ -78,6 +78,9 @@ async function redirectToLogin(): Promise<never> {
   if (getSessionCookie(h)) {
     redirect(`/session-expired${next ? `?next=${encodeURIComponent(next)}` : ""}`);
   }
+  // An action comes from a page that was open while signed in, so losing the cookie (signed out
+  // in another tab, expired) gets the same notice. There is nothing left to clear.
+  if (h.has("next-action")) redirect(expiredLoginPath(next));
   redirect(loginPath(next));
 }
 

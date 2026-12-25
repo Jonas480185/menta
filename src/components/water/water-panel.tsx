@@ -12,7 +12,7 @@ import { ruledList } from "@/components/ui/tokens";
 import { ACTIVITY_LIMITS } from "@/domain/activity";
 import type { IsoDate } from "@/lib/dates";
 import { formatMl } from "@/lib/format";
-import { NETWORK_ERROR } from "@/lib/use-action";
+import { toastCallError } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
 import type { WaterEntry } from "@/server/services/water";
 
@@ -70,17 +70,18 @@ export function WaterPanel({ date, isToday, goalMl, entries, timezone }: WaterPa
         date: entry.date,
         amountMl: entry.amountMl,
         loggedAt: entry.loggedAt,
-      }).catch(() => null);
-      if (!result?.ok) toast.error(result?.error.message ?? NETWORK_ERROR.message);
+      }).catch(toastCallError);
+      if (result && !result.ok) toast.error(result.error.message);
     });
   };
 
   const remove = (entry: WaterEntry) => {
     startTransition(async () => {
       applyOptimistic({ type: "remove", id: entry.id });
-      const result = await deleteWaterAction({ id: entry.id }).catch(() => null);
-      if (!result?.ok) {
-        toast.error(result?.error.message ?? NETWORK_ERROR.message);
+      const result = await deleteWaterAction({ id: entry.id }).catch(toastCallError);
+      if (!result) return;
+      if (!result.ok) {
+        toast.error(result.error.message);
         return;
       }
       undoToast(`${formatMl(entry.amountMl)} Wasser gelöscht`, { onUndo: () => restore(result.data) });

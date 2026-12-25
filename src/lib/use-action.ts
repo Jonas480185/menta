@@ -46,6 +46,21 @@ export const NETWORK_ERROR: ActionError = {
   message: "Verbindung fehlgeschlagen. Bitte prüfe dein Internet und versuche es erneut.",
 };
 
+/**
+ * A server action that redirects (the session is gone) rejects its promise while the router
+ * navigates. That is not a failed connection, so there is nothing to report.
+ */
+export function isRedirect(error: unknown): boolean {
+  return String((error as { digest?: unknown } | null)?.digest ?? "").startsWith("NEXT_REDIRECT");
+}
+
+/** For actions called without `useAction`: reports a lost connection, but not a redirect. */
+export function toastCallError(error: unknown): void {
+  if (!isRedirect(error)) toast.error(NETWORK_ERROR.message);
+}
+
+const SESSION_ENDED: ActionError = { code: "UNAUTHORIZED", message: "Bitte melde dich erneut an." };
+
 const EMPTY_FIELD_ERRORS: FieldErrors = Object.freeze({}) as FieldErrors;
 
 function shouldToast(error: ActionError, setting: boolean | "auto"): boolean {
@@ -75,7 +90,8 @@ export function useAction<TData, TArgs extends unknown[]>(
           let result: ActionResult<TData>;
           try {
             result = await run(...args);
-          } catch {
+          } catch (err) {
+            if (isRedirect(err)) return resolve({ ok: false, error: SESSION_ENDED });
             result = { ok: false, error: NETWORK_ERROR };
           }
 
