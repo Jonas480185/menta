@@ -6,7 +6,19 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { NumberInput } from "@/components/ui/number-input";
 import { Row, RowGroup } from "@/components/settings/row";
-import { ACTIVITY_LEVELS, GOAL_PACES, GOAL_TYPES, type ActivityLevel, type GoalPace, type GoalType } from "@/domain/calories";
+import {
+  ACTIVITY_LEVELS,
+  calculateAge,
+  DEFICIT_BLOCK_MESSAGES,
+  deficitBlock,
+  GOAL_PACES,
+  GOAL_TYPES,
+  INPUT_LIMITS,
+  lowestHealthyWeightKg,
+  type ActivityLevel,
+  type GoalPace,
+  type GoalType,
+} from "@/domain/calories";
 import { formatNumber } from "@/lib/format";
 import { useAction } from "@/lib/use-action";
 import { saveProfileAction } from "@/app/(app)/settings/actions";
@@ -25,7 +37,27 @@ export interface ProfileFormValues {
 
 const selectClass = "focus-ring h-11 w-full rounded-control border border-input bg-card px-3 text-body";
 
-export function ProfileForm({ initial }: { initial: ProfileFormValues }) {
+const outside = (value: number | null, { min, max }: { min: number; max: number }) =>
+  value !== null && (value < min || value > max);
+
+const ageOn = (birthDate: string | null, today: string): number | null => {
+  if (!birthDate) return null;
+  try {
+    return calculateAge(birthDate, today);
+  } catch {
+    return null;
+  }
+};
+
+export function ProfileForm({
+  initial,
+  today,
+  weightKg,
+}: {
+  initial: ProfileFormValues;
+  today: string;
+  weightKg: number | null;
+}) {
   const router = useRouter();
   const [v, setV] = useState(initial);
   const set = <K extends keyof ProfileFormValues>(k: K, val: ProfileFormValues[K]) => setV((s) => ({ ...s, [k]: val }));
@@ -38,16 +70,33 @@ export function ProfileForm({ initial }: { initial: ProfileFormValues }) {
     },
   });
 
+  const age = ageOn(v.birthDate, today);
+  const ageError = v.birthDate !== null && (age === null || outside(age, INPUT_LIMITS.ageYears));
+  const bodyBlock = deficitBlock({ ageYears: ageError ? null : age, heightCm: v.heightCm, weightKg });
+  const goalType: GoalType = v.goalType === "lose" && bodyBlock ? "maintain" : v.goalType;
+  const targetTooLow =
+    goalType === "lose" &&
+    v.targetWeightKg !== null &&
+    deficitBlock({ heightCm: v.heightCm, targetWeightKg: v.targetWeightKg }) !== null;
+  const blocked =
+    ageError ||
+    outside(v.heightCm, INPUT_LIMITS.heightCm) ||
+    (goalType !== "maintain" && (outside(v.targetWeightKg, INPUT_LIMITS.weightKg) || targetTooLow)) ||
+    outside(v.waterGoalMl, { min: 500, max: 6000 }) ||
+    outside(v.stepGoal, { min: 0, max: 50000 });
+
   return (
     <form
       className="flex flex-col gap-section"
       onSubmit={(e) => {
         e.preventDefault();
+        if (blocked) return;
         void save.execute({
           ...v,
+          goalType,
           birthDate: v.birthDate ?? undefined,
           heightCm: v.heightCm ?? undefined,
-          goalPace: v.goalType === "maintain" ? null : (v.goalPace ?? "moderate"),
+          goalPace: goalType === "maintain" ? null : (v.goalPace ?? "moderate"),
         });
       }}
     >
@@ -60,10 +109,22 @@ export function ProfileForm({ initial }: { initial: ProfileFormValues }) {
           </select>
         </Row>
         <Row label="Geburtsdatum">
-          <input type="date" className={selectClass} value={v.birthDate ?? ""} onChange={(e) => set("birthDate", e.target.value || null)} />
+          <input
+            type="date"
+            className={selectClass}
+            max={today}
+            aria-invalid={ageError || undefined}
+            value={v.birthDate ?? ""}
+            onChange={(e) => set("birthDate", e.target.value || null)}
+          />
+          {ageError && (
+            <p role="alert" className="text-body-sm text-destructive">
+              Menta ist für Menschen von {INPUT_LIMITS.ageYears.min} bis {INPUT_LIMITS.ageYears.max} Jahren.
+            </p>
+          )}
         </Row>
         <Row label="Größe">
-          <NumberInput value={v.heightCm} onValueChange={(x) => set("heightCm", x)} min={100} max={250} unit="cm" aria-label="Größe" />
+          <NumberInput value={v.heightCm} onValueChange={(x) => set("heightCm", x)} {...INPUT_LIMITS.heightCm} unit="cm" aria-label="Größe" />
         </Row>
         <Row label="Aktivität">
           <select className={selectClass} value={v.activityLevel} onChange={(e) => set("activityLevel", e.target.value as ActivityLevel)}>
@@ -74,19 +135,26 @@ export function ProfileForm({ initial }: { initial: ProfileFormValues }) {
 
       <RowGroup title="Ziel">
         <Row label="Richtung">
-          <select className={selectClass} value={v.goalType} onChange={(e) => set("goalType", e.target.value as GoalType)}>
-            {GOAL_TYPES.map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}
+          <select className={selectClass} value={goalType} onChange={(e) => set("goalType", e.target.value as GoalType)}>
+            {GOAL_TYPES.filter((g) => g.id !== "lose" || !bodyBlock).map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}
           </select>
+          {bodyBlock && <p className="text-body-sm text-pretty">{DEFICIT_BLOCK_MESSAGES[bodyBlock]}</p>}
         </Row>
-        {v.goalType !== "maintain" && (
+        {goalType !== "maintain" && (
           <>
             <Row label="Tempo">
               <select className={selectClass} value={v.goalPace ?? "moderate"} onChange={(e) => set("goalPace", e.target.value as GoalPace)}>
-                {GOAL_PACES.filter((p) => p.goal === v.goalType).map((p) => <option key={p.pace} value={p.pace}>{p.label}</option>)}
+                {GOAL_PACES.filter((p) => p.goal === goalType).map((p) => <option key={p.pace} value={p.pace}>{p.label}</option>)}
               </select>
             </Row>
             <Row label="Zielgewicht">
-              <NumberInput value={v.targetWeightKg} onValueChange={(x) => set("targetWeightKg", x)} min={30} max={300} decimals={1} unit="kg" aria-label="Zielgewicht" />
+              <NumberInput value={v.targetWeightKg} onValueChange={(x) => set("targetWeightKg", x)} {...INPUT_LIMITS.weightKg} decimals={1} unit="kg" aria-label="Zielgewicht" />
+              {targetTooLow && v.heightCm && (
+                <p role="alert" className="text-body-sm text-destructive">
+                  Unter dem Normalbereich (BMI unter 18,5). Für deine Größe sind es mindestens{" "}
+                  {formatNumber(lowestHealthyWeightKg(v.heightCm), { maxFractionDigits: 1 })} kg.
+                </p>
+              )}
             </Row>
           </>
         )}
@@ -101,7 +169,7 @@ export function ProfileForm({ initial }: { initial: ProfileFormValues }) {
         </Row>
       </RowGroup>
 
-      <Button type="submit" size="lg" loading={save.isPending} className="sm:self-end sm:px-12">
+      <Button type="submit" size="lg" loading={save.isPending} disabled={blocked} className="sm:self-end sm:px-12">
         Speichern
       </Button>
     </form>

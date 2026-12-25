@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Trash2 } from "lucide-react";
@@ -7,8 +8,9 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { NumberInput } from "@/components/ui/number-input";
 import { SegmentedControl } from "@/components/ui/segmented-control";
-import { ruledList } from "@/components/ui/tokens";
-import { computeMacroTargets, MACRO_PRESETS, type MacroPercents } from "@/domain/macros";
+import { ruledList, textLink } from "@/components/ui/tokens";
+import { INPUT_LIMITS } from "@/domain/calories";
+import { computeMacroTargets, DAY_PROFILE_KINDS, MACRO_PRESETS, type MacroPercents } from "@/domain/macros";
 import { formatNumber } from "@/lib/format";
 import { MacroSplit } from "@/components/recipes/macro-split";
 import { useAction } from "@/lib/use-action";
@@ -28,11 +30,15 @@ const KINDS = [
 export interface GoalsFormProps {
   current: { calorieTarget: number; macroMode: Mode; proteinG: number; carbsG: number; fatG: number; percents: MacroPercents | null } | null;
   calculated: { tdee: number; target: number } | null;
+  /** Expenditure estimated from diary and weigh-ins; null until there is enough data. */
+  measuredKcal: number | null;
+  /** Set when no deficit is offered to this person. */
+  noDeficit: { message: string; minimumKcal: number } | null;
   auto: { weightKg: number; goal: "lose" | "maintain" | "gain"; activityLevel: "sedentary" | "light" | "moderate" | "active" | "very_active"; heightCm: number | null; targetWeightKg: number | null } | null;
   dayProfiles: { id: string; name: string; calorieTarget: number; proteinG: number; carbsG: number; fatG: number; weekdays: number[] }[];
 }
 
-export function GoalsForm({ current, calculated, auto, dayProfiles }: GoalsFormProps) {
+export function GoalsForm({ current, calculated, measuredKcal, noDeficit, auto, dayProfiles }: GoalsFormProps) {
   const router = useRouter();
   const [kcal, setKcal] = useState<number | null>(current?.calorieTarget ?? calculated?.target ?? 2000);
   const [mode, setMode] = useState<Mode>(current?.macroMode ?? "auto");
@@ -59,8 +65,20 @@ export function GoalsForm({ current, calculated, auto, dayProfiles }: GoalsFormP
   const addProfile = useAction(addDayProfileAction, { onSuccess: () => { toast.success("Tagesprofil angelegt"); setWeekdays([]); refresh(); } });
   const archive = useAction(archiveDayProfileAction, { onSuccess: refresh });
 
+  const kinds = noDeficit ? KINDS.filter((k) => DAY_PROFILE_KINDS[k.value].kcalDelta >= 0) : KINDS;
+  const belowMinimum = noDeficit !== null && kcal !== null && kcal < noDeficit.minimumKcal;
+  const outOfRange = (value: number | null, max: number) => value !== null && (value < 0 || value > max);
+  const blocked =
+    "error" in preview ||
+    !kcal ||
+    kcal < INPUT_LIMITS.kcal.min ||
+    kcal > INPUT_LIMITS.kcal.max ||
+    belowMinimum ||
+    (mode === "percent" && Object.values(percents).some((v) => outOfRange(v, 100))) ||
+    (mode === "grams" && (outOfRange(proteinG, 500) || outOfRange(fatG, 300)));
+
   const submit = () => {
-    if (!kcal || "error" in preview) return;
+    if (blocked || !kcal) return;
     void save.execute({
       calorieTarget: Math.round(kcal),
       calorieSource: calculated && Math.round(kcal) === Math.round(calculated.target) ? "calculated" : "manual",
@@ -75,22 +93,39 @@ export function GoalsForm({ current, calculated, auto, dayProfiles }: GoalsFormP
       <div className="flex flex-col gap-section">
       <section className="space-y-3">
         <h2 className="text-heading">Kalorienziel</h2>
+        {noDeficit && <p className="text-body-sm text-pretty">{noDeficit.message}</p>}
+        <NumberInput value={kcal} onValueChange={setKcal} {...INPUT_LIMITS.kcal} step={50} unit="kcal" aria-label="Kalorienziel" />
+        {noDeficit && belowMinimum && (
+          <p role="alert" className="text-body-sm text-destructive">
+            Bitte mindestens {formatNumber(noDeficit.minimumKcal)} kcal. Ein Defizit planen wir in deinem Fall nicht.
+          </p>
+        )}
         {calculated && (
           <div>
-            <p className="text-body-sm text-muted-foreground">
-              Geschätzter Erhaltungsbedarf {formatNumber(calculated.tdee)} kcal, empfohlenes Ziel{" "}
-              {formatNumber(calculated.target)} kcal.
+            <p className="text-body-sm text-pretty text-muted-foreground">
+              Formelschätzung: {formatNumber(calculated.target)} kcal am Tag, bei einem Erhaltungsbedarf von{" "}
+              {formatNumber(calculated.tdee)} kcal.
             </p>
-            <button
-              type="button"
-              className="focus-ring inline-flex min-h-11 items-center rounded-xs text-body-sm font-semibold text-primary-strong hover:underline"
-              onClick={() => setKcal(Math.round(calculated.target))}
-            >
-              Empfehlung übernehmen
-            </button>
+            {kcal !== calculated.target && (
+              <button
+                type="button"
+                className="focus-ring inline-flex min-h-11 flex-wrap items-center gap-x-1.5 rounded-xs text-left text-body-sm hover:underline"
+                onClick={() => setKcal(calculated.target)}
+              >
+                <span className="font-semibold text-primary-strong">Formelwert einsetzen</span>
+                {current && <span className="text-muted-foreground">ersetzt deine {formatNumber(current.calorieTarget)} kcal</span>}
+              </button>
+            )}
           </div>
         )}
-        <NumberInput value={kcal} onValueChange={setKcal} min={800} max={10000} step={50} unit="kcal" aria-label="Kalorienziel" />
+        {measuredKcal !== null && (
+          <p className="text-body-sm text-pretty text-muted-foreground">
+            Aus Tagebuch und Gewicht geschätzt verbrauchst du ungefähr {formatNumber(measuredKcal)} kcal am Tag.{" "}
+            <Link href="/progress/energy" className={textLink}>
+              Verbrauch ansehen
+            </Link>
+          </p>
+        )}
       </section>
 
       <section className="space-y-4">
@@ -147,7 +182,7 @@ export function GoalsForm({ current, calculated, auto, dayProfiles }: GoalsFormP
             </p>
           </div>
         )}
-        <Button block onClick={submit} loading={save.isPending} disabled={"error" in preview}>
+        <Button block onClick={submit} loading={save.isPending} disabled={blocked}>
           Ziele speichern
         </Button>
       </section>
@@ -183,7 +218,7 @@ export function GoalsForm({ current, calculated, auto, dayProfiles }: GoalsFormP
             onChange={(e) => setKind(e.target.value as typeof kind)}
             className="focus-ring h-11 w-full rounded-control border border-input bg-card px-3 text-body"
           >
-            {KINDS.map((k) => (
+            {kinds.map((k) => (
               <option key={k.value} value={k.value}>
                 {k.label}
               </option>

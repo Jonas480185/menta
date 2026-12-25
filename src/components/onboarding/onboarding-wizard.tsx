@@ -14,6 +14,7 @@ import {
   ACTIVITY_LEVELS,
   DEFICIT_BLOCK_MESSAGES,
   GOAL_PACES,
+  INPUT_LIMITS,
   GOAL_TYPES,
   calculateAge,
   calculateCalories,
@@ -55,14 +56,6 @@ const MOOD: Record<Step, MiloMood> = {
   calories: "thinking",
   macros: "neutral",
   review: "goal_reached",
-};
-
-/** What the app accepts as body data; the engine's own limits are wider. */
-const LIMITS = {
-  ageYears: { min: 14, max: 120 },
-  heightCm: { min: 100, max: 250 },
-  weightKg: { min: 30, max: 300 },
-  kcal: { min: 800, max: 10_000 },
 };
 
 const within = (value: number | null, { min, max }: { min: number; max: number }) =>
@@ -109,7 +102,7 @@ export function OnboardingWizard({ today, userKey }: { today: string; userKey: s
   }, [birthDate, today]);
 
   const bodyValid =
-    within(age, LIMITS.ageYears) && within(heightCm, LIMITS.heightCm) && within(weightKg, LIMITS.weightKg);
+    within(age, INPUT_LIMITS.ageYears) && within(heightCm, INPUT_LIMITS.heightCm) && within(weightKg, INPUT_LIMITS.weightKg);
 
   // Under 18 or underweight today: losing weight is not on offer at all.
   const bodyBlock = bodyValid ? deficitBlock({ ageYears: age, heightCm, weightKg }) : null;
@@ -214,17 +207,17 @@ export function OnboardingWizard({ today, userKey }: { today: string; userKey: s
     ? tried
       ? "Bitte gib dein Geburtsdatum an."
       : null
-    : within(age, LIMITS.ageYears)
+    : within(age, INPUT_LIMITS.ageYears)
       ? null
-      : `Menta ist für Menschen von ${LIMITS.ageYears.min} bis ${LIMITS.ageYears.max} Jahren. Bitte prüfe das Datum.`;
+      : `Menta ist für Menschen von ${INPUT_LIMITS.ageYears.min} bis ${INPUT_LIMITS.ageYears.max} Jahren. Bitte prüfe das Datum.`;
 
   const stepValid: Record<Step, boolean> = {
     welcome: true,
     goal: true,
     body: bodyValid,
     activity: true,
-    weightGoal: within(targetKg, LIMITS.weightKg) && !targetBlock,
-    calories: (manualKcal === null || within(manualKcal, LIMITS.kcal)) && !belowMaintenance,
+    weightGoal: within(targetKg, INPUT_LIMITS.weightKg) && !targetBlock,
+    calories: (manualKcal === null || within(manualKcal, INPUT_LIMITS.kcal)) && !belowMaintenance,
     macros: !("error" in macros),
     review: true,
   };
@@ -386,13 +379,13 @@ export function OnboardingWizard({ today, userKey }: { today: string; userKey: s
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <Field label="Größe">
-                  <NumberInput value={heightCm} onValueChange={setHeight} {...LIMITS.heightCm} unit="cm" placeholder="z. B. 172" aria-label="Größe" />
+                  <NumberInput value={heightCm} onValueChange={setHeight} {...INPUT_LIMITS.heightCm} unit="cm" placeholder="z. B. 172" aria-label="Größe" />
                 </Field>
                 {tried && heightCm === null && <FieldError>Bitte gib deine Größe an.</FieldError>}
               </div>
               <div>
                 <Field label="Aktuelles Gewicht">
-                  <NumberInput value={weightKg} onValueChange={setWeight} {...LIMITS.weightKg} decimals={1} step={0.1} unit="kg" placeholder="z. B. 70" aria-label="Gewicht" />
+                  <NumberInput value={weightKg} onValueChange={setWeight} {...INPUT_LIMITS.weightKg} decimals={1} step={0.1} unit="kg" placeholder="z. B. 70" aria-label="Gewicht" />
                 </Field>
                 {tried && weightKg === null && <FieldError>Bitte gib dein Gewicht an.</FieldError>}
               </div>
@@ -415,10 +408,10 @@ export function OnboardingWizard({ today, userKey }: { today: string; userKey: s
           <div className="space-y-5">
             <div>
               <Field label="Zielgewicht">
-                <NumberInput value={targetKg} onValueChange={setTarget} {...LIMITS.weightKg} decimals={1} step={0.5} unit="kg" placeholder={targetExample(effectiveGoal, weightKg, heightCm)} aria-label="Zielgewicht" />
+                <NumberInput value={targetKg} onValueChange={setTarget} {...INPUT_LIMITS.weightKg} decimals={1} step={0.5} unit="kg" placeholder={targetExample(effectiveGoal, weightKg, heightCm)} aria-label="Zielgewicht" />
               </Field>
               {tried && targetKg === null && <FieldError>Bitte gib dein Zielgewicht an.</FieldError>}
-              {targetBlock && within(targetKg, LIMITS.weightKg) && heightCm && (
+              {targetBlock && within(targetKg, INPUT_LIMITS.weightKg) && heightCm && (
                 <div className="mt-2 space-y-2">
                   <FieldError>
                     Dieses Zielgewicht läge unter dem Normalbereich (BMI unter 18,5). Für deine Größe sind es
@@ -457,7 +450,7 @@ export function OnboardingWizard({ today, userKey }: { today: string; userKey: s
             {calc && <Calculation calc={calc} activity={activity} pace={paceLabel} />}
             {bodyBlock && <Note>{DEFICIT_BLOCK_MESSAGES[bodyBlock]}</Note>}
             <Field label="Eigenes Ziel (optional)" hint="Leer lassen, um das berechnete Ziel zu nehmen.">
-              <NumberInput value={manualKcal} onValueChange={setManualKcal} {...LIMITS.kcal} step={50} unit="kcal" aria-label="Eigenes Kalorienziel" placeholder={calc ? String(Math.round(calc.target)) : "2000"} />
+              <NumberInput value={manualKcal} onValueChange={setManualKcal} {...INPUT_LIMITS.kcal} step={50} unit="kcal" aria-label="Eigenes Kalorienziel" placeholder={calc ? String(Math.round(calc.target)) : "2000"} />
             </Field>
             {belowMaintenance && <FieldError>{belowMaintenance}</FieldError>}
             {belowFloor && (

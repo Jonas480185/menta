@@ -14,6 +14,7 @@ import { ENERGY_BALANCE, requirementChecklist, type Requirement } from "@/domain
 import { formatDateShort, formatNumber, formatPercent, formatWeightKg } from "@/lib/format";
 import { requireOnboardedContext } from "@/server/auth/context";
 import { getEnergyBalance, type EnergyBalanceReport } from "@/server/services/energy-balance";
+import { noDeficitFor } from "@/server/services/calories";
 import { listGoalProfiles } from "@/server/services/goals";
 import { listWeights } from "@/server/services/weight";
 
@@ -21,7 +22,11 @@ export const metadata: Metadata = { title: "Verbrauch" };
 
 export default async function EnergyPage() {
   const ctx = await requireOnboardedContext();
-  const [report, profiles] = await Promise.all([getEnergyBalance(ctx), listGoalProfiles(ctx)]);
+  const [report, profiles, noDeficit] = await Promise.all([
+    getEnergyBalance(ctx),
+    listGoalProfiles(ctx),
+    noDeficitFor(ctx),
+  ]);
   const weights = await listWeights(ctx, { to: report.today });
   const { estimate } = report;
 
@@ -76,7 +81,7 @@ export default async function EnergyPage() {
           <div className="flex flex-col gap-3">
             <p className="max-w-[65ch] text-body text-pretty text-muted-foreground">
               Menta vergleicht, was du im Schnitt eingetragen hast, mit der Veränderung deines Gewichts. Nimmst du dabei
-              ab, verbrauchst du mehr, als du isst, und beim Zunehmen weniger.
+              ab, verbrauchst du mehr, als du isst. Nimmst du zu, verbrauchst du weniger.
             </p>
             {estimate.status === "ok" && <Derivation estimate={estimate} />}
           </div>
@@ -84,7 +89,7 @@ export default async function EnergyPage() {
 
         <Section title="Vorschlag für dein Tagesziel">
           <div className="border-t border-border pt-4">
-            <TargetSuggestionPanel suggestion={report.suggestion} notes={notesFor(report, profiles)} />
+            <TargetSuggestionPanel suggestion={report.suggestion} notes={[...(noDeficit ? [noDeficit.message] : []), ...notesFor(report, profiles)]} />
           </div>
         </Section>
       </div>

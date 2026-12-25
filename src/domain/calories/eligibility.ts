@@ -4,6 +4,14 @@ import { BODY_LIMITS } from "./constants";
 /** Lower end of the WHO normal range. */
 export const MIN_HEALTHY_BMI = 18.5;
 
+/** What the forms accept as body data and targets; the engine's own limits are wider. */
+export const INPUT_LIMITS = {
+  ageYears: { min: 14, max: 120 },
+  heightCm: { min: 100, max: 250 },
+  weightKg: { min: 30, max: 300 },
+  kcal: { min: 800, max: 10_000 },
+} as const;
+
 export type DeficitBlock = "minor" | "underweight" | "target_underweight";
 
 const bmi = (weightKg: number, heightCm: number) => weightKg / (heightCm / 100) ** 2;

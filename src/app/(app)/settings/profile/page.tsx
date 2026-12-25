@@ -4,18 +4,22 @@ import { Page } from "@/components/shell/page";
 import { PageHeader } from "@/components/ui/page-header";
 import { ProfileForm } from "@/components/settings/profile-form";
 import { getServiceContext } from "@/server/auth/context";
-import { getProfile } from "@/server/services/profile";
+import { todayInTimezone } from "@/lib/dates";
+import { getCurrentWeightKg, getProfile } from "@/server/services/profile";
 
 export const metadata: Metadata = { title: "Körperdaten" };
 
 export default async function ProfilePage() {
-  const p = await getProfile(await getServiceContext());
+  const ctx = await getServiceContext();
+  const [p, weightKg] = await Promise.all([getProfile(ctx), getCurrentWeightKg(ctx)]);
   return (
     <Page>
       {/* Same left edge as the other settings pages, the form itself stays narrow. */}
       <div className="lg:max-w-xl">
         <PageHeader title="Körperdaten und Aktivität" back={{ href: "/settings", label: "Profil" }} />
         <ProfileForm
+          today={todayInTimezone(ctx.timezone)}
+          weightKg={weightKg}
           initial={{
             sex: p.sex,
             birthDate: p.birthDate,
