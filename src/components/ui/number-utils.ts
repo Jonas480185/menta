@@ -64,7 +64,7 @@ const draftFormatters = new Map<number, Intl.NumberFormat>();
 
 /**
  * Editable representation of a number: German decimal comma, **no** thousands separator
- * (so it round-trips through `parseDecimalInput`, which reads a single "." as decimal).
+ * (so it round-trips through `parseDecimalInput`, which reads "1.500" as grouped).
  * 1500 → "1500" · 72.45 (2) → "72,45" · null → "".
  */
 export function formatDraft(value: number | null | undefined, maxFractionDigits: number): string {

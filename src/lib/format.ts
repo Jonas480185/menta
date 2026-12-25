@@ -184,12 +184,14 @@ export function formatRelativeDay(date: IsoDate, today: IsoDate): string {
 
 /**
  * Parses user-typed decimals, accepting comma or point: "1,5" → 1.5 · "1.5" → 1.5 · " 250 " → 250 ·
- * "1.250,5" → 1250.5 · "1,250.5" → 1250.5 · "1.000.000" → 1000000 · "−2,5" → −2.5 · ",5" → 0.5.
+ * "1.500" → 1500 · "1.250,5" → 1250.5 · "1,250.5" → 1250.5 · "1.000.000" → 1000000 ·
+ * "−2,5" → −2.5 · ",5" → 0.5.
  * Returns null for empty or invalid input ("", "abc", "1,2,3,4x").
  *
  * Rules: if both separators occur, the last one is the decimal separator; a separator that occurs
- * more than once is a thousands separator (groups of 3 digits required, "1.2.3" → null); a single
- * separator is always the decimal separator: so "1.500" is 1.5, not 1500.
+ * more than once is a thousands separator (groups of 3 digits required, "1.2.3" → null). A single
+ * point in front of exactly three digits is German grouping ("1.000" is a thousand, not one), unless
+ * the integer part is zero ("0.500"). Every other single separator is the decimal separator.
  */
 export function parseDecimalInput(input: string | null | undefined): number | null {
   if (input == null) return null;
@@ -211,7 +213,7 @@ export function parseDecimalInput(input: string | null | undefined): number | nu
     body = `${intPart.split(group).join("")}.${fracPart}`;
   } else {
     const sep = lastComma !== -1 ? "," : lastDot !== -1 ? "." : null;
-    if (sep && body.split(sep).length > 2) {
+    if (sep && (body.split(sep).length > 2 || (sep === "." && /^[1-9]\d{0,2}\.\d{3}$/.test(body)))) {
       if (!isGrouped(body, sep)) return null;
       body = body.split(sep).join("");
     } else if (sep) {

@@ -218,7 +218,15 @@ describe("parseDecimalInput", () => {
     ["1,000,000", 1000000],
     ["1 500", 1500],
     ["1 500,5", 1500.5],
-    ["1.500", 1.5],
+    ["1.500", 1500],
+    ["10.000", 10000],
+    ["1.200", 1200],
+    ["-1.000", -1000],
+    ["0.500", 0.5],
+    ["1.50", 1.5],
+    ["1.5000", 1.5],
+    ["1234.500", 1234.5],
+    ["1,500", 1.5],
     ["007", 7],
   ])("%j → %s", (input, expected) => {
     expect(parseDecimalInput(input)).toBe(expected);
@@ -244,6 +252,10 @@ describe("parseDecimalInput", () => {
   it("handles null/undefined", () => {
     expect(parseDecimalInput(null)).toBeNull();
     expect(parseDecimalInput(undefined)).toBeNull();
+  });
+
+  it("reads a German thousands separator as grouping, so 1.000 ml is not 1 ml", () => {
+    expect(parseDecimalInput("1.000")).toBe(1000);
   });
 
   it("round-trips formatted numbers", () => {
