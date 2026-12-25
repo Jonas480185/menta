@@ -32,25 +32,25 @@ const PENDING_INSET = 4;
 /* Container classes per BAND_WIDTH_TIERS entry; spelled out so Tailwind can see them. */
 const SHOW_FROM = [
   "block",
-  "hidden @min-[21rem]/band:block",
-  "hidden @min-[21.875rem]/band:block",
-  "hidden @min-[25rem]/band:block",
-  "hidden @min-[32.5rem]/band:block",
-  "hidden @min-[40rem]/band:block",
-  "hidden @min-[48rem]/band:block",
-  "hidden @min-[56rem]/band:block",
-  "hidden @min-[66rem]/band:block",
+  "hidden @min-[336px]/band:block",
+  "hidden @min-[350px]/band:block",
+  "hidden @min-[400px]/band:block",
+  "hidden @min-[520px]/band:block",
+  "hidden @min-[640px]/band:block",
+  "hidden @min-[768px]/band:block",
+  "hidden @min-[896px]/band:block",
+  "hidden @min-[1056px]/band:block",
 ];
 const HIDE_FROM = [
   "hidden",
-  "@min-[21rem]/band:hidden",
-  "@min-[21.875rem]/band:hidden",
-  "@min-[25rem]/band:hidden",
-  "@min-[32.5rem]/band:hidden",
-  "@min-[40rem]/band:hidden",
-  "@min-[48rem]/band:hidden",
-  "@min-[56rem]/band:hidden",
-  "@min-[66rem]/band:hidden",
+  "@min-[336px]/band:hidden",
+  "@min-[350px]/band:hidden",
+  "@min-[400px]/band:hidden",
+  "@min-[520px]/band:hidden",
+  "@min-[640px]/band:hidden",
+  "@min-[768px]/band:hidden",
+  "@min-[896px]/band:hidden",
+  "@min-[1056px]/band:hidden",
 ];
 const showFrom = (tier: number | null) => (tier === null ? "hidden" : SHOW_FROM[tier]);
 const hideFrom = (tier: number | null) => (tier === null ? "" : HIDE_FROM[tier]);
@@ -194,7 +194,7 @@ function Segment({
   href?: string;
 }) {
   const { names, values } = labels;
-  const text = cn("text-caption leading-[1.3] whitespace-nowrap @min-[40rem]/band:text-body-sm");
+  const text = cn("text-caption leading-[1.3] whitespace-nowrap @min-[640px]/band:text-body-sm");
   const content = (
     <>
       <SegmentFill within={segment.within} alt={alt} pending={pending} />
@@ -202,7 +202,7 @@ function Segment({
         aria-hidden
         className={cn(
           "relative flex h-full flex-col justify-center text-band-ink",
-          pending ? "px-2" : "px-1.5 @min-[40rem]/band:px-2",
+          pending ? "px-2" : "px-1.5 @min-[640px]/band:px-2",
         )}
       >
         {names !== null && (

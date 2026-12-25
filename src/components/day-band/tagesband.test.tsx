@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { computeDayBand } from "@/domain/day-band";
+import { BAND_WIDTH_TIERS, computeDayBand } from "@/domain/day-band";
 
 import { BandBalance } from "./band-balance";
 import { BandTrack } from "./band-track";
@@ -20,6 +22,16 @@ describe("Tagesband", () => {
     render(<Tagesband geometry={computeDayBand({ meals, targetKcal: 2200 })} hrefFor={(id) => `/m/${id}`} />);
     expect(screen.getByRole("link", { name: "Frühstück: 490 kcal" })).toHaveAttribute("href", "/m/b");
     expect(screen.getByRole("link", { name: "Mittagessen: 689 kcal" })).toHaveAttribute("href", "/m/l");
+  });
+
+  it("switches labels in whole pixels, one class per width tier", () => {
+    // Fractions of a rem are sorted wrongly in the built CSS, which left two labels on top of each other.
+    const source = readFileSync("src/components/day-band/tagesband.tsx", "utf8");
+    for (const width of BAND_WIDTH_TIERS.slice(1)) {
+      expect(source).toContain(`@min-[${width}px]/band:block`);
+      expect(source).toContain(`@min-[${width}px]/band:hidden`);
+    }
+    expect(source).not.toMatch(/@min-\[[\d.]+rem\]\/band/);
   });
 
   it("sums the day up in words", () => {
