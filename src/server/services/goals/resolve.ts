@@ -8,7 +8,7 @@ import { AppError } from "@/lib/errors";
 export type GoalProfileRow = typeof goalProfiles.$inferSelect;
 
 /**
- * CONTRACT: returns the goal profile that applies to
+ * Returns the goal profile that applies to
  * `date` for the user, in this precedence:
  *   1. daily_nutrition.goal_profile_id where profile_overridden = true (profile active, i.e. not
  *      archived; an archived/deleted override falls through to 2/3)

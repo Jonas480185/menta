@@ -18,8 +18,6 @@ import { foods, foodServings } from "./foods";
  * whose per-100 g nutrients are derived from the ingredients and total weight, plus a
  * "1 Portion" serving (= totalWeightG / servings). This lets search, favorites, recents
  * and logging treat recipes exactly like foods.
- *
- * Owner: Recipes.
  */
 export const recipes = pgTable(
   "recipes",

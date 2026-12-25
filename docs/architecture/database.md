@@ -1,6 +1,6 @@
 # Database Architecture
 
-Owner: Database. Source of truth: `src/server/db/schema/*.ts` (every table is commented)
+Source of truth: `src/server/db/schema/*.ts` (every table is commented)
 and the migrations in `drizzle/`. This document explains **why** the schema looks the way it does,
 which query each index serves, the reference food search SQL, and how the team works with migrations.
 
@@ -422,7 +422,7 @@ Rules:
 - Seeding: `pnpm db:seed [--only=foods,demo-data]` runs `scripts/db/seed/index.ts` → `SEED_STEPS` in order
   (`{ name, description, run(ctx) }`, timing logged, stops on first failure, every step idempotent):
   1. `extensions`: verifies `pg_trgm`/`unaccent`.
-  2. `foods`: **Food Data Import's plug-in point:** dynamically imports `scripts/food/seed-foods.ts` and calls
+  2. `foods`: dynamically imports `scripts/food/seed-foods.ts` and calls
      `seedFoods(db)` (must be idempotent: upsert on `(source, source_id)`); skipped while the file doesn't exist.
   3. `demo-data`: no-op until better-auth is merged; a demo user is wired there (create via better-auth
      server API, find-or-create by email, insert history only for empty dates).

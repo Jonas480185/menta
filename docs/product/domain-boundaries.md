@@ -1,6 +1,6 @@
 # Domain Boundaries (Bounded Contexts)
 
-> Owner: Product Architecture. Ergänzt `docs/ARCHITECTURE.md §3-4`. Legt fest, welcher Kontext welche Tabellen **schreibt**,
+> Ergänzt `docs/ARCHITECTURE.md §3-4`. Legt fest, welcher Kontext welche Tabellen **schreibt**,
 > welche Services er anbietet und in welche Richtung Abhängigkeiten erlaubt sind. Ziel: keine Zyklen, klare
 > Ownership, jeder Kontext einzeln testbar.
 

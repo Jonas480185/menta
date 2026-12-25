@@ -1,6 +1,6 @@
 # Definition of Done: Abnahmetests
 
-> Owner: Product Architecture. Checkliste für das finale Review und Vorlage für E2E-Tests.
+> Checkliste für das finale Review und Vorlage für E2E-Tests.
 > Jeder Punkt gilt erst als erfüllt, wenn **alle** erwarteten Ergebnisse eintreten: auf 375 × 812 (Mobile) **und**
 > 1280 × 800 (Desktop), in **Hell und Dunkel**, gegen eine frisch migrierte Datenbank mit Seed-Daten.
 > Zahlen beziehen sich auf den Referenz-Nutzer aus [README](./README.md). Toleranz für kcal ± 1, für g ± 0,1.

@@ -23,10 +23,8 @@ export interface SessionUser {
 }
 
 /**
- * CONTRACT. Signatures of getCurrentUser, requireUser and
- * getServiceContext are fixed.
- *
- * Real authorization happens here (proxy.ts only does an optimistic cookie check).
+ * Pages, actions and route handlers all go through getCurrentUser, requireUser and
+ * getServiceContext. Real authorization happens here (proxy.ts only does an optimistic cookie check).
  */
 
 export const DEFAULT_TIMEZONE = "Europe/Berlin";

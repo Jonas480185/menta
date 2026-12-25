@@ -1,6 +1,6 @@
 # MVP-Scope
 
-> Owner: Product Architecture. Legt fest, was für die Abnahme fertig sein **muss**, was bei Zeit dazukommt und was
+> Legt fest, was für die Abnahme fertig sein **muss**, was bei Zeit dazukommt und was
 > bewusst später kommt. Die Nummern `DoD n` verweisen auf [definition-of-done.md](./definition-of-done.md).
 
 ## Stufen

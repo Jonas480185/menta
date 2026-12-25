@@ -28,11 +28,6 @@ export function changeLabel(kg: number | null, days: number): string {
   return `${formatWeightDelta(kg)} in ${days}${NBSP}Tagen`;
 }
 
-/** "0,4 kg/Woche" (absolute). */
-export function formatWeeklyRate(kgPerWeek: number): string {
-  return `${formatNumber(Math.abs(kgPerWeek), { minFractionDigits: 1, maxFractionDigits: 1 })}${NBSP}kg/Woche`;
-}
-
 /** "Dezember 2026". */
 export function formatMonthYear(date: IsoDate): string {
   return formatDateLong(date, { weekday: false }).split(" ").slice(1).join(" ");

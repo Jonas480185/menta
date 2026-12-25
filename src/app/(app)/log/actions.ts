@@ -5,7 +5,6 @@ import { runAction } from "@/lib/result";
 import { getServiceContext } from "@/server/auth/context";
 import {
   addEntry,
-  copyEntries,
   deleteEntry,
   duplicateEntry,
   restoreEntry,
@@ -73,14 +72,6 @@ export async function duplicateEntryAction(id: string) {
   return runAction(async () => {
     await duplicateEntry(await getServiceContext(), id);
     refresh();
-  });
-}
-
-export async function copyEntriesAction(from: { date: string; mealId?: string }, to: { date: string; mealId?: string }) {
-  return runAction(async () => {
-    const n = await copyEntries(await getServiceContext(), from, to);
-    refresh();
-    return n;
   });
 }
 

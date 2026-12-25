@@ -40,8 +40,6 @@ export const calorieSourceEnum = pgEnum("calorie_source", [
  *
  * Invariant (enforced by the Macro Engine):
  *   calorieTarget ≈ proteinG*4 + carbsG*4 + fatG*9  (± rounding)
- *
- * Owner: Macro Engine + Calorie Engine.
  */
 export const goalProfiles = pgTable(
   "goal_profiles",

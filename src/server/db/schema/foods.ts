@@ -332,7 +332,6 @@ export const foodUsage = pgTable(
 /**
  * Cache for external provider calls (search queries and barcode lookups), including
  * negative results ("barcode not found") so we don't hammer upstream APIs.
- * Owner: Food Search / Barcode / Performance.
  */
 export const externalLookupCache = pgTable(
   "external_lookup_cache",

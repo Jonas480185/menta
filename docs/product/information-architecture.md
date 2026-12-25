@@ -1,6 +1,6 @@
 # Informationsarchitektur
 
-> Owner: Product Architecture. Routen sind verbindlich aus `docs/ARCHITECTURE.md §8`. Dieses Dokument legt fest, **was** auf
+> Routen sind verbindlich aus `docs/ARCHITECTURE.md §8`. Dieses Dokument legt fest, **was** auf
 > jedem Screen steht und **in welcher Rangfolge**. Das visuelle „Wie“ kommt aus `docs/design/**`.
 > Hierarchie: **P** = primär (eine Sache, sofort sichtbar) · **S** = sekundär · **T** = tertiär.
 

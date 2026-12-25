@@ -1,6 +1,6 @@
 # Markenidentität: Menta
 
-> Owner: Brand Identity. Verbindlich für Logo-Nutzung, Markenfarben, Bildsprache und das Mascot-Briefing.
+> Verbindlich für Logo-Nutzung, Markenfarben, Bildsprache und das Mascot-Briefing.
 > UI-Tokens (Farbskalen, Radii, Typo-Scale) gehören Design System (`src/app/globals.css`, `docs/design/**`).
 > Milos finale Gestaltung gehört Mascot Design (`docs/brand/mascot.md`, `src/components/mascot/milo*.tsx`).
 > Konstanten für Code: `src/content/brand.ts` (`BRAND`, `BRAND_ASSETS`).

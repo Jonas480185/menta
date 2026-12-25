@@ -8,13 +8,11 @@ import type { Db } from "../../../src/server/db/create";
 import type { SeedStep } from "./types";
 
 /**
- * PLUG-IN POINT for Food Data Import (Food Data Sources & Import).
- *
- * Contract: `scripts/food/seed-foods.ts` exports
+ * Imports the food catalogue through `scripts/food/seed-foods.ts`, which exports
  *   export async function seedFoods(db: Db): Promise<{ inserted?: number; updated?: number } | void>
- * It must be idempotent (upsert on foods (source, source_id), servings replaced per food).
+ * and must be idempotent (upsert on foods (source, source_id), servings replaced per food).
  *
- * Loaded dynamically so this framework works before that file exists (step is skipped).
+ * Loaded dynamically, so the seed runner also works without the food import (the step is skipped).
  */
 export const FOOD_SEED_MODULE = path.join(
   process.cwd(),

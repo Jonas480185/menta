@@ -22,7 +22,6 @@ import { recipes } from "./recipes";
  * User-configurable meal slots (Meal). Defaults created at signup:
  * Frühstück, Mittagessen, Abendessen, Snacks.
  * Slots are archived, never hard-deleted, so historic entries stay intact.
- * Owner: Meal Logging, configured via Settings.
  */
 export const meals = pgTable(
   "meals",
@@ -58,8 +57,6 @@ export const meals = pgTable(
  * amount changes). Rationale: foods from external providers get refreshed and user foods
  * can be edited: historic diaries must not silently change. Daily totals are aggregated
  * from these rows on read (see Daily Nutrition Engine) and are never stored separately.
- *
- * Owner: Meal Logging.
  */
 export const mealEntries = pgTable(
   "meal_entries",

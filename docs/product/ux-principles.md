@@ -1,6 +1,6 @@
 # UX-Prinzipien
 
-> Owner: Product Architecture. Verbindlich für alle UI-Bereiche.
+> Verbindlich für alle UI-Bereiche.
 > Visuelle Tokens und Komponenten: `docs/design/**`. Ton und Marke: `docs/brand/**`, Milo: `docs/brand/mascot.md`.
 > Jede Regel ist prüfbar formuliert. Bei Konflikt gilt die Prioritätenliste im [README](./README.md).
 

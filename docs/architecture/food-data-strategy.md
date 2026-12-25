@@ -1,6 +1,6 @@
 # Food-Daten: Quellen, Import-Pipeline, Qualität
 
-> Owner: Food Data Import (Food Data Sources & Import) · Stand: 2026-09-26
+> Stand: 2026-09-26
 > Code: `src/domain/food/**` (Barcode, Einheiten, Validierung, Refresh), `src/server/food/{providers,normalize,import}/**`,
 > `src/server/food/persist.ts`, `scripts/food/**`, Daten: `data/curated/`, `data/seed/`.
 

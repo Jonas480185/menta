@@ -1,6 +1,6 @@
 # Aktivität, Schritte & Wasser: Datenmodell, Kalorienlogik, Integrationen
 
-Owner: Activity & Water. Code: `src/domain/activity`, `src/server/services/{activity,water}`, `src/server/integrations`,
+Code: `src/domain/activity`, `src/server/services/{activity,water}`, `src/server/integrations`,
 UI unter `src/app/(app)/activity` und `src/components/{activity,water}`.
 
 ## 1. Datenmodell (bestehendes Schema, keine Migration)
@@ -70,7 +70,7 @@ ActivityProvider (types.ts)          registry.ts                     import.ts
 Gemeinsame Bausteine für die Cloud-Anbieter (Garmin, Fitbit):
 
 1. Tabelle `user_integrations(user_id, provider, external_user_id, access_token (verschlüsselt), refresh_token,
-expires_at, scopes, last_synced_at)`: Schema-Änderung, Aufgabe für den Lead.
+expires_at, scopes, last_synced_at)`: Schema-Änderung.
 2. Einstellungen „Datenquellen“: Liste aus `listActivityProviders(ctx)`, Button „Verbinden“ startet OAuth,
    Callback speichert Tokens; „Trennen“ löscht Tokens (importierte Zeilen bleiben, optional löschbar).
 3. Sync: Webhook oder periodischer Job ruft `syncActivityProvider(ctx, id, { from, to })` für die letzten

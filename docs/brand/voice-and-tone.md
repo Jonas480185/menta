@@ -2,7 +2,7 @@
 
 > Verbindlich für alle UI-Texte, Milo-Nachrichten, Fehlermeldungen, Benachrichtigungen und E-Mails.
 > UI-Sprache ist **Deutsch**. Englische Varianten nur, wo ausdrücklich angegeben.
-> Owner: Brand Identity. 
+> 
 
 ## 1. Kurzfassung (für alle, die nur 60 Sekunden haben)
 

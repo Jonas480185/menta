@@ -1,6 +1,6 @@
-# Technische Architektur: Referenz für alle Agents
+# Technische Architektur
 
-> Owner: Technical Architecture. Ergänzt die verbindlichen Architekturentscheidungen in
+> Ergänzt die verbindlichen Architekturentscheidungen in
 > [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md), widerspricht ihnen nicht. Bei Konflikten gilt ARCHITECTURE.md.
 > Datenmodell: [`database.md`](./database.md) · Food-Daten: [`food-data-strategy.md`](./food-data-strategy.md).
 

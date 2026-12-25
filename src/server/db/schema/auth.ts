@@ -2,7 +2,7 @@ import { boolean, index, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 
 /**
  * Auth tables in the shape expected by better-auth's Drizzle adapter.
- * Owner: Auth. IDs are text because better-auth generates them.
+ * IDs are text because better-auth generates them.
  */
 export const user = pgTable("user", {
   id: text("id").primaryKey(),

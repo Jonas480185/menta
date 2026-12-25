@@ -1,4 +1,4 @@
-# Architektur: Lead Decisions (Foundation)
+# Architektur: Entscheidungen
 
 > Dieses Dokument hält die **verbindlichen** Architekturentscheidungen fest.
 > Detaildokumente liegen unter `docs/architecture/`, `docs/product/`, `docs/design/`, `docs/brand/`.

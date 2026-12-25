@@ -1,6 +1,6 @@
 # User Journeys
 
-> Owner: Product Architecture. Jede Journey: Einstieg → Schritte (mit Tap-Zählung) → Zielzeit → Edge Cases & Empty States.
+> Jede Journey: Einstieg → Schritte (mit Tap-Zählung) → Zielzeit → Edge Cases & Empty States.
 > **Tap-Zählung:** jeder Tap/Klick zählt, Tippen in ein Textfeld zählt nicht als Tap, Tastatur-„Enter“ zählt
 > nicht. Start ist immer „App ist offen auf dem genannten Screen“. Zielzeiten gelten für einen geübten Nutzer auf
 > einem Mittelklasse-Smartphone. Beispielwerte: Referenz-Nutzer aus [README](./README.md).

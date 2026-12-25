@@ -17,7 +17,7 @@ import {
 import { timestamps } from "./_shared";
 import { user } from "./auth";
 
-/** WeightEntry: one per user per day. Owner: Weight Tracking. */
+/** WeightEntry: one per user per day. */
 export const weightEntries = pgTable(
   "weight_entries",
   {
@@ -60,7 +60,7 @@ export const activitySourceEnum = pgEnum("activity_source", [
   "other",
 ]);
 
-/** Activity. Owner: Activity & Water (Activity Layer). */
+/** Activity. */
 export const activities = pgTable(
   "activities",
   {
@@ -97,7 +97,7 @@ export const activities = pgTable(
   ],
 );
 
-/** WaterEntry. Owner: Activity & Water. */
+/** WaterEntry. */
 export const waterEntries = pgTable(
   "water_entries",
   {
@@ -118,7 +118,7 @@ export const waterEntries = pgTable(
   ],
 );
 
-/** Unlocked achievements. Streaks/consistency are computed, not stored. Owner: Gamification. */
+/** Unlocked achievements. Streaks/consistency are computed, not stored. */
 export const userAchievements = pgTable(
   "user_achievements",
   {
@@ -134,7 +134,7 @@ export const userAchievements = pgTable(
   (t) => [primaryKey({ columns: [t.userId, t.achievementKey] })],
 );
 
-/** Mascot interaction log: avoids repeating messages, records dismissals. Owner: Mascot Engine. */
+/** Mascot interaction log: avoids repeating messages, records dismissals. */
 export const mascotInteractions = pgTable(
   "mascot_interactions",
   {

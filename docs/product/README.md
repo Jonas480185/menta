@@ -1,6 +1,6 @@
 # Produktarchitektur
 
-> Owner: Product Architecture. Verbindliche Produkt-Spezifikation für alle UI-Bereiche
+> Verbindliche Produkt-Spezifikation für alle UI-Bereiche
 > und die Abnahme. Technische Entscheidungen stehen in `docs/ARCHITECTURE.md`: bei Widerspruch
 > gilt ARCHITECTURE.md, und der Widerspruch wird geklärt.
 >

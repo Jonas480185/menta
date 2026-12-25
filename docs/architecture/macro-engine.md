@@ -1,6 +1,6 @@
 # Macro Engine & Zielprofile
 
-Owner: Macro Engine. Code: `src/domain/macros/**` (reine Logik, Client + Server nutzbar) und
+Code: `src/domain/macros/**` (reine Logik, Client + Server nutzbar) und
 `src/server/services/goals/**` (Service-Schicht, DB). Schema: `goal_profiles`, `daily_nutrition`
 in `src/server/db/schema/goals.ts`.
 
