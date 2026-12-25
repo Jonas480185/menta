@@ -1,4 +1,4 @@
-import { bandLabels, computeDayBand } from "@/domain/day-band";
+import { bandNames, computeDayBand } from "@/domain/day-band";
 import { EXAMPLE_DAY } from "@/domain/day-band/example";
 import { formatNumber } from "@/lib/format";
 import { DEMO_LOGIN_PATH } from "./redirects";
@@ -46,28 +46,21 @@ const NARROWEST_TIER = 1;
 /** The Tagesband in static HTML: the app's stylesheet and components are not available here. */
 function exampleDay(): string {
   const geometry = computeDayBand({ meals: EXAMPLE_DAY.meals, targetKcal: EXAMPLE_DAY.targetKcal });
-  // As in the app: names in every segment, or calories and a legend that names all meals.
-  const labels = bandLabels(
+  // As in the app: names in every segment, or numbers and a legend that names all meals.
+  const tier = bandNames(
     geometry.segments.map((s) => ({ share: s.width, name: s.label, value: formatNumber(s.kcal) })),
   );
-  const fits = (tier: number | null) => tier !== null && tier <= NARROWEST_TIER;
-  const named = fits(labels.names);
-  const parts = geometry.segments.map((s, i) => ({ ...s, shade: `s${(i % 2) + 1}` }));
-  const segments = parts
-    .map((s) => {
-      const kcal = formatNumber(s.kcal);
-      const text = named
-        ? `<span><b>${s.label}</b>${kcal}</span>`
-        : fits(labels.values)
-          ? `<b>${kcal}</b>`
-          : "";
-      return `<div class="${s.shade}" style="width:${(s.width * 100).toFixed(2)}%">${text}</div>`;
+  const named = tier !== null && tier <= NARROWEST_TIER;
+  const segments = geometry.segments
+    .map((s, i) => {
+      const text = named ? `<span><b>${s.label}</b>${formatNumber(s.kcal)}</span>` : `<b>${s.no}</b>`;
+      return `<div class="s${(i % 2) + 1}" style="width:${(s.width * 100).toFixed(2)}%">${text}</div>`;
     })
     .join("");
   const legend = named
     ? ""
-    : parts
-        .map((s) => `<li><span class="key ${s.shade}"></span>${s.label} <b>${formatNumber(s.kcal)}</b></li>`)
+    : geometry.segments
+        .map((s) => `<li><span class="key">${s.no}</span>${s.label} <b>${formatNumber(s.kcal)}</b></li>`)
         .join("");
   return `<figure>
 <figcaption>Ein Beispieltag</figcaption>
@@ -99,7 +92,7 @@ figcaption{font-size:.875rem;color:var(--muted)}
 ul{display:flex;flex-wrap:wrap;gap:.25rem 1rem;list-style:none;margin-top:.625rem;font-size:.75rem;color:var(--muted)}
 li{display:flex;align-items:center;gap:.375rem}
 li b{color:var(--fg)}
-.key{width:.75rem;height:.75rem;border-radius:.25rem}
+.key{min-width:1rem;border-radius:.25rem;background:var(--free);color:var(--fg);font-weight:600;text-align:center}
 .axis{display:flex;justify-content:space-between;margin-top:.625rem;font-size:.75rem}
 .note{margin-bottom:1rem}
 button{font:inherit;font-weight:600;width:100%;min-height:52px;border:0;border-radius:.75rem;background:var(--b1);color:#0b0f0e;cursor:pointer}

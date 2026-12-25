@@ -66,7 +66,7 @@ describe("Tagesband", () => {
     expect(text(container)).toContain("1.179 gegessen");
   });
 
-  it("names all meals in one legend as soon as one name does not fit", () => {
+  it("keys segments and legend by number as soon as one name does not fit", () => {
     const geometry = computeDayBand({
       meals: [...meals, { id: "s", label: "Snacks", kcal: 2 }],
       targetKcal: 2200,
@@ -74,10 +74,12 @@ describe("Tagesband", () => {
     const { container } = render(<Tagesband geometry={geometry} />);
     const legend = container.querySelector('[data-slot="tagesband-legend"]')!;
     expect([...legend.querySelectorAll("li")].map(text)).toEqual([
-      "Frühstück490",
-      "Mittagessen689",
-      "Snacks2",
+      "1Frühstück490",
+      "2Mittagessen689",
+      "3Snacks2",
     ]);
+    const keys = [...container.querySelectorAll('[data-slot="tagesband-key"]')];
+    expect(keys.map(text)).toEqual(["1", "2", "3"]);
     // Never a name in one segment and a bare number in the next.
     const names = [...container.querySelectorAll('[data-slot="tagesband-name"]')];
     expect(new Set(names.map((n) => n.className)).size).toBeLessThanOrEqual(1);

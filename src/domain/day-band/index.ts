@@ -1,4 +1,4 @@
-export { BAND_WIDTH_TIERS, bandLabels, segmentLabel, type BandLabels } from "./labels";
+export { BAND_WIDTH_TIERS, bandNames, segmentLabel } from "./labels";
 
 /**
  * Geometry of the "Tagesband": one horizontal band is the calorie budget of a day, each meal is a
@@ -13,6 +13,8 @@ export interface DayBandPart {
   id: string;
   label: string;
   kcal: number;
+  /** Number of the meal where several bands share one key; by default the position in the band. */
+  no?: number;
 }
 
 export interface DayBandInput {
@@ -27,6 +29,7 @@ export interface DayBandInput {
 }
 
 export interface DayBandSegment extends DayBandPart {
+  no: number;
   /** Left edge. */
   start: number;
   width: number;
@@ -127,6 +130,7 @@ export function computeDayBand({
       id: m.id,
       label: m.label,
       kcal: m.kcal,
+      no: m.no ?? i + 1,
       start: piece.start,
       width: piece.width,
       within: inBudget,

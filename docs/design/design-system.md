@@ -90,13 +90,15 @@ Behaviour to rely on:
 - Activity extends the band: hatched zone, dashed base target, axis "Ziel 2.200 + 488 Aktivität".
 - Every segment is at least 7 % wide (`minShare`, about 24 px on a phone) so it reads as a block,
   not a divider. On a full day (97 % or more) a leftover too small for that is not drawn.
-- Labels are decided for the band as a whole: name and calories in every segment, or only calories
-  in every segment (or nothing), never a mix. Names are never abbreviated. `bandLabels` decides from
-  the shares and estimated text widths; container queries apply it at the actual band width, in whole
-  pixels (350 px is the band on a 390 px phone).
+- Labels are decided for the band as a whole: name and calories in every segment, or the meal number
+  in every segment, never a mix. Names are never abbreviated. `bandNames` decides from the shares and
+  estimated text widths; container queries apply it at the actual band width, in whole pixels (350 px
+  is the band on a 390 px phone).
 - When not every name fits, a legend directly under the band names all meals in the order of the day:
-  a swatch in the segment's exact colour, then name and calories. Entries link like their segment
-  with a 44 px target that adds no space between wrapped rows.
+  the segment's number, then name and calories. There are no colour swatches: the band alternates two
+  shades only to separate neighbours, so a colour cannot identify a meal. Entries link like their
+  segment with a 44 px target that adds no space between wrapped rows.
+- The bands of the weekly review share one numbering (`mealKey`), named once under the seven days.
 - A pending amount (`pendingId`) is hatched with light stripes and has a dashed edge.
 - The target mark appears only when something continues past it (over target, or activity budget).
   Otherwise the end of the band is the target.

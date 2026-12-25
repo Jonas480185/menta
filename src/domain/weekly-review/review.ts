@@ -236,6 +236,9 @@ export function buildWeeklyReview(input: WeeklyReviewInput): WeeklyReview {
     isRunning: today >= weekStart && today <= weekEnd,
     days,
     mealSplit,
+    mealKey: input.meals
+      .filter((m) => days.some((d) => d.meals.some((x) => x.mealId === m.id)))
+      .map((m) => ({ mealId: m.id, name: m.name })),
     topByKcal: topBy(foods, (f) => f.kcal),
     findings,
     findingsNote:

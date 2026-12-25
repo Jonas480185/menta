@@ -4,14 +4,22 @@ import { Tagesband } from "@/components/day-band";
 import { ruledList, textLink } from "@/components/ui/tokens";
 import { computeDayBand } from "@/domain/day-band";
 import { scaleDayBar } from "@/domain/progress";
-import type { ReviewDay } from "@/domain/weekly-review";
+import type { ReviewDay, WeeklyReview } from "@/domain/weekly-review";
 import { formatDateLong, formatKcal, formatNumber, formatWeekdayShort } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const percent = (share: number) => `${share * 100}%`;
 
 /** The day's band on the week's common scale. Decorative: the row says the same in words. */
-function DayBar({ day, scaleKcal }: { day: ReviewDay; scaleKcal: number }) {
+function DayBar({
+  day,
+  scaleKcal,
+  numberOf,
+}: {
+  day: ReviewDay;
+  scaleKcal: number;
+  numberOf: (mealId: string) => number;
+}) {
   const bar = scaleDayBar(
     day.meals.map((m) => ({ id: m.mealId, kcal: m.kcal })),
     day.budgetKcal,
@@ -46,6 +54,12 @@ function DayBar({ day, scaleKcal }: { day: ReviewDay; scaleKcal: number }) {
               style={{ left: percent(segment.within) }}
             />
           )}
+          {/* About 14 px on a phone, the least a digit needs. */}
+          {segment.width >= 0.07 && (
+            <span className="relative flex h-full items-center justify-center text-caption font-semibold text-band-ink tabular">
+              {numberOf(segment.id)}
+            </span>
+          )}
         </span>
       ))}
       {empty && (day.state === "empty" || day.state === "running") && (
@@ -76,7 +90,8 @@ function dayInWords(day: ReviewDay): string {
  * Seven days as bands on one scale. A day with entries opens into its full Tagesband, where every
  * meal is named.
  */
-export function WeekDays({ days }: { days: ReviewDay[] }) {
+export function WeekDays({ days, mealKey }: { days: ReviewDay[]; mealKey: WeeklyReview["mealKey"] }) {
+  const numberOf = (mealId: string) => mealKey.findIndex((m) => m.mealId === mealId) + 1;
   const scale = Math.max(1, ...days.map((d) => Math.max(d.kcal, d.budgetKcal ?? 0)));
   const row = "flex min-h-12 items-center gap-3 py-2";
 
@@ -91,7 +106,7 @@ export function WeekDays({ days }: { days: ReviewDay[] }) {
               </span>
               <span className="tabular">{Number(day.date.slice(8))}.</span>
             </span>
-            <DayBar day={day} scaleKcal={scale} />
+            <DayBar day={day} scaleKcal={scale} numberOf={numberOf} />
             <span
               aria-hidden
               className="w-12 shrink-0 text-right text-body-sm font-semibold text-foreground tabular"
@@ -111,7 +126,12 @@ export function WeekDays({ days }: { days: ReviewDay[] }) {
           );
         }
         const geometry = computeDayBand({
-          meals: day.meals.map((m) => ({ id: m.mealId, label: m.name, kcal: m.kcal })),
+          meals: day.meals.map((m) => ({
+            id: m.mealId,
+            label: m.name,
+            kcal: m.kcal,
+            no: numberOf(m.mealId),
+          })),
           targetKcal: day.targetKcal,
           activityKcal: day.activityKcal,
         });

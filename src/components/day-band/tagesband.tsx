@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { bandLabels, type BandLabels, type DayBandGeometry, type DayBandSegment } from "@/domain/day-band";
+import { bandNames, type DayBandGeometry, type DayBandSegment } from "@/domain/day-band";
 import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -68,7 +68,7 @@ export function Tagesband({
   className,
 }: TagesbandProps) {
   const { segments, mark, activityStart, status } = geometry;
-  const labels = bandLabels(
+  const names = bandNames(
     segments.map((s) => ({
       share: s.width,
       name: s.label,
@@ -126,7 +126,7 @@ export function Tagesband({
               >
                 <Segment
                   segment={segment}
-                  labels={labels}
+                  names={names}
                   alt={index % 2 === 1}
                   pending={segment.id === pendingId}
                   href={hrefFor?.(segment.id)}
@@ -159,13 +159,13 @@ export function Tagesband({
         )}
       </div>
 
-      <BandLegend segments={segments} namesFrom={labels.names} pendingId={pendingId} hrefFor={hrefFor} />
+      <BandLegend segments={segments} namesFrom={names} hrefFor={hrefFor} />
       <BandAxis geometry={geometry} showEaten={eatenOnAxis} eatenLabel={eatenLabel} />
     </div>
   );
 }
 
-/** The segment's colour, including the part past the target. Band and legend swatch share it. */
+/** The segment's colour, including the part past the target. */
 function SegmentFill({ within, alt, pending }: { within: number; alt: boolean; pending: boolean }) {
   return (
     <>
@@ -193,18 +193,17 @@ function SegmentFill({ within, alt, pending }: { within: number; alt: boolean; p
 
 function Segment({
   segment,
-  labels,
+  names,
   alt,
   pending,
   href,
 }: {
   segment: DayBandSegment;
-  labels: BandLabels;
+  names: number | null;
   alt: boolean;
   pending: boolean;
   href?: string;
 }) {
-  const { names, values } = labels;
   const text = cn("text-caption leading-[1.3] whitespace-nowrap @min-[640px]/band:text-body-sm");
   const content = (
     <>
@@ -222,12 +221,12 @@ function Segment({
             <span className="block tabular">{formatNumber(segment.kcal)}</span>
           </span>
         )}
-        {names !== 0 && values !== null && (
+        {names !== 0 && (
           <span
-            data-slot="tagesband-value"
-            className={cn("text-center font-semibold tabular", text, showFrom(values), hideFrom(names))}
+            data-slot="tagesband-key"
+            className={cn("text-center font-semibold tabular", text, hideFrom(names))}
           >
-            {formatNumber(segment.kcal)}
+            {segment.no}
           </span>
         )}
       </span>
@@ -253,19 +252,17 @@ function Segment({
 }
 
 /**
- * Names all meals in the order of the day whenever the band cannot name them all itself. It repeats
- * the segment links (which carry the accessible names) as a comfortable touch target, so it stays
- * out of the tab order.
+ * Names all meals in the order of the day whenever the band cannot name them all itself, each under
+ * the number its segment shows. It repeats the segment links (which carry the accessible names) as a
+ * comfortable touch target, so it stays out of the tab order.
  */
 function BandLegend({
   segments,
   namesFrom,
-  pendingId,
   hrefFor,
 }: {
   segments: DayBandSegment[];
   namesFrom: number | null;
-  pendingId?: string;
   hrefFor?: (id: string) => string;
 }) {
   if (namesFrom === 0 || segments.length === 0) return null;
@@ -275,11 +272,11 @@ function BandLegend({
       data-slot="tagesband-legend"
       className={cn("mt-2.5 flex flex-wrap gap-x-4 gap-y-1", hideFrom(namesFrom))}
     >
-      {segments.map((segment, index) => {
+      {segments.map((segment) => {
         const text = (
           <>
-            <span className="relative size-3 shrink-0 overflow-hidden rounded-xs">
-              <SegmentFill within={segment.within} alt={index % 2 === 1} pending={segment.id === pendingId} />
+            <span className="flex h-4 min-w-4 shrink-0 items-center justify-center rounded-xs bg-secondary px-1 font-semibold text-foreground tabular">
+              {segment.no}
             </span>
             <span className="min-w-0 wrap-anywhere text-muted-foreground">{segment.label}</span>
             <span className="font-semibold text-foreground tabular">{formatNumber(segment.kcal)}</span>

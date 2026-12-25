@@ -1,8 +1,8 @@
 /**
  * What the segments of the Tagesband can carry. The decision is made for the whole band: names in
- * every segment, or calories in every segment (or nothing) with all meals named in a legend. Mixing
- * both reads like a rendering error. Names are never abbreviated, and both sides are decided from the
- * same numbers, so server and client agree without measuring text.
+ * every segment, or numbers keyed to a legend. Mixing both reads like a rendering error. Names are
+ * never abbreviated, and both sides are decided from the same numbers, so server and client agree
+ * without measuring text.
  */
 
 /** Band widths (px) the label decision is made for; 350 is the band on a 390 px phone. */
@@ -40,20 +40,13 @@ export function segmentLabel(share: number, name: string, value: string, inset =
   return tier === -1 ? null : tier;
 }
 
-export interface BandLabels {
-  /** From this tier on every segment shows name and calories, and no legend is needed. */
-  names: number | null;
-  /** Below that: from this tier on every segment shows its calories. */
-  values: number | null;
-}
-
-export function bandLabels(
+/**
+ * From which tier on every segment can show name and calories. Below that the segments carry their
+ * meal number and a legend names them: colour alone cannot tell two meals apart.
+ */
+export function bandNames(
   segments: readonly { share: number; name: string; value: string; inset?: number }[],
-): BandLabels {
-  const widest = (tiers: (number | null)[]) =>
-    tiers.some((t) => t === null) ? null : Math.max(0, ...(tiers as number[]));
-  return {
-    names: widest(segments.map((s) => segmentLabel(s.share, s.name, s.value, s.inset))),
-    values: widest(segments.map((s) => segmentLabel(s.share, "", s.value, s.inset))),
-  };
+): number | null {
+  const tiers = segments.map((s) => segmentLabel(s.share, s.name, s.value, s.inset));
+  return tiers.some((t) => t === null) ? null : Math.max(0, ...(tiers as number[]));
 }

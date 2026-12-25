@@ -178,6 +178,8 @@ export interface WeeklyReview {
   comparison: ReviewComparison | null;
   /** Average kcal per meal over the logged days, with its share of the average day. */
   mealSplit: (ReviewMealShare & { share: number })[];
+  /** The meals that occur in this week, in meal order: the numbering of all its bands. */
+  mealKey: { mealId: string; name: string }[];
   weight: ReviewWeight | null;
   topByKcal: ReviewFood[];
   topByProtein: ReviewFood[];

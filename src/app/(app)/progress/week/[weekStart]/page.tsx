@@ -67,11 +67,10 @@ export default async function WeekPage({ params }: PageProps<"/progress/week/[we
             <NothingLogged isRunning={review.isRunning} current={current} />
           )}
           <div className="flex flex-col gap-2">
-            <WeekDays key={review.weekStart} days={review.days} />
+            <WeekDays key={review.weekStart} days={review.days} mealKey={review.mealKey} />
             {hasEntries && (
               <p className="text-caption text-pretty text-muted-foreground">
-                Abschnitte sind deine Mahlzeiten in Tagesreihenfolge, der Strich ist das Tagesziel. Ein Tag
-                zeigt beim Öffnen die Namen.
+                {review.mealKey.map((m, i) => `${i + 1} ${m.name}`).join(", ")}. Der Strich ist das Tagesziel.
               </p>
             )}
           </div>
@@ -296,7 +295,12 @@ function AverageDay({ review }: { review: WeeklyReview }) {
   if (review.mealSplit.length === 0) return null;
   const geometry = computeDayBand({
     // Unrounded, so that the band adds up to the same average as the number above it.
-    meals: review.mealSplit.map((m) => ({ id: m.mealId, label: m.name, kcal: m.kcal })),
+    meals: review.mealSplit.map((m) => ({
+      id: m.mealId,
+      label: m.name,
+      kcal: m.kcal,
+      no: review.mealKey.findIndex((k) => k.mealId === m.mealId) + 1,
+    })),
     targetKcal: review.target ? Math.round(review.target.budgetKcal) : null,
   });
   return (
