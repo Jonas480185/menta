@@ -104,3 +104,54 @@ describe("meal logging", () => {
     ).rejects.toThrow(/Mahlzeit/);
   });
 });
+
+describe("search results", () => {
+  it("shows on history hits the portion the one tap add would log", async () => {
+    const ctx = await createTestUser(db);
+    const food = await createTestFood(db, {
+      name: "Wiederholjoghurt",
+      kcal: 60,
+      servings: [{ label: "1 Becher", unit: "package", grams: 150, amount: 1, isDefault: true }],
+    });
+    await addEntry(ctx, {
+      date: "2026-03-02",
+      mealId: ctx.mealIds.lunch,
+      foodId: food.id,
+      servingId: null,
+      quantity: 2.5,
+    });
+    const { items } = await searchFoods(ctx, "wiederholjoghurt", { includeExternal: false });
+    expect(items[0].repeat).toMatchObject({ grams: 250 });
+  });
+
+  it("merges rows that read the same and capitalises the name", async () => {
+    const ctx = await createTestUser(db);
+    for (const name of ["quarkspeise", "Quarkspeise", "Quarkspeise"]) {
+      await createTestFood(db, { source: "off", name, brandName: "Hofgut", kcal: 92.2 });
+    }
+    await createTestFood(db, { source: "off", name: "Quarkspeise", brandName: "Hofgut", kcal: 140 });
+    const { items } = await searchFoods(ctx, "quarkspeise", { includeExternal: false });
+    expect(items.map((i) => [i.name, Math.round(i.per100.kcal)]).sort()).toEqual([
+      ["Quarkspeise", 140],
+      ["Quarkspeise", 92],
+    ]);
+  });
+
+  it("puts the everyday basic food and own foods first", async () => {
+    const ctx = await createTestUser(db);
+    for (let i = 0; i < 4; i++) {
+      await createTestFood(db, { source: "off", name: "Milch", brandName: `Molkerei ${i}`, popularity: 900 });
+    }
+    await createTestFood(db, { name: "Fettarme Milch 1,5 %", kcal: 47 });
+    const own = await createTestFood(db, {
+      source: "user",
+      name: "Milch vom Hof",
+      ownerUserId: ctx.userId,
+      visibility: "private",
+    });
+    const { items } = await searchFoods(ctx, "milch", { includeExternal: false });
+    expect(items.slice(0, 2).map((i) => i.name)).toEqual(
+      expect.arrayContaining(["Fettarme Milch 1,5 %", own.name]),
+    );
+  });
+});

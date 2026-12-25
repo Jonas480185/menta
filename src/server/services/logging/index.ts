@@ -134,9 +134,22 @@ export async function updateEntry(
     if (servingId !== cur.servingId || quantity !== cur.quantity) {
       // A deleted serving leaves a null id behind; reading that as "100 g" would change the portion.
       const portionGone = servingId === null && cur.servingId === null && cur.servingGrams !== 100;
-      snap = cur.foodId && !portionGone
-        ? await buildSnapshot(tx, cur.foodId, servingId, quantity)
-        : scaleSnapshot(cur, quantity);
+      if (cur.foodId && !portionGone) {
+        const next = await buildSnapshot(tx, cur.foodId, servingId, quantity);
+        // The same weight written differently (a "100 g" portion comes back as plain grams) is not
+        // a new amount: take the portion's name, keep what was eaten.
+        snap =
+          Math.abs(next.grams - cur.grams) < 0.05
+            ? {
+                servingId: next.servingId,
+                servingLabel: next.servingLabel,
+                servingGrams: next.servingGrams,
+                quantity: next.quantity,
+              }
+            : next;
+      } else {
+        snap = scaleSnapshot(cur, quantity);
+      }
     }
     const [row] = await tx.db
       .update(mealEntries)

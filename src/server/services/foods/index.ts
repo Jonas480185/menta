@@ -8,6 +8,8 @@ import { getFoodDetails, getFoodDetailsByIds, upsertNormalizedFoods, foodKey } f
 import { OpenFoodFactsProvider } from "@/server/food/providers/open-food-facts";
 import type { FoodDetails, NormalizedFood } from "@/server/food/types";
 import { barcodeLookupVariants, normalizeBarcode } from "@/domain/food/barcode";
+import { displayName, mergeAlike } from "@/domain/food/listing";
+import { genericFoodFor } from "@/domain/quick-entry/generic";
 import { normalizeFoodText } from "@/domain/food/normalize";
 import { env } from "@/lib/env";
 import { notFound } from "@/lib/errors";
@@ -132,7 +134,7 @@ async function toListItems(
     return [
       {
         id,
-        name: r.name,
+        name: displayName(r.name),
         brandName: r.brandName,
         source: r.source,
         section: sectionOf(id),
@@ -176,6 +178,18 @@ export async function getQuickPicks(ctx: ServiceContext, limit = 8): Promise<Foo
   }
   const items = await toListItems(ctx.db, [...section.keys()], (id) => section.get(id)!);
   return withRepeatPortions(ctx, items);
+}
+
+const HISTORY_SECTIONS: ReadonlySet<FoodSection> = new Set(["recent", "frequent", "favorite"]);
+
+/** Rows with a one tap add have to show what it logs. */
+async function withHistoryPortions(ctx: ServiceContext, items: FoodListItem[]): Promise<FoodListItem[]> {
+  const repeated = await withRepeatPortions(
+    ctx,
+    items.filter((i) => HISTORY_SECTIONS.has(i.section)),
+  );
+  const byId = new Map(repeated.map((i) => [i.id, i]));
+  return items.map((i) => byId.get(i.id) ?? i);
 }
 
 async function withRepeatPortions(ctx: ServiceContext, items: FoodListItem[]): Promise<FoodListItem[]> {
@@ -255,6 +269,20 @@ export async function searchFoods(
     .sort((a, b) => Number(b.score) - Number(a.score))
     .filter((r, i, all) => all.findIndex((x) => x.id === r.id) === i);
 
+  // An everyday word ("Milch") means a curated basic food, which popular products can crowd out.
+  const generic = genericFoodFor(q);
+  const basic = generic
+    ? await ctx.db
+        .select({ id: foods.id })
+        .from(foods)
+        .where(and(eq(foods.source, "curated"), eq(foods.name, generic.name), eq(foods.isArchived, false)))
+        .limit(1)
+    : [];
+  const basicId = basic[0]?.id;
+  if (basicId && !rows.some((r) => r.id === basicId)) {
+    rows.push({ id: basicId, name: generic!.name, source: "curated", owner_user_id: null } as (typeof rows)[number]);
+  }
+
   const ids = rows.map((r) => r.id);
   const usage = ids.length
     ? await ctx.db
@@ -284,21 +312,30 @@ export async function searchFoods(
   const groupRank: Record<FoodSection, number> = { recent: 1, frequent: 2, favorite: 3, own: 4, database: 5, external: 6 };
   // German curated rows beat their English USDA twins; suspect data sinks.
   const penalty = (r: (typeof rows)[number]) =>
-    (r.source === "usda" ? 0.5 : 0) + (r.data_quality === "suspect" ? 1 : 0);
+    (r.source === "usda" ? 0.5 : 0) + (r.source === "off" ? 0.2 : 0) + (r.data_quality === "suspect" ? 1 : 0);
   // Tier 0: own history (recent/frequent/favorite) whose name starts with the query, re-logging
-  // must be instant. Tier 1: up to 3 exact name matches. Tier 2: everything else by group/score.
+  // must be instant. Tier 1: the everyday basic food and the user's own foods. Tier 2: up to 3
+  // exact name matches. Tier 3: everything else by group/score.
   let exactSlots = 3;
   const ranked = rows
     .map((r, i) => {
       const name = normalizeFoodText(r.name);
       const group = groupRank[sectionOf(r)];
-      const tier = group <= 3 && name.startsWith(norm) ? 0 : name === norm && exactSlots-- > 0 ? 1 : 2;
+      const tier =
+        group <= 3 && name.startsWith(norm)
+          ? 0
+          : r.id === basicId || r.owner_user_id
+            ? 1
+            : name === norm && exactSlots-- > 0
+              ? 2
+              : 3;
       return { r, i, tier, group };
     })
-    .sort((a, b) => a.tier - b.tier || a.group - b.group || penalty(a.r) - penalty(b.r) || a.i - b.i)
-    .slice(0, limit);
+    .sort((a, b) => a.tier - b.tier || a.group - b.group || penalty(a.r) - penalty(b.r) || a.i - b.i);
   const sections = new Map(ranked.map(({ r }) => [r.id, sectionOf(r)]));
-  let items = await toListItems(ctx.db, ranked.map(({ r }) => r.id), (id) => sections.get(id)!);
+  let items = mergeAlike(
+    await toListItems(ctx.db, ranked.map(({ r }) => r.id), (id) => sections.get(id)!),
+  ).slice(0, limit);
 
   let external: SearchResult["external"] = "skipped";
   if (opts.includeExternal !== false && items.length < EXTERNAL_MIN_LOCAL) {
@@ -306,9 +343,9 @@ export async function searchFoods(
     external = res.status;
     const known = new Set(items.map((i) => i.id));
     const extra = await toListItems(ctx.db, res.ids.filter((id) => !known.has(id)), () => "external");
-    items = [...items, ...extra].slice(0, limit);
+    items = mergeAlike([...items, ...extra]).slice(0, limit);
   }
-  return { items, external };
+  return { items: await withHistoryPortions(ctx, items), external };
 }
 
 async function searchExternal(

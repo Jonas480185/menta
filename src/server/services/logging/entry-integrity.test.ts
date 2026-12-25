@@ -92,6 +92,25 @@ describe("entry snapshots", () => {
   });
 });
 
+describe("saving without changing the amount", () => {
+  it("keeps the snapshot of an entry stored as a 100 g portion", async () => {
+    const ctx = await createTestUser(db);
+    const food = await createTestFood(db, { kcal: 100 });
+    const base = food.servings.find((s) => s.grams === 100)!;
+    const entry = await addEntry(ctx, {
+      date: DATE, mealId: ctx.mealIds.breakfast, foodId: food.id, servingId: base.id, quantity: 1.5,
+    });
+    await db.update(foods).set({ kcal: 500 }).where(eq(foods.id, food.id));
+
+    // The form shows a "100 g" portion as plain grams and sends it back that way.
+    const moved = await updateEntry(ctx, entry.id, {
+      mealId: ctx.mealIds.lunch, servingId: null, quantity: 1.5, date: DATE,
+    });
+    expect(moved.kcal).toBe(150);
+    expect(moved.grams).toBe(150);
+  });
+});
+
 describe("repeating the last portion", () => {
   it("keeps a portion entered in grams instead of multiplying the default serving", async () => {
     const ctx = await createTestUser(db);
