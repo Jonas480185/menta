@@ -1,4 +1,5 @@
 import "server-only";
+import { displayBrand } from "@/domain/food/listing";
 import { and, eq, inArray, or } from "drizzle-orm";
 import type { RecipeNutrients } from "@/domain/recipes";
 import type { NutrientBasis } from "@/domain/nutrition/types";
@@ -37,7 +38,7 @@ export function toIngredientFoodOption(f: FoodWithServings): IngredientFoodOptio
   return {
     id: f.id,
     name: f.name,
-    brandName: f.brandName,
+    brandName: displayBrand(f.brandName),
     source: f.source,
     basis: f.nutrientBasis,
     densityGPerMl: f.densityGPerMl,

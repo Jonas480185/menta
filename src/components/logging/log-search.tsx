@@ -51,7 +51,6 @@ function facts(item: FoodListItem): string {
     portion && portion.label !== `100 ${item.basis}`
       ? `${portion.label}: ${formatKcal((item.per100.kcal * portion.grams) / 100)}`
       : null,
-    item.brandName,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -213,6 +212,7 @@ export function LogSearch({
                       key={item.id}
                       href={detailHref(item.id)}
                       name={item.name}
+                      brand={item.brandName}
                       meta={facts(item)}
                       action={
                         ADDABLE.has(item.section) && (

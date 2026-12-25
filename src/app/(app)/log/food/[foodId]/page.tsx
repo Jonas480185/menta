@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { displayBrand } from "@/domain/food/listing";
 import { and, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -59,7 +60,7 @@ export default async function LogFoodPage({ params, searchParams }: PageProps<"/
         food={{
           id: food.id,
           name: food.name,
-          brandName: food.brandName,
+          brandName: displayBrand(food.brandName),
           basis: food.nutrientBasis,
           per100: {
             kcal: food.nutrients.kcal,

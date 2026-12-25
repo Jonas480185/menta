@@ -13,6 +13,32 @@ export function displayName(name: string): string {
   return base.charAt(0).toLocaleUpperCase("de-DE") + base.slice(1);
 }
 
+/** Brands whose own spelling imports get wrong, keyed by normalised text. */
+const BRAND_SPELLING = new Map(
+  [
+    "ja!",
+    "REWE",
+    "REWE Bio",
+    "REWE Beste Wahl",
+    "Gut & Günstig",
+    "Gut Bio",
+    "K-Classic",
+    "Edeka Bio",
+    "dmBio",
+  ].map((brand) => [brandKey(brand), brand]),
+);
+
+/** "DM Bio" and "dmBio" are one brand, so spaces and punctuation do not count. */
+function brandKey(brand: string): string {
+  return normalizeFoodText(brand).replace(/[^\p{L}\p{N}]/gu, "");
+}
+
+/** One spelling per brand: "ja" reads like a yes, and "Rewe Bio" beside "REWE Bio" like two shops. */
+export function displayBrand(brand: string | null): string | null {
+  if (!brand) return null;
+  return BRAND_SPELLING.get(brandKey(brand)) ?? displayName(brand);
+}
+
 interface Listed {
   name: string;
   brandName: string | null;

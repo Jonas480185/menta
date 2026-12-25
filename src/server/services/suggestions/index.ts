@@ -1,4 +1,5 @@
 import "server-only";
+import { displayBrand } from "@/domain/food/listing";
 import { and, between, desc, eq, inArray, isNotNull, isNull, or } from "drizzle-orm";
 import {
   rankSuggestions,
@@ -177,7 +178,7 @@ async function loadCandidates(
     return {
       foodId: food.id,
       name: food.name,
-      brandName: food.brandName,
+      brandName: displayBrand(food.brandName),
       kind: food.source === "recipe" ? "recipe" : "food",
       basis: food.nutrientBasis,
       per100: { kcal: food.kcal, proteinG: food.proteinG, carbsG: food.carbsG, fatG: food.fatG },

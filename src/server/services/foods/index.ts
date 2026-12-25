@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, or, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, or, sql, asc } from "drizzle-orm";
 import { formatQuantityDe } from "@/domain/food/units";
 import type { ServiceContext } from "@/server/context";
 import type { DbOrTx } from "@/server/db/create";
@@ -8,7 +8,7 @@ import { getFoodDetails, getFoodDetailsByIds, upsertNormalizedFoods, foodKey } f
 import { OpenFoodFactsProvider } from "@/server/food/providers/open-food-facts";
 import type { FoodDetails, NormalizedFood } from "@/server/food/types";
 import { barcodeLookupVariants, normalizeBarcode } from "@/domain/food/barcode";
-import { displayName, mergeAlike } from "@/domain/food/listing";
+import { displayBrand, displayName, mergeAlike } from "@/domain/food/listing";
 import { genericFoodFor } from "@/domain/quick-entry/generic";
 import { normalizeFoodText } from "@/domain/food/normalize";
 import { env } from "@/lib/env";
@@ -145,7 +145,7 @@ async function toListItems(
       {
         id,
         name: displayName(r.name),
-        brandName: r.brandName,
+        brandName: displayBrand(r.brandName),
         source: r.source,
         section: sectionOf(id),
         per100: { kcal: r.kcal, proteinG: r.proteinG, carbsG: r.carbsG, fatG: r.fatG },
@@ -299,13 +299,14 @@ export async function searchFoods(
         .limit(1)
     : [];
   const basicId = basic[0]?.id;
-  if (basicId && !rows.some((r) => r.id === basicId)) {
-    rows.push({
-      id: basicId,
-      name: generic!.name,
-      source: "curated",
-      owner_user_id: null,
-    } as (typeof rows)[number]);
+  const norm = normalizeFoodText(q);
+  // The other staples of the word: "Vollmilch" for "milch". The text search matches word starts,
+  // so German compounds, which carry the word at their end, need their own look at the basics.
+  const compounds = await curatedCompounds(ctx.db, norm);
+  const staples = new Set([...(basicId ? [basicId] : []), ...compounds.map((c) => c.id)]);
+  for (const staple of [...(basicId ? [{ id: basicId, name: generic!.name }] : []), ...compounds]) {
+    if (rows.some((r) => r.id === staple.id)) continue;
+    rows.push({ ...staple, source: "curated", owner_user_id: null } as (typeof rows)[number]);
   }
 
   const ids = rows.map((r) => r.id);
@@ -323,7 +324,6 @@ export async function searchFoods(
     : [];
   const usageBy = new Map(usage.map((u) => [u.id, u]));
   const favSet = new Set(favs.map((f) => f.id));
-  const norm = normalizeFoodText(q);
   const weekAgo = Date.now() - 7 * DAY;
 
   const sectionOf = (r: (typeof rows)[number]): FoodSection => {
@@ -356,14 +356,21 @@ export async function searchFoods(
       const tier =
         group <= 3 && name.startsWith(norm)
           ? 0
-          : r.id === basicId || r.owner_user_id
+          : staples.has(r.id) || r.owner_user_id
             ? 1
             : name === norm && exactSlots-- > 0
               ? 2
               : 3;
       return { r, i, tier, group };
     })
-    .sort((a, b) => a.tier - b.tier || a.group - b.group || penalty(a.r) - penalty(b.r) || a.i - b.i);
+    .sort(
+      (a, b) =>
+        a.tier - b.tier ||
+        Number(b.r.id === basicId) - Number(a.r.id === basicId) ||
+        a.group - b.group ||
+        penalty(a.r) - penalty(b.r) ||
+        a.i - b.i,
+    );
   const sections = new Map(ranked.map(({ r }) => [r.id, sectionOf(r)]));
   let items = mergeAlike(
     await toListItems(
@@ -386,6 +393,27 @@ export async function searchFoods(
     items = mergeAlike([...items, ...extra]).slice(0, limit);
   }
   return { items: await withHistoryPortions(ctx, items), external };
+}
+
+/** Shorter words end too many unrelated ones ("ei" is in "Salbei"). */
+const MIN_COMPOUND_QUERY = 4;
+const MAX_COMPOUNDS = 3;
+
+/** Curated basics with a word that ends in the query, the most used first. */
+async function curatedCompounds(db: DbOrTx, norm: string): Promise<{ id: string; name: string }[]> {
+  if (norm.length < MIN_COMPOUND_QUERY || /[^\p{L}]/u.test(norm)) return [];
+  return db
+    .select({ id: foods.id, name: foods.name })
+    .from(foods)
+    .where(
+      and(
+        eq(foods.source, "curated"),
+        eq(foods.isArchived, false),
+        sql`${foods.nameNormalized} ~ ${`${norm}( |,|$)`}`,
+      ),
+    )
+    .orderBy(desc(foods.popularity), asc(foods.name))
+    .limit(MAX_COMPOUNDS);
 }
 
 async function searchExternal(

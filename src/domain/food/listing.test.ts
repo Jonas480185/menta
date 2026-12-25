@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { displayName, mergeAlike } from "./listing";
+import { displayBrand, displayName, mergeAlike } from "./listing";
 
 describe("displayName", () => {
   it.each([
@@ -10,6 +10,21 @@ describe("displayName", () => {
     ["H-Milch", "H-Milch"],
     ["Ei", "Ei"],
   ])("%s → %s", (raw, shown) => expect(displayName(raw)).toBe(shown));
+});
+
+describe("displayBrand", () => {
+  it.each([
+    ["ja", "ja!"],
+    ["Ja!", "ja!"],
+    ["Rewe Bio", "REWE Bio"],
+    ["rewe beste wahl", "REWE Beste Wahl"],
+    ["GUT & GÜNSTIG", "Gut & Günstig"],
+    ["K Classic", "K-Classic"],
+    ["milbona", "Milbona"],
+    ["dmBio", "dmBio"],
+  ])("%s → %s", (raw, shown) => expect(displayBrand(raw)).toBe(shown));
+
+  it("keeps a missing brand missing", () => expect(displayBrand(null)).toBeNull());
 });
 
 describe("mergeAlike", () => {

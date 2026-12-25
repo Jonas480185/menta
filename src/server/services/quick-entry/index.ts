@@ -5,6 +5,7 @@
  * German basics, then the full food search. The first two are loaded once for the whole list, so
  * the search only runs for items they cannot answer well (brands, unusual foods).
  */
+import { displayBrand } from "@/domain/food/listing";
 import { and, eq, inArray, isNotNull, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { computeEntryNutrients } from "@/domain/nutrition";
@@ -250,7 +251,7 @@ function toChoice(
     food: {
       id: food.id,
       name: food.name,
-      brandName: food.brandName,
+      brandName: displayBrand(food.brandName),
       source: food.source,
       basis: food.nutrientBasis,
       per100: { kcal: food.kcal, proteinG: food.proteinG, carbsG: food.carbsG, fatG: food.fatG },
@@ -384,7 +385,7 @@ export async function chooseForFood(
       ...food.nutrients,
       popularity: food.popularity ?? 0,
       densityGPerMl: food.densityGPerMl ?? null,
-      brandName: food.brandName ?? null,
+      brandName: displayBrand(food.brandName ?? null),
       inHistory: !!food.lastUsage || food.isFavorite,
       ...(food.lastUsage && { last: food.lastUsage }),
     },

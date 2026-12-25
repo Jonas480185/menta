@@ -1,4 +1,5 @@
 import "server-only";
+import { displayBrand } from "@/domain/food/listing";
 import { and, asc, between, eq, sql } from "drizzle-orm";
 import {
   computeRemaining,
@@ -164,7 +165,7 @@ export async function getDaySummary(ctx: ServiceContext, date: IsoDate): Promise
       recipeId: e.recipeId,
       servingId: e.servingId,
       foodName: e.foodName,
-      brandName: e.brandName,
+      brandName: displayBrand(e.brandName),
       servingLabel: e.servingLabel,
       servingGrams: e.servingGrams,
       quantity: e.quantity,
