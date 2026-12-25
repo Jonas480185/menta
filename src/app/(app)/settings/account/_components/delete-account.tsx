@@ -42,6 +42,9 @@ export function DeleteAccount() {
   const confirmation = useWatch({ control, name: "confirmation" }) ?? "";
   const confirmationMatches = confirmation.trim().toUpperCase() === DELETE_CONFIRMATION_WORD;
 
+  const password = useWatch({ control, name: "password" }) ?? "";
+  const ready = confirmationMatches && password !== "";
+
   const open = () => {
     reset(EMPTY);
     setFormError(null);
@@ -113,10 +116,11 @@ export function DeleteAccount() {
               Abbrechen
             </button>
             <SubmitButton
-              variant="destructive"
+              // Red only once it can act; until then it looks like any other unavailable button.
+              variant={ready ? "destructive" : "secondary"}
               pending={isSubmitting}
               pendingLabel="Wird gelöscht …"
-              disabled={!confirmationMatches}
+              disabled={!ready}
             >
               Endgültig löschen
             </SubmitButton>

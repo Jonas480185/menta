@@ -52,7 +52,7 @@ function show(initial: { servingId: string | null; quantity: number }, entryId?:
   );
 }
 
-const amount = () => (screen.getByRole("textbox", { name: "Menge" }) as HTMLInputElement).value;
+const amount = () => (screen.getByRole("textbox", { name: /^(Menge|Anzahl)$/ }) as HTMLInputElement).value;
 
 describe("LogFoodForm", () => {
   it("shows a last amount in plain grams as grams and stores it per 100 g", async () => {

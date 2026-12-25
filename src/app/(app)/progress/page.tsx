@@ -233,7 +233,7 @@ function Weight({ trend, from }: { trend: WeightTrend; from: IsoDate }) {
               <WeightTrendChart
                 points={trend.points}
                 goalKg={trend.goal?.targetKg ?? null}
-                height={40}
+                height={56}
                 compact
               />
               {/* The two ends of the line, labelled directly. */}

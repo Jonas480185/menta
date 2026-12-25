@@ -5,7 +5,7 @@ import { useRef } from "react";
 import { NumberInput } from "@/components/ui/number-input";
 import { cn } from "@/lib/utils";
 
-import { amountToGrams, type Serving } from "./portion";
+import { amountToGrams, servingUnit, type Serving } from "./portion";
 
 /** Which portion, and how many of it. */
 export function PortionPicker({
@@ -71,14 +71,14 @@ export function PortionPicker({
         ))}
       </div>
       <NumberInput
-        aria-label="Menge"
+        aria-label={serving ? "Anzahl" : "Menge"}
         value={amount}
         onValueChange={(value) => onChange({ servingId, amount: value })}
         min={0.01}
         max={10000}
         step={servingId ? 0.5 : 10}
         decimals={2}
-        unit={servingId ? "×" : basis}
+        unit={serving ? servingUnit(serving.label) : basis}
       />
     </div>
   );

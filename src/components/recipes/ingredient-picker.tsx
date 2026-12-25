@@ -1,5 +1,6 @@
 "use client";
 
+import { servingUnit } from "@/components/logging/portion";
 import { ChevronLeft, Search, SearchX, TriangleAlert } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 
@@ -352,7 +353,11 @@ function AmountStep({
           showRangeError={false}
           step={value.servingId ? 0.5 : 10}
           decimals={value.servingId ? 2 : 1}
-          unit={value.servingId ? "×" : food.basis}
+          unit={
+            value.servingId
+              ? servingUnit(servings.find((s) => s.id === value.servingId)?.label ?? "")
+              : food.basis
+          }
           onValueChange={(q) => {
             setQuantity(q);
             if (q != null && q > 0) onChange({ ...value, quantity: q });

@@ -1,6 +1,5 @@
 import { Check } from "lucide-react";
 import type { Metadata } from "next";
-import { MiloBuddy } from "@/components/mascot/milo-buddy";
 import { Page } from "@/components/shell/page";
 import { PageHeader } from "@/components/ui/page-header";
 import { Section } from "@/components/ui/section";
@@ -38,10 +37,8 @@ export default async function AchievementsPage() {
         eyebrow={`${reached.length} von ${achievements.length} erreicht`}
       />
 
-      {/* Beside Milo the three labels wrap on a phone, so the figures take the full width under it. */}
-      <div className="flex flex-col items-start gap-3 border-y border-border py-4 sm:flex-row sm:items-center sm:gap-4">
-        <MiloBuddy mood={streak.current >= 3 ? "streak" : "happy"} size={64} />
-        <div className="grid w-full min-w-0 grid-cols-3 gap-3 sm:max-w-lg sm:flex-1">
+      <div className="border-y border-border py-4">
+        <div className="grid grid-cols-3 gap-3 sm:max-w-lg">
           <Stat label="Serie" value={streak.current} unit={streak.current === 1 ? "Tag" : "Tage"} />
           <Stat label="Längste Serie" value={streak.longest} unit={streak.longest === 1 ? "Tag" : "Tage"} />
           <Stat label="Letzte 4 Wochen" value={streak.consistency} unit="%" />

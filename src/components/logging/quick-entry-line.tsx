@@ -287,7 +287,7 @@ export function QuickEntryLine({
           <option value="">{choice.food.basis === "g" ? "Gramm" : "Milliliter"}</option>
           {servings.map((s) => (
             <option key={s.id} value={s.id}>
-              × {s.label}
+              {s.label}
             </option>
           ))}
         </select>

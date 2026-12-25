@@ -9,9 +9,13 @@ export interface MealOption {
   name: string;
 }
 
+/** Longer names than the default "Frühstück … Snacks" no longer share one line. */
+const LONG_NAME = 14;
+
 /**
  * Single choice of the meal slot. The options wrap instead of scrolling, so no meal is ever cut off
- * at the edge, however many there are and however long their names get.
+ * at the edge. With many or long names they form two equal columns, so none ends up alone and
+ * centred on a line of its own.
  */
 export function MealPicker({
   meals,
@@ -25,6 +29,7 @@ export function MealPicker({
   className?: string;
 }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const columns = meals.length > 4 || meals.some((m) => m.name.length > LONG_NAME);
 
   function onKeyDown(event: React.KeyboardEvent, index: number) {
     const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
@@ -39,7 +44,11 @@ export function MealPicker({
     <div
       role="radiogroup"
       aria-label="Mahlzeit"
-      className={cn("flex flex-wrap gap-1 rounded-control bg-surface-inset p-1", className)}
+      className={cn(
+        "gap-1 rounded-control bg-surface-inset p-1",
+        columns ? "grid grid-cols-2" : "flex flex-wrap",
+        className,
+      )}
     >
       {meals.map((meal, index) => (
         <button

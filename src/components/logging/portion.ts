@@ -24,3 +24,12 @@ export function quantityToAmount(servingId: string | null, quantity: number): nu
 export function namedServings<T extends Serving>(servings: T[]): T[] {
   return servings.filter((s) => !/^100\s?(g|ml)$/.test(s.label));
 }
+
+/**
+ * What a count of a serving is a count of: "Stück" for "1 Stück (mittel)". Labels that bring their
+ * own number ("2 Scheiben") keep the multiplication sign, which then says what happens.
+ */
+export function servingUnit(label: string): string {
+  const unit = label.replace(/^1\s+/, "").replace(/\s*\(.*\)$/, "");
+  return /^\d/.test(unit) ? "×" : unit;
+}

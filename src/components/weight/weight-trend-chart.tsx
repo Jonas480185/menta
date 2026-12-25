@@ -98,6 +98,16 @@ function yScale(
   return { ticks: weightTicks(min - pad, max + pad), goalVisible };
 }
 
+/** A sparkline fills its height with the data, but never magnifies less than a kilogram. */
+export function sparkDomain(rows: readonly { trend: number | null }[]): [number, number] {
+  const values = rows.flatMap((r) => (r.trend === null ? [] : [r.trend]));
+  if (values.length === 0) return [0, 1];
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const half = Math.max(max - min, 1) / 2;
+  return [(min + max) / 2 - half, (min + max) / 2 + half];
+}
+
 interface TooltipRow {
   payload?: ChartRow;
 }
@@ -194,12 +204,15 @@ export function WeightTrendChart({
     () => yScale(rows, compact ? null : goalKg, showAverage && !compact),
     [rows, goalKg, showAverage, compact],
   );
-  const domain: [number, number] = [ticks[0]!, ticks.at(-1)!];
+  const domain: [number, number] = compact ? sparkDomain(rows) : [ticks[0]!, ticks.at(-1)!];
   const lastYear = rows.at(-1)?.date.slice(0, 4) ?? "";
   const summary = describeWeightChart(points, goalKg);
   const plotHeight = height ?? (compact ? 56 : 240);
 
   if (compact) {
+    const ends = showTrend
+      ? [rows.find((r) => r.trend !== null), rows.findLast((r) => r.trend !== null)]
+      : [];
     return (
       <div className={cn("w-full", className)} role="img" aria-label={summary} style={{ height: plotHeight }}>
         <ResponsiveContainer width="100%" height="100%">
@@ -225,6 +238,10 @@ export function WeightTrendChart({
                 activeDot={false}
                 isAnimationActive={false}
               />
+            )}
+            {ends.map(
+              (end, i) =>
+                end && <ReferenceDot key={i} x={end.date} y={end.trend!} r={3} fill={WEIGHT} stroke="none" />,
             )}
           </ComposedChart>
         </ResponsiveContainer>

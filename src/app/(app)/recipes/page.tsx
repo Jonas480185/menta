@@ -19,45 +19,48 @@ export default async function RecipesPage() {
 
   return (
     <Page>
-      <PageHeader
-        title="Rezepte"
-        eyebrow={recipes.length > 0 ? "Nährwerte pro Portion" : undefined}
-        actions={
-          recipes.length > 0 ? (
-            <Button asChild size="sm">
-              <Link href="/recipes/new">
-                <Plus aria-hidden="true" />
-                Neues Rezept
-              </Link>
-            </Button>
-          ) : undefined
-        }
-      />
-
-      {recipes.length === 0 ? (
-        <EmptyState
-          className="mt-6"
-          icon={<ChefHat />}
-          title="Noch keine Rezepte"
-          description="Leg eines mit seinen Zutaten an. Menta rechnet die Nährwerte pro Portion aus."
-          action={
-            <Button asChild>
-              <Link href="/recipes/new">
-                <Plus aria-hidden="true" />
-                Erstes Rezept anlegen
-              </Link>
-            </Button>
+      {/* Wider rows would push each name far from its calories. */}
+      <div className="lg:max-w-3xl">
+        <PageHeader
+          title="Rezepte"
+          eyebrow={recipes.length > 0 ? "Nährwerte pro Portion" : undefined}
+          actions={
+            recipes.length > 0 ? (
+              <Button asChild size="sm">
+                <Link href="/recipes/new">
+                  <Plus aria-hidden="true" />
+                  Neues Rezept
+                </Link>
+              </Button>
+            ) : undefined
           }
         />
-      ) : (
-        <ul className={ruledList}>
-          {recipes.map((r) => (
-            <li key={r.id}>
-              <RecipeRow recipe={r} />
-            </li>
-          ))}
-        </ul>
-      )}
+
+        {recipes.length === 0 ? (
+          <EmptyState
+            className="mt-6"
+            icon={<ChefHat />}
+            title="Noch keine Rezepte"
+            description="Leg eines mit seinen Zutaten an. Menta rechnet die Nährwerte pro Portion aus."
+            action={
+              <Button asChild>
+                <Link href="/recipes/new">
+                  <Plus aria-hidden="true" />
+                  Erstes Rezept anlegen
+                </Link>
+              </Button>
+            }
+          />
+        ) : (
+          <ul className={ruledList}>
+            {recipes.map((r) => (
+              <li key={r.id}>
+                <RecipeRow recipe={r} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </Page>
   );
 }
