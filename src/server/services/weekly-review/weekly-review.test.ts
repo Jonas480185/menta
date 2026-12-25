@@ -66,6 +66,16 @@ describe("getWeeklyReview", () => {
     expect(future.days.every((d) => d.state === "future")).toBe(true);
   });
 
+  it("compares the weight change with the week before for weekly weigh-ins", async () => {
+    const ctx = await createTestUser(db);
+    // One weigh-in every Monday, so none falls on the Sunday the comparison starts from.
+    for (let week = 0; week < 6; week++) {
+      await createTestWeightEntry(ctx, { date: addDays(MONDAY, -7 * week), weightKg: 80 + week * 0.5 });
+    }
+    const r = await getWeeklyReview(ctx, { weekStart: MONDAY });
+    expect(r.weight?.previousChangeKg).toBeLessThan(0);
+  });
+
   it("rejects malformed dates", async () => {
     const ctx = await createTestUser(db);
     await expect(getWeeklyReview(ctx, { weekStart: "2026-02-31" })).rejects.toThrow();

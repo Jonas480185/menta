@@ -118,8 +118,9 @@ export async function getWeeklyReview(
       .orderBy(asc(mealEntries.date), asc(mealEntries.loggedAt), asc(mealEntries.id)),
     targetsForRange(ctx, from, to),
     activityForRange(ctx, from, to),
-    // One day earlier: the change of a week is measured from the day before it starts.
-    weightForRange(ctx, addDays(from, -1), to),
+    // Further back than the two weeks: each change is measured from the day before its week, and
+    // needs a weigh-in before that day, which may be a while ago.
+    weightForRange(ctx, addDays(from, -28), to),
   ]);
 
   return buildWeeklyReview({

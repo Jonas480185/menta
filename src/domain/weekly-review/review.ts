@@ -212,8 +212,9 @@ export function buildWeeklyReview(input: WeeklyReviewInput): WeeklyReview {
     return [{ mealId: m.id, name: m.name, kcal, share: kcal / averages.kcal }];
   });
 
+  // The same finished days as the averages above them, so the shares add up.
   const foods = foodsOf(
-    input.entries.filter((e) => e.date >= weekStart && e.date <= weekEnd && e.date <= today),
+    input.entries.filter((e) => e.date >= weekStart && e.date <= weekEnd && e.date < today),
   );
   const facts = {
     elapsedDays,

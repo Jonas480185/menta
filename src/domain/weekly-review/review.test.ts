@@ -115,8 +115,8 @@ describe("buildWeeklyReview", () => {
     expect(r.comparison).toMatchObject({ from: PREV, to: "2026-03-03" });
     expect(r.comparison?.previous).toMatchObject({ days: 2, kcal: 1800 });
     expect(r.comparison?.delta?.kcal).toBe(300);
-    // Planned entries of later days are not "top foods" of the week yet.
-    expect(r.topByKcal[0].kcal).toBe(4600);
+    // Top foods cover the same finished days as the averages, not today or planned days.
+    expect(r.topByKcal[0].kcal).toBe(4200);
   });
 
   it("has no comparison on a Monday that is still running", () => {
