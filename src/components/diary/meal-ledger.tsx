@@ -23,7 +23,7 @@ const WIDE_CELL = "tabular hidden text-right @[38rem]/ledger:block";
 
 const MACROS = [
   { key: "proteinG", label: "Protein", short: "Protein", dot: "bg-protein" },
-  { key: "carbsG", label: "Kohlenhydrate", short: "Kohlenh.", dot: "bg-carbs" },
+  { key: "carbsG", label: "Kohlenhydrate", short: "KH", dot: "bg-carbs" },
   { key: "fatG", label: "Fett", short: "Fett", dot: "bg-fat" },
 ] as const;
 

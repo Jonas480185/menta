@@ -8,7 +8,7 @@ type Nutrient = keyof typeof nutrientLabel;
 const SHORT: Record<Nutrient, string> = {
   kcal: "kcal",
   protein: "P",
-  carbs: "K",
+  carbs: "KH",
   fat: "F",
   fiber: "B",
   water: "W",
@@ -83,7 +83,7 @@ export interface MacroChipsProps extends Omit<React.ComponentProps<"span">, "chi
   variant?: "soft" | "plain";
 }
 
-/** Compact P / K / F grams (fixed order) for list rows, meal cards and food details. */
+/** Compact P / KH / F grams (fixed order) for list rows, meal cards and food details. */
 function MacroChips({
   protein,
   carbs,
