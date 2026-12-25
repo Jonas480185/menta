@@ -55,8 +55,8 @@ export default async function ProgressPage({ searchParams }: PageProps<"/progres
 
   return (
     <Page>
-      {/* The range applies to both columns, so it closes a header that runs across both. */}
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:border-b lg:border-border lg:pb-4">
+      {/* Under the title, left aligned: beside the right column it read as a weight control. */}
+      <div className="flex flex-col gap-4">
         <h1 className="text-title lg:text-[2.25rem]">Fortschritt</h1>
         <div className="lg:w-[22rem]">
           <RangeSwitch value={range} />

@@ -33,8 +33,7 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
     getDaySummary(ctx, date),
   ]);
   const geometry = computeDayBand({
-    // One block for everything eaten: here the question is what activity adds, not which meal.
-    meals: [{ id: "eaten", label: "Gegessen", kcal: day.consumed.kcal }],
+    meals: day.meals.map(({ meal, totals }) => ({ id: meal.id, label: meal.name, kcal: totals.kcal })),
     targetKcal: day.targets?.calories ?? null,
     activityKcal: day.activityKcal,
   });
@@ -52,10 +51,8 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
       />
 
       <section aria-label="Aktivität und Tagesbudget" className="mt-6 flex flex-col gap-5 lg:mt-12 lg:gap-7">
-        {activity.entries.length === 0 ? (
-          // A giant zero would say less than a sentence.
-          <p className="text-heading">{isToday ? "Heute noch keine Aktivität" : "Keine Aktivität"}</p>
-        ) : (
+        {/* Without entries the list below says so; a giant zero would only repeat it. */}
+        {activity.entries.length > 0 && (
           <p data-slot="activity-total" className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
             <span className="numeric text-hero lg:text-hero-lg">{formatNumber(activity.activeKcal)}</span>
             <span className="text-body font-medium text-muted-foreground">
@@ -66,24 +63,23 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
         )}
         {day.targets && (
           <div>
-            <p
-              className={cn(
-                "mb-2.5 text-body-sm",
-                geometry.status === "over" ? "text-over-strong" : "text-muted-foreground",
-              )}
-            >
-              {day.consumed.kcal > 0
-                ? budgetSentence(geometry, isToday, activity.activeKcal)
-                : // Missing food is missing data, not a day eaten under the target.
-                  "Kein Essen eingetragen"}
-            </p>
+            {/* Without food there is nothing to compare: the empty band already says it. */}
+            {day.consumed.kcal > 0 && (
+              <p
+                className={cn(
+                  "mb-2.5 text-body-sm",
+                  geometry.status === "over" ? "text-over-strong" : "text-muted-foreground",
+                )}
+              >
+                {budgetSentence(geometry, isToday, activity.activeKcal)}
+              </p>
+            )}
             <Tagesband
               geometry={geometry}
               size="md"
               eatenOnAxis={false}
-              // Under "Keine Aktivität" a bare "nothing logged" would read as being about activity.
-              emptyLabel="Noch nichts gegessen"
-              hrefFor={() => `/diary/${date}`}
+              emptyLabel={isToday ? undefined : "Nichts eingetragen"}
+              hrefFor={(mealId) => `/diary/${date}#meal-${mealId}`}
             />
           </div>
         )}
