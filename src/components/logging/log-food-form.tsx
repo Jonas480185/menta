@@ -68,7 +68,7 @@ export function LogFoodForm({
 }: LogFoodFormProps) {
   const router = useRouter();
   const servings = namedServings(food.servings);
-  const [portion, setPortion] = useState<{ servingId: string | null; amount: number | null }>(() => {
+  const [initialPortion] = useState<{ servingId: string | null; amount: number | null }>(() => {
     if (servings.some((s) => s.id === initial.servingId))
       return { servingId: initial.servingId, amount: initial.quantity };
     // A stored "100 g" serving is shown as plain grams.
@@ -76,6 +76,7 @@ export function LogFoodForm({
     const quantity = stored ? (initial.quantity * stored.grams) / 100 : initial.quantity;
     return { servingId: null, amount: quantityToAmount(null, quantity) };
   });
+  const [portion, setPortion] = useState(initialPortion);
   const [mealId, setMealId] = useState(initial.mealId);
   const [favorite, setFavorite] = useState(food.isFavorite);
 
@@ -127,9 +128,14 @@ export function LogFoodForm({
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
     if (!valid) return;
-    const input = { date, mealId, servingId, quantity: amountToQuantity(servingId, amount) };
-    if (entryId) void update.execute(entryId, input);
-    else void add.execute({ ...input, foodId: food.id });
+    const portionInput = { servingId, quantity: amountToQuantity(servingId, amount) };
+    if (!entryId) return void add.execute({ date, mealId, ...portionInput, foodId: food.id });
+    // Only what was changed here: this tab may be older than what another one has saved since.
+    const portionChanged = servingId !== initialPortion.servingId || amount !== initialPortion.amount;
+    void update.execute(entryId, {
+      ...(mealId !== initial.mealId && { mealId }),
+      ...(portionChanged && portionInput),
+    });
   };
 
   return (

@@ -24,7 +24,7 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-function show(initial: { servingId: string | null; quantity: number }) {
+function show(initial: { servingId: string | null; quantity: number }, entryId?: string) {
   actions.addEntryAction.mockResolvedValue({ ok: true, data: { id: "e1", date: "2026-03-18" } });
   render(
     <LogFoodForm
@@ -38,9 +38,13 @@ function show(initial: { servingId: string | null; quantity: number }) {
         isFavorite: false,
         source: "curated",
       }}
-      meals={[{ id: "m1", name: "Frühstück" }]}
+      meals={[
+        { id: "m1", name: "Frühstück" },
+        { id: "m2", name: "Mittagessen" },
+      ]}
       date="2026-03-18"
       initial={{ mealId: "m1", ...initial }}
+      entryId={entryId}
       targets={null}
       day={{ meals: [], targetKcal: 2000, activityKcal: 0, isToday: true }}
       returnTo="/today"
@@ -73,5 +77,15 @@ describe("LogFoodForm", () => {
     expect(amount()).toBe("1");
     await userEvent.click(screen.getByRole("radio", { name: "Gramm" }));
     expect(amount()).toBe("40");
+  });
+
+  it("saves only what was changed, so a stale tab cannot put an old amount back", async () => {
+    actions.updateEntryAction.mockResolvedValue({ ok: true, data: { id: "e1", date: "2026-03-18" } });
+    show({ servingId: null, quantity: 2 }, "e1");
+
+    await userEvent.click(screen.getByRole("radio", { name: "Mittagessen" }));
+    await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+
+    expect(actions.updateEntryAction).toHaveBeenCalledWith("e1", { mealId: "m2" });
   });
 });

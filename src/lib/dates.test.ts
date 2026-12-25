@@ -20,4 +20,11 @@ describe("isIsoDate", () => {
     expect(isIsoDate("2026-13-01")).toBe(false);
     expect(isIsoDate("26-01-01")).toBe(false);
   });
+
+  it("rejects years no diary has, which date arithmetic cannot step around", () => {
+    expect(isIsoDate("9999-12-31")).toBe(false);
+    expect(isIsoDate("0001-01-01")).toBe(false);
+    expect(isIsoDate("1900-01-01")).toBe(true);
+    expect(isIsoDate("2200-12-31")).toBe(true);
+  });
 });

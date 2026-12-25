@@ -15,7 +15,8 @@ export function todayInTimezone(timezone: string, now: Date = new Date()): IsoDa
 
 /** Whether the string names a day that exists (the format alone lets "2026-02-31" through). */
 export function isIsoDate(value: string): boolean {
-  if (!ISO_DATE_RE.test(value)) return false;
+  // The year limit keeps neighbouring days and weeks expressible in the same format.
+  if (!ISO_DATE_RE.test(value) || value < "1900" || value > "2201") return false;
   const d = new Date(`${value}T00:00:00Z`);
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
 }
