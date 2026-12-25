@@ -89,6 +89,33 @@ function onboardingStep(heading: string, then?: (page: Page) => Promise<void>) {
   };
 }
 
+/** Stops at the body step, answers it as given and presses on. */
+function onboardingBody(
+  body: { birthDate: string; height: string; weight: string } | null,
+  then?: (page: Page) => Promise<void>,
+) {
+  return onboardingStep("Ein paar Eckdaten", async (page) => {
+    if (body) {
+      await page.getByLabel(/^Geburtsdatum/).fill(body.birthDate);
+      await page.getByRole("textbox", { name: "Größe" }).fill(body.height);
+      await page.getByRole("textbox", { name: "Gewicht", exact: true }).fill(body.weight);
+    }
+    await then?.(page);
+  });
+}
+
+/** From the answered body step on to a later one, keeping those answers. */
+const onwards = (heading: string) => async (page: Page) => {
+  for (let i = 0; i < 6; i++) {
+    if (await page.getByRole("heading", { name: heading }).isVisible()) return;
+    await page.getByRole("button", { name: "Weiter" }).click();
+  }
+  await page.getByRole("heading", { name: heading }).waitFor();
+};
+
+const MINOR = { birthDate: "2011-05-01", height: "168", weight: "58" };
+const UNDERWEIGHT = { birthDate: "1995-05-01", height: "175", weight: "52" };
+
 const search = (query: string) => async (page: Page) => {
   await page.getByRole("searchbox").fill(query);
   await page.waitForResponse((r) => r.url().includes("/api/foods/search"));
@@ -172,6 +199,24 @@ export const STATES: ScreenState[] = [
     act: onboardingStep("Makros", (page) => page.getByRole("radio", { name: "Prozent" }).click()),
     fullPage: true,
   }),
+
+  // Validation and the guards against a deficit for minors and underweight
+  ...(
+    [
+      ["body-missing", onboardingBody(null, (page) => page.getByRole("button", { name: "Weiter" }).click())],
+      ["body-age", onboardingBody({ birthDate: "2018-01-01", height: "174", weight: "78" })],
+      ["minor-body", onboardingBody(MINOR)],
+      ["minor-calories", onboardingBody(MINOR, onwards("Dein Kalorienziel"))],
+      ["underweight-body", onboardingBody(UNDERWEIGHT)],
+      ["underweight-calories", onboardingBody(UNDERWEIGHT, onwards("Dein Kalorienziel"))],
+      [
+        "target-underweight",
+        onboardingStep("Zielgewicht & Tempo", (page) =>
+          page.getByRole("textbox", { name: "Zielgewicht" }).fill("50"),
+        ),
+      ],
+    ] as const
+  ).map(([name, act]) => state("onboarding", name, "/onboarding", { user: "fresh", act, fullPage: true })),
 
   // Today and diary, one per kind of day
   ...(["empty", "tiny", "partial", "active", "full", "over", "many", "long", "demo"] as const).flatMap(
