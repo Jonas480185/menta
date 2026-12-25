@@ -6,6 +6,10 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { walkToCalories } from "./onboarding";
 
+// Sign-ups are rate limited per address and the specs run in parallel: an address of its own keeps
+// these two accounts from using up the other specs' allowance.
+test.use({ extraHTTPHeaders: { "x-forwarded-for": "192.0.2.14" } });
+
 async function signUp(page: Page) {
   await page.goto("/signup");
   await page.getByLabel("Name").fill("E2E");
