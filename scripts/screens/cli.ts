@@ -193,6 +193,8 @@ async function capture(
     if (excess > 0) warning = `page scrolls sideways by ${excess}px`;
     if (fullPage) await fitViewportToPage(page);
     await page.waitForTimeout(350); // let springs, sheets and charts settle
+    // A page caught while the router swaps one screen for the next shows both.
+    await page.waitForFunction(() => document.querySelectorAll("main").length <= 1);
     await page.screenshot({
       path: file,
       fullPage,
