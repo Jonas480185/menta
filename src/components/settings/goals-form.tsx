@@ -113,7 +113,7 @@ export function GoalsForm({ current, calculated, measuredKcal, noDeficit, auto, 
                 onClick={() => setKcal(calculated.target)}
               >
                 <span className="font-semibold text-primary-strong">Formelwert einsetzen</span>
-                {current && <span className="text-muted-foreground">ersetzt deine {formatNumber(current.calorieTarget)} kcal</span>}
+                {current && current.calorieTarget !== calculated.target && <span className="text-muted-foreground">ersetzt deine {formatNumber(current.calorieTarget)} kcal</span>}
               </button>
             )}
           </div>

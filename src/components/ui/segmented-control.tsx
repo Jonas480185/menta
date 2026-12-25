@@ -139,6 +139,8 @@ function SegmentedControl<T extends string = string>({
               {selected && (
                 <motion.span
                   layoutId="segmented-thumb"
+                  // Travels only when the choice changes, not when content above pushes the control down.
+                  layoutDependency={value}
                   aria-hidden="true"
                   transition={spring.snappy}
                   className="absolute inset-0 -z-10 rounded-sm bg-card shadow-sm dark:bg-surface-3"
