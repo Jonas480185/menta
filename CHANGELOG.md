@@ -22,6 +22,9 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 - Unter 18 Jahren und bei Untergewicht wird kein Kaloriendefizit mehr geplant.
 - Das Onboarding beginnt mit leeren Feldern und erklärt fehlende Angaben; unplausible Werte werden
   abgefangen.
+- Das Onboarding übernimmt die Zeitzone des Browsers; im Profil lässt sie sich ändern.
+- Tagesband-Legenden und Segmente tragen Mahlzeitennummern statt Farbfeldern.
+- Marken stehen in Suchtreffern im Titel, Grundlebensmittel weiter oben.
 - Die Demo meldet ohne Passwortprüfung an, legt für Crawler keine Sitzungen an und entfernt abgelaufene.
 
 ### Behoben
@@ -31,7 +34,10 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 - Mahlzeitenvorauswahl und Begrüßung bei ungültiger Stunde.
 - Portionen und Nährwertkopien beim Verschieben, Kopieren und Bearbeiten von Einträgen; Prüfung
   wiederhergestellter Einträge.
-- Deutsche Tausendertrennzeichen in der Texteingabe und ungültige Kalenderdaten.
+- Deutsche Tausendertrennzeichen in der Texteingabe und in Zahlenfeldern, ungültige Kalenderdaten.
+- Aktionen nach Ablauf der Sitzung führen zur Anmeldung statt zu einer Fehlermeldung.
+- Abgelehnte Formulare zeigen die Fehler an den Feldern; Listenzeilen haben einen sichtbaren Tastaturfokus.
+- Beim Bearbeiten eines Eintrags werden nur geänderte Felder gespeichert.
 - Änderungen an eigenen Lebensmitteln aktualisieren die Rezepte, die sie enthalten.
 
 ### Entwicklung

@@ -134,7 +134,8 @@ Details: [Datenbank und Suche](architecture/database.md).
 ## 6. Sicherheit
 
 - Sitzungen als HttpOnly-Cookies. `src/proxy.ts` leitet nur anhand des Cookies um. Geprüft wird die Sitzung
-  in `src/server/auth/context.ts`.
+  in `src/server/auth/context.ts`. Server Actions lässt der Proxy durch; fehlt ihnen die Sitzung, führen
+  sie selbst mit Hinweis und Rücksprungziel zur Anmeldung.
 - Content Security Policy mit Nonce je Anfrage (`src/server/security/csp.ts`), weitere Header in
   `next.config.ts`.
 - Private Lebensmittel und Rezepte sind nur für ihren Besitzer sichtbar, auch über den Barcode.

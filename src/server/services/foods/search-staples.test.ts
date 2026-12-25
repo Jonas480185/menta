@@ -22,21 +22,19 @@ const food = (name: string, source: "curated" | "off", brandName: string | null 
 
 beforeAll(async () => {
   db = await createTestDb();
-  await db
-    .insert(foods)
-    .values([
-      food("Milch", "off", "Milbona"),
-      food("Milch", "off", "ja"),
-      food("Fettarme Milch 1,5 %", "curated"),
-      food("Vollmilch 3,5 %", "curated"),
-      food("Vollmilchschokolade", "curated"),
-      // Alphabetically ahead of "Vollmilch", so a plain A to Z cut would drop the more usual one.
-      food("Buttermilch", "curated"),
-      food("Kakao (Schokomilch)", "curated"),
-      food("Kokosmilch (Dose)", "curated"),
-      food("Kondensmilch 7,5 %", "curated"),
-      food("Magermilch 0,3 %", "curated"),
-    ]);
+  await db.insert(foods).values([
+    food("Milch", "off", "Milbona"),
+    food("Milch", "off", "ja"),
+    food("Fettarme Milch 1,5 %", "curated"),
+    food("Vollmilch 3,5 %", "curated"),
+    food("Vollmilchschokolade", "curated"),
+    // Alphabetically ahead of "Vollmilch", so a plain A to Z cut would drop the more usual one.
+    food("Buttermilch", "curated"),
+    food("Kakao (Schokomilch)", "curated"),
+    food("Kokosmilch (Dose)", "curated"),
+    food("Kondensmilch 7,5 %", "curated"),
+    food("Magermilch 0,3 %", "curated"),
+  ]);
 });
 
 describe("searchFoods for an everyday word", () => {

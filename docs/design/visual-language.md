@@ -34,8 +34,8 @@
   instead of asking first.
 - **Band segments** scroll to their meal and move focus there.
 - **Missing nutrients** read "unbekannt"; partial sums read "mindestens".
-- **Activity:** the band shows everything eaten as one block, so the activity extension is what
-  stands out. A week day counts activity exactly when its band does.
+- **Activity:** the band shows the day's meals like the one on "Heute", followed by the hatched activity
+  extension. A week day counts activity exactly when its band does.
 
 ## Progress (`/progress`)
 
