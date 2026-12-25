@@ -301,7 +301,7 @@ export function RecipeBuilder({ initial }: RecipeBuilderProps) {
         <div className="flex flex-col gap-6 lg:sticky lg:top-6">
           <Section title="Nährwerte" aria-live="polite">
             {nutrition && ingredients.length > 0 ? (
-              <RecipeNutritionSummary nutrition={nutrition} servings={servings} variant="live" />
+              <RecipeNutritionSummary nutrition={nutrition} variant="live" />
             ) : (
               <p className="text-body-sm text-muted-foreground">
                 Mit der ersten Zutat stehen hier Kalorien und Makros pro Portion.

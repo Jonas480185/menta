@@ -14,14 +14,23 @@ const nutrition = aggregateRecipe({
 const text = (node: Element) => node.textContent?.replace(/\s+/g, " ");
 
 describe("RecipeNutritionSummary", () => {
-  it("says what part of the daily target one portion is", () => {
-    const { container } = render(<RecipeNutritionSummary nutrition={nutrition} servings={2} targetKcal={2200} />);
+  const today = {
+    day: { meals: [{ id: "a", label: "Frühstück", kcal: 600 }], targetKcal: 2200, activityKcal: 0, isToday: true },
+    targets: { proteinG: 140, carbsG: 250, fatG: 70 },
+  };
+
+  it("shows the day after one portion, in the same terms as a food", () => {
+    const { container, getByRole } = render(
+      <RecipeNutritionSummary nutrition={nutrition} today={today} />,
+    );
     expect(text(container)).toContain("440kcal pro Portion");
-    expect(text(container)).toContain("20 % deines Tagesziels von 2.200 kcal");
+    expect(getByRole("region", { name: "Tag nach dem Loggen" })).toHaveTextContent("Heute danach");
+    expect(text(container)).toContain("/ 140");
   });
 
-  it("leaves the share out without a target", () => {
-    const { container } = render(<RecipeNutritionSummary nutrition={nutrition} servings={2} />);
-    expect(text(container)).not.toContain("Tagesziel");
+  it("leaves the number of portions to the page header", () => {
+    const { container } = render(<RecipeNutritionSummary nutrition={nutrition} />);
+    expect(text(container)).not.toContain("2 Portionen");
+    expect(text(container)).not.toContain("Heute danach");
   });
 });

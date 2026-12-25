@@ -14,7 +14,8 @@ import { todayInTimezone } from "@/lib/dates";
 import { formatGrams, formatKcal, formatMg, formatNumber, NBSP } from "@/lib/format";
 
 import { getServiceContext } from "@/server/auth/context";
-import { getDailyTargets } from "@/server/services/nutrition";
+import { getDaySummary } from "@/server/services/nutrition";
+import { previewDay } from "@/server/services/nutrition/preview";
 
 import { loadRecipe } from "../load";
 
@@ -31,7 +32,7 @@ export default async function RecipeDetailPage({ params }: PageProps<"/recipes/[
   // The "1 Portion" serving is the linked food's default, so the log screen preselects it.
   const logHref = recipe.foodId ? `/log/food/${recipe.foodId}` : null;
   const ctx = await getServiceContext();
-  const targets = await getDailyTargets(ctx, todayInTimezone(ctx.timezone));
+  const day = await getDaySummary(ctx, todayInTimezone(ctx.timezone));
   const totalKcal = nutrition.totals.kcal;
 
   return (
@@ -59,9 +60,13 @@ export default async function RecipeDetailPage({ params }: PageProps<"/recipes/[
         <div className="flex flex-col gap-6 lg:sticky lg:top-6">
           <RecipeNutritionSummary
             nutrition={nutrition}
-            servings={recipe.servings}
             variant="detail"
-            targetKcal={targets?.calories}
+            today={
+              day.targets && {
+                day: previewDay(day, true),
+                targets: { proteinG: day.targets.proteinG, carbsG: day.targets.carbsG, fatG: day.targets.fatG },
+              }
+            }
           />
           {logHref ? (
             <Button asChild size="lg" block>

@@ -21,7 +21,7 @@ export default async function RecipesPage() {
     <Page>
       <PageHeader
         title="Rezepte"
-        eyebrow={recipes.length > 0 ? "Nährwerte je Portion" : undefined}
+        eyebrow={recipes.length > 0 ? "Nährwerte pro Portion" : undefined}
         actions={
           recipes.length > 0 ? (
             <Button asChild size="sm">
