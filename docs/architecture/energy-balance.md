@@ -1,136 +1,110 @@
-# Adaptive expenditure ("Verbrauch")
+# Energiebilanz: Verbrauch aus Tagebuch und Gewicht
 
-The formula target (`calorie-engine.md`) predicts expenditure from body data and a chosen activity
-level. This module measures it from what actually happened: the food diary and the scale.
+Die [Kalorienlogik](calorie-engine.md) sagt den Verbrauch aus Körperdaten und gewählter Aktivität voraus.
+Dieses Modul schätzt ihn aus dem, was tatsächlich eingetragen und gewogen wurde.
 
-| Layer         | Path                                            |
-| ------------- | ----------------------------------------------- |
-| Domain (pure) | `src/domain/energy-balance/**`                  |
-| Service       | `src/server/services/energy-balance`            |
-| Server action | `src/app/(app)/progress/expenditure-actions.ts` |
+Code: `src/domain/energy-balance`, `src/server/services/energy-balance`, Server Action in
+`src/app/(app)/progress/expenditure-actions.ts`.
 
-## Principle
+## Prinzip
 
 ```
-expenditure = mean daily intake − energy stored per day
-stored energy per day = weight trend (kg/day) × 7700 kcal/kg
+Verbrauch = mittlere Aufnahme je Tag − gespeicherte Energie je Tag
+gespeicherte Energie je Tag = Gewichtstrend (kg je Tag) × 7700 kcal je kg
 ```
 
-Losing weight makes the second term negative, so expenditure is above intake.
+Wer abnimmt, hat eine negative gespeicherte Energie, der Verbrauch liegt also über der Aufnahme.
 
-## Which data counts
+## Welche Daten zählen
 
-- **Window:** up to 42 days before today. Intake and weight cover the same window. It starts on the
-  earliest logged day from which at least 14 usable days and 70 % coverage are reached, so an old
-  patchy stretch does not block a well kept recent one.
-- **Today's intake is excluded**, the day is still running. Today's weigh-in counts, because it
-  reflects the days up to yesterday.
-- **Unfinished days are excluded:** less than 600 kcal, or less than half of the person's median
-  logged day. Someone who really fasted that day loses it too; counting a half logged day as a full
-  one would be the larger error.
+- **Fenster:** bis zu 42 Tage vor heute, für Aufnahme und Gewicht gleich. Es beginnt beim frühesten
+  Eintragstag, ab dem 14 nutzbare Tage und 70 % Abdeckung erreicht werden. Eine alte, lückenhafte Phase
+  blockiert so keine gut geführte neuere.
+- **Die heutige Aufnahme zählt nicht**, der Tag läuft noch. Die heutige Wägung zählt.
+- **Unvollständige Tage zählen nicht:** unter 600 kcal oder unter der Hälfte des eigenen Median-Tages.
 
-## Minimum data
+## Mindestdaten
 
-| Requirement            | Value               | Why                                       |
-| ---------------------- | ------------------- | ----------------------------------------- |
-| Usable diary days      | 14                  | Averages out weekdays and weekends twice. |
-| Coverage of the window | 70 %                | Unlogged days are rarely random.          |
-| Weigh-ins              | 6                   | Enough to tell a trend from scatter.      |
-| First to last weigh-in | 14 days             | Shorter spans are dominated by water.     |
-| Latest weigh-in        | at most 10 days old | The trend must reach the present.         |
+| Anforderung                     | Wert              |
+| ------------------------------- | ----------------- |
+| Nutzbare Tagebuchtage           | 14                |
+| Abdeckung des Fensters          | 70 %              |
+| Wägungen                        | 6                 |
+| Abstand erste bis letzte Wägung | 14 Tage           |
+| Alter der letzten Wägung        | höchstens 10 Tage |
 
-Otherwise the result is `insufficient` with a typed list of exactly what is missing
-(`usable_days`, `coverage`, `weigh_ins`, `weigh_in_span`, `recent_weigh_in`). A result below 900 or
-above 6000 kcal is reported as `implausible`.
+Sonst ist das Ergebnis `insufficient` und nennt, was fehlt. Ein Ergebnis unter 900 oder über 6000 kcal gilt
+als `implausible`.
 
-## Trend and uncertainty
+## Trend und Spanne
 
-The weight slope comes from a Huber M-estimator (Huber 1964; iteratively reweighted least squares,
-scale from the median absolute deviation, k = 1.345) on the raw weigh-ins, not on a smoothed series:
-smoothing first would hide the scatter the standard error is computed from.
+Die Gewichtssteigung wird mit einem Huber-M-Schätzer (Huber 1964, k = 1,345) direkt auf den Wägungen
+berechnet, nicht auf einer geglätteten Kurve: Glätten würde die Streuung verstecken, aus der der
+Standardfehler entsteht.
 
-The range is a 90 % interval (Student t, n − 2 degrees of freedom) from three terms added in
-quadrature:
+Die Spanne ist ein 90-%-Intervall (Student-t) aus drei Teilen, quadratisch addiert:
 
-1. **Trend:** Huber's asymptotic standard error with its small sample correction, widened by
-   √((1+ρ)/(1−ρ)) because body water drifts over several days. ρ is the estimated day-to-day
-   correlation, at least 0.3, raised to the power of the median gap between weigh-ins.
-2. **Unlogged days:** standard error of the mean intake with finite population correction.
-3. **Energy density:** 15 % of the stored energy term.
+1. **Trend:** Standardfehler der Steigung, verbreitert um die Autokorrelation (Wasserhaushalt), mindestens
+   mit ρ = 0,3.
+2. **Nicht eingetragene Tage:** Standardfehler der mittleren Aufnahme mit Endlichkeitskorrektur.
+3. **Energiedichte:** 15 % der gespeicherten Energie.
 
-It is never narrower than ± 100 kcal.
+Die Spanne ist nie schmaler als ±100 kcal.
 
-## Simulation results
+## Simulation
 
-`energy-balance.test.ts` simulates 600 people per scenario with known expenditure (1800 to 3400 kcal),
-daily intake noise of 250 kcal, correlated scale noise (0.5 kg, ρ 0.4), occasional outliers and
-12 % unlogged days.
+`energy-balance.test.ts` simuliert Personen mit bekanntem Verbrauch (1800 bis 3400 kcal), mit 250 kcal
+Streuung der Aufnahme, korreliertem Waagenrauschen (0,5 kg, ρ 0,4), gelegentlichen Ausreißern und 12 %
+fehlenden Tagen. Für 600 Personen je Szenario ergaben sich:
 
-| Scenario                    | Median error | 90th percentile | Median range (±) | Truth inside range |
-| --------------------------- | ------------ | --------------- | ---------------- | ------------------ |
-| 42 days                     | 53           | 130             | 158              | 95 %               |
-| 28 days                     | 92           | 226             | 264              | 95 %               |
-| 21 days                     | 138          | 348             | 382              | 92 %               |
-| Weighing every third day    | 64           | 179             | 200              | 92 %               |
-| Noisy scale (0.8 kg, ρ 0.6) | 102          | 242             | 254              | 92 %               |
-| 25 % unlogged days          | 59           | 148             | 164              | 95 %               |
+| Szenario                          | Medianfehler | 90. Perzentil | Median-Spanne (±) | Wahrheit in der Spanne |
+| --------------------------------- | -----------: | ------------: | ----------------: | ---------------------: |
+| 42 Tage                           |           53 |           130 |               158 |                   95 % |
+| 28 Tage                           |           92 |           226 |               264 |                   95 % |
+| 21 Tage                           |          138 |           348 |               382 |                   92 % |
+| Wiegen jeden dritten Tag          |           64 |           179 |               200 |                   92 % |
+| Verrauschte Waage (0,8 kg, ρ 0,6) |          102 |           242 |               254 |                   92 % |
+| 25 % fehlende Tage                |           59 |           148 |               164 |                   95 % |
 
-The bias stays below 10 kcal. The tests require a 90th percentile error under 260 kcal and at least
-84 % coverage in six weeks. These numbers describe the estimator under the simulated assumptions,
-not its accuracy for real people.
+Die Verzerrung liegt unter 10 kcal. Alle Werte in kcal je Tag. Der Test verlangt für sechs Wochen unter
+anderem ein 90. Perzentil unter 260 kcal und mindestens 84 % Abdeckung. Die Zahlen beschreiben den Schätzer
+unter diesen Annahmen, nicht seine Genauigkeit bei echten Personen.
 
-## Target suggestion
+## Zielvorschlag
 
-`suggestTarget` passes the measured expenditure into `computeCalorieTarget` (the same pace, 25 %
-deficit cap and safety floor as the formula target; only TDEE is replaced). In addition the result is
-never below the absolute minimum by sex, nor, when losing weight, below the floor the formula gives.
-A low measurement is often a sign of incomplete logging and must not lower that floor.
+`suggestTarget` setzt den gemessenen Verbrauch in `computeCalorieTarget` ein, mit demselben Tempo, Deckel und
+derselben Untergrenze wie das Formelziel. Zusätzlich liegt der Vorschlag nie unter dem Mindestwert nach
+Geschlecht und beim Abnehmen nie unter der Untergrenze der Formel: Ein niedriger Messwert ist oft ein Zeichen
+für unvollständiges Eintragen.
 
-No suggestion when:
+Kein Vorschlag bei:
 
-| `reason`               | Meaning                                     |
-| ---------------------- | ------------------------------------------- |
-| `no_estimate`          | Not enough or implausible data.             |
-| `profile_incomplete`   | BMR unknown, so no safety floor.            |
-| `no_current_target`    | No default goal profile yet.                |
-| `range_too_wide`       | Range wider than ± 300 kcal.                |
-| `difference_too_small` | Less than 100 kcal from the current target. |
+| `reason`               | Bedeutung                                     |
+| ---------------------- | --------------------------------------------- |
+| `no_estimate`          | zu wenig oder unplausible Daten               |
+| `profile_incomplete`   | Grundumsatz unbekannt, also keine Untergrenze |
+| `no_current_target`    | noch kein Standardprofil                      |
+| `range_too_wide`       | Spanne breiter als ±300 kcal                  |
+| `difference_too_small` | weniger als 100 kcal Abstand zum Ziel         |
 
-### Activity is counted once
+**Aktivität zählt nur einmal.** Im Messwert steckt jedes Training bereits. Werden Aktivitätskalorien zum
+Tagesbudget addiert, wird die mittlere eingetragene Aktivität vorher vom Verbrauch abgezogen.
 
-The measurement already contains every workout. When the user adds activity calories to the daily
-budget, the mean logged activity per day of the window is taken out of the expenditure before pace
-and floor are applied. Base target plus logged activity then matches the measurement on average.
+**Übernehmen.** `acceptSuggestedTarget` berechnet den Vorschlag erneut und speichert ihn nur, wenn er noch dem
+angezeigten Wert entspricht, sonst `CONFLICT`. Geändert wird das Standardprofil ab heute. Vergangene Tage
+bleiben, Tagesprofile behalten ihre Ziele.
 
-### Accepting
+## Grenzen
 
-`acceptSuggestedTarget` recomputes the suggestion and applies it only if it still equals the value
-the user saw (`CONFLICT` otherwise). It updates the default goal profile through the goals service,
-keeps the macro mode and refreshes targets from today on. Past days stay frozen. Additional day
-profiles (training day, rest day) keep their own targets.
+- **7700 kcal/kg** ist eine Faustregel (Wishnofsky, Am J Clin Nutr 1958;6:542-546). Der Energiegehalt einer
+  Gewichtsänderung hängt von Fett- und Magermasse und von der Person ab (Forbes, Ann N Y Acad Sci
+  2000;904:359-365; Hall, Int J Obes 2008;32:573-576).
+- **Wasser und Glykogen:** in den ersten Wochen einer Diät oder nach einer Änderung bei Kohlenhydraten oder
+  Salz bewegt sich die Waage schneller als die Energiespeicher.
+- **Erfassungsfehler:** Menschen geben eher zu wenig an (Lichtman et al., N Engl J Med 1992;327:1893-1898).
+  Bei gleichbleibendem Fehler stimmt das Ziel in den eigenen Einträgen weiterhin, die Verbrauchszahl selbst
+  ist aber keine physiologische Messung. Die Spanne deckt das nicht ab.
+- Der Verbrauch ändert sich während einer Diät. Das Fenster zeigt die jüngste Vergangenheit.
+- Das Ergebnis ist eine Schätzung, keine medizinische Beratung.
 
-## Limits
-
-- **7700 kcal/kg** is a rule of thumb (Wishnofsky, _Am J Clin Nutr_ 1958;6:542-546). The energy content
-  of weight change depends on the fat and lean share and on the person (Forbes, _Ann N Y Acad Sci_
-  2000;904:359-365; Hall, _Int J Obes_ 2008;32:573-576).
-- **Water and glycogen:** in the first weeks of a diet or after a change in carbohydrate or salt
-  intake the scale moves faster than the energy stores, which overstates expenditure.
-- **Logging error:** people tend to report less than they eat (Lichtman et al., _N Engl J Med_
-  1992;327:1893-1898). A consistent bias shifts the expenditure by the same amount, so the suggested
-  target stays right in the user's own logged units, but the expenditure figure itself is not a
-  physiological measurement. The range does not cover this.
-- **Change over time:** expenditure adapts while dieting; the window reflects the recent past.
-- The result is an estimate, not medical advice.
-
-## Using it from the UI
-
-```ts
-getEnergyBalance(ctx, { today? }): Promise<EnergyBalanceReport>
-// { today, estimate, formula, currentTargetKcal, addsActivityCalories, suggestion }
-acceptSuggestedTargetAction({ targetKcal }): Promise<ActionResult<{ targetKcal: number }>>
-```
-
-`estimate.status` is `insufficient` (with `missing`), `implausible` or `ok` (with `expenditureKcal`,
-`lowKcal`, `highKcal`, `meanIntakeKcal`, `weeklyChangeKg`, `from`, `to`, `usableDays`, `weighIns`,
-`incompleteDates`). Values are unrounded; round to 10 kcal for display and label them as estimates.
+Begründung und Alternativen: [ADR 0006](../entscheidungen/0006-energiebilanz-spanne.md).

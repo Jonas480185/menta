@@ -1,8 +1,8 @@
 # Markenidentität: Menta
 
 > Verbindlich für Logo-Nutzung, Markenfarben, Bildsprache und das Mascot-Briefing.
-> UI-Tokens (Farbskalen, Radii, Typo-Scale) gehören Design System (`src/app/globals.css`, `docs/design/**`).
-> Milos finale Gestaltung gehört Mascot Design (`docs/brand/mascot.md`, `src/components/mascot/milo*.tsx`).
+> UI-Tokens (Farbskalen, Radien, Schriftgrößen) stehen in `src/app/globals.css` und [`docs/design`](../design/design-system.md).
+> Milo ist in `src/components/mascot/milo.tsx` gezeichnet.
 > Konstanten für Code: `src/content/brand.ts` (`BRAND`, `BRAND_ASSETS`).
 
 ## 1. Die Marke in einem Satz
@@ -136,7 +136,7 @@ Im Lockup ist der Abstand Bildmarke → Wortmarke fix (14 Einheiten) und die x-H
 ## 4. Farben: Markenrollen
 
 **Abgrenzung:** Hier stehen die **Markenfarben und ihre Rollen**. Die konkreten UI-Tokens (Skalen, Hover-States,
-Dark-Mode-Werte, Charts) definiert Design System in `globals.css`. UI-Code verwendet ausschließlich Tokens, nie diese Hex-Werte.
+Dark-Mode-Werte, Charts) steht in `globals.css`. UI-Code verwendet ausschließlich Tokens, nie diese Hex-Werte.
 Hex-Werte im Code nur über `BRAND.colors` in Nicht-CSS-Kontexten (Manifest, OG-Bilder, E-Mails).
 
 | Rolle             | Name           | Hex       | Einsatz                                                                            | Kontrast                                                      |
@@ -155,7 +155,7 @@ Mint markiert _das Eine_, worauf es ankommt (Fortschritt, primäre Aktion, Milo)
 
 ### Makro-Farben
 
-Makros sind Daten, keine Wertung. Die Farbfamilien sind festgelegt, die exakten Token-Werte liefert Design System
+Makros sind Daten, keine Wertung. Die Farbfamilien sind festgelegt, die exakten Token-Werte stehen in den Design-Tokens
 (inkl. Dark-Mode und Kontrastprüfung). Richtwerte zur Orientierung:
 
 | Makro         | Familie | Richtwert   | Hinweis                |
@@ -169,20 +169,19 @@ Regeln: Makro-Farben immer mit Label/Zahl (nie Farbe als einzige Information). M
 ### Status-Farben: Markenhaltung
 
 - **Über dem Ziel ist kein Fehler.** Keine roten Farben, Warnsymbole oder „Danger“-Tokens für Kalorien/Makros über Ziel.
-  Empfehlung an Design System: neutraler Zustand (Ink/Muted) oder ein ruhiges Amber-Neutral für den Überhang im Ring.
+  Stattdessen ein neutraler Zustand oder ein ruhiger Bernsteinton für den Überhang im Tagesband.
 - Rot/Destruktiv nur für echte Fehler und destruktive Aktionen (Löschen, Konto).
 - Erfolg = Mint, sparsam.
 
 ## 5. Typografie: Persönlichkeit
 
-Die Schriftwahl und Typo-Scale verantwortet Design System. Aus Markensicht gilt:
+In der App: Inter für Text und Zahlen, Nunito für Seitentitel. Aus Markensicht gilt:
 
-- **Charakter:** klare, geometrisch-humanistische Grotesk (neutral, modern, gut lesbar), z. B. Geist, Inter o. ä.
-  Keine runden „Bubble“-Fonts, keine Serifen im Produkt, keine Display-Spielereien.
+- **Charakter:** klar und gut lesbar, keine Serifen im Produkt, keine Display-Spielereien.
 - **Zahlen sind die Helden:** große Ziffern, `font-variant-numeric: tabular-nums` für alles, was sich ändert
   (kcal, g, kg), leicht engere Laufweite bei großen Ziffern, Einheit kleiner und in gedämpfter Farbe daneben.
 - **Hierarchie über Größe und Gewicht, nicht Farbe.** Maximal zwei Gewichte pro Karte.
-- **Satzschreibung** überall, keine Versalien-Überschriften (Ausnahme: sehr kleine Overlines, gesperrt).
+- **Satzschreibung** überall, keine Versalien-Überschriften.
 - Die Wortmarke ist gezeichnet und wird nie mit der UI-Schrift nachgestellt.
 
 ## 6. Bildsprache & Illustration
@@ -199,8 +198,7 @@ Die Schriftwahl und Typo-Scale verantwortet Design System. Aus Markensicht gilt:
 
 ## 7. Mascot-Briefing: Milo
 
-> Mascot Design gestaltet Milos finale Artwork in `docs/brand/mascot.md` und `src/components/mascot/milo*.tsx`
-> (Vertrag: `<Milo mood size animated />`, `MiloMood`). Dieses Briefing ist die Markenvorgabe.
+> Grundlage für Milos Gestaltung. Maßgeblich für die Umsetzung ist `src/components/mascot/milo.tsx`.
 
 ### Wer Milo ist
 
@@ -225,8 +223,7 @@ Hinweise. Er ist **Funktion, keine Deko**: Wenn Milo erscheint, hat er etwas zu 
   Blickrichtung, Abstand. **Kein dauerhafter Mund**; höchstens ein minimaler Strich/Bogen in happy/celebrating.
 - **Keine Gliedmaßen, keine Kleidung, keine Accessoires mit Realismus.** Erlaubt sind abstrakte Begleitelemente aus der
   Markengrammatik: Ringsegment (Fortschritt), kleine Punkte/Pillen (Funken, „Z“ als Pillen), ein kleiner Blatt-Trieb.
-- **Leicht futuristisch:** präzise Geometrie, optional ein feiner Ring/Glow-Segment in Mint bei streak/goal_reached:
-  kein Chrome, kein Neon, keine Sci-Fi-Klischees.
+- **Leicht futuristisch:** präzise Geometrie, kein Chrome, kein Neon, keine Sci-Fi-Klischees.
 - **Farben:** Körper Mint, Augen Ink; Begleitelemente Mint oder die passende Makro-Farbe (z. B. Protein-Blau beim Protein-Ziel).
   Muss in Light **und** Dark Mode funktionieren, ohne Farbwechsel des Körpers.
 - **Größen:** 16-32 px = statische Glyphe (entspricht der Bildmarke, keine Details) · 48-96 px = Inline-Coach ·
@@ -242,8 +239,8 @@ Hinweise. Er ist **Funktion, keine Deko**: Wenn Milo erscheint, hat er etwas zu 
 | `thinking`     | ein Auge leicht kleiner/zusammengekniffen, Blick zur Seite oben; Körper leicht geneigt; optional drei Punkte | Tipps, Analyse, Such-/Ladezustand, Fehlerscreen      | „Dir fehlen noch 38 g Protein. Skyr oder Linsen wären eine einfache Ergänzung.“ |
 | `sleepy`       | Augen halb geschlossen (flache Pillen), Körper leicht gesunken; kleine „Z“-Pillen                            | spät abends, lange Inaktivität, Nachtrag             | „Späte Mahlzeit? Ich trag sie gern noch für heute ein.“                         |
 | `encouraging`  | Augen offen und warm (leicht gerundete Unterkante), Blick zum Nutzer; Körper neigt sich nach vorn            | über/unter Ziel, Rückkehr nach Pause, Serie gerissen | „Morgen ist ein neuer Tag: dein Wochentrend passt.“                             |
-| `streak`       | entschlossene Augen (leicht flache Oberkante), Ringsegment um Milo, das sich schließt                        | Serien-Meilensteine (3, 7, 14, 30 …)                 | „7 Tage in Folge. Ich hab mitgezählt.“                                          |
-| `goal_reached` | Bogen-Augen, geschlossener Ring in Mint/Makro-Farbe um Milo, ein kurzer Puls                                 | Makro-/Tagesziel erreicht                            | „Protein-Ziel erreicht.“                                                        |
+| `streak`       | entschlossene Augen (leicht flache Oberkante), zuversichtliches Lächeln                                      | Serien-Meilensteine (3, 7, 14, 30 …)                 | „7 Tage in Folge. Ich hab mitgezählt.“                                          |
+| `goal_reached` | Bogen-Augen, breites Lächeln, Funken                                                                         | Makro-/Tagesziel erreicht                            | „Protein-Ziel erreicht.“                                                        |
 
 ### Verhaltensregeln
 

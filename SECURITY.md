@@ -23,3 +23,8 @@ Sicherheitskorrekturen erfolgen auf dem `main`-Branch.
   (HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`)
 - Weiterleitungsziele (`?next=`) werden auf interne Pfade beschränkt
 - Konto-Löschung erfordert das Passwort; Datenexport nur für den angemeldeten Nutzer
+
+## Demo-Modus
+
+Mit `DEMO_MODE=true` teilen sich alle Besucher ein Konto und werden ohne Passwort angemeldet
+([ADR 0008](docs/entscheidungen/0008-demo-anmeldung.md)). Dieser Modus ist nicht für echte Daten gedacht.

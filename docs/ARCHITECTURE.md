@@ -1,157 +1,167 @@
-# Architektur: Entscheidungen
+# Architektur
 
-> Dieses Dokument hält die **verbindlichen** Architekturentscheidungen fest.
-> Detaildokumente liegen unter `docs/architecture/`, `docs/product/`, `docs/design/`, `docs/brand/`.
+Menta ist eine einzelne Next.js-Anwendung (App Router, React, TypeScript strict) mit Drizzle ORM.
+Lokal und in Tests läuft die Datenbank als PGlite im Prozess, im gehosteten Betrieb als PostgreSQL.
+Anmeldung über better-auth, Validierung mit Zod, Tests mit Vitest und Playwright.
 
-## 1. Repository-Audit (Ausgangslage)
+## 1. Schichten
 
-- Arbeitsverzeichnis war leer: kein Repo, kein Stack, keine DB.
-- Toolchain: Node 24, pnpm 12, git 2.50. **Kein** Docker, **kein** lokales PostgreSQL, kein Homebrew.
-- Netzwerkzugriff auf Open Food Facts (API v2 + search-a-licious) und USDA FoodData Central (API + Bulk-Downloads) verifiziert.
+```mermaid
+flowchart TD
+  subgraph client["Browser"]
+    CC["Client-Komponenten<br/>src/components"]
+  end
+  subgraph server["Next.js-Server"]
+    APP["Seiten, Server Actions, Route Handler<br/>src/app"]
+    SVC["Services<br/>src/server/services"]
+    INT["Auth, Food-Provider, Integrationen<br/>src/server"]
+  end
+  DOM["Fachlogik ohne Framework und Datenbank<br/>src/domain"]
+  DB[("PGlite oder PostgreSQL<br/>src/server/db")]
+  OFF["Open Food Facts"]
 
-→ Greenfield mit dem vorgeschlagenen Default-Stack. Da kein Postgres-Server verfügbar ist, nutzen wir
-**PGlite** (echtes PostgreSQL 17 als WASM, eingebettet) für Entwicklung und Tests: inkl. `pg_trgm`,
-`unaccent` und deutscher Volltextsuche (verifiziert). In Produktion zeigt `DATABASE_URL` auf einen
-normalen PostgreSQL-Server; Schema, Migrationen und Queries sind identisch.
-
-## 2. Stack
-
-| Bereich         | Wahl                                                                                                                                                |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Framework       | Next.js 16 (App Router, Turbopack, React 19): **Achtung:** `middleware.ts` heißt jetzt `proxy.ts`; Docs liegen unter `node_modules/next/dist/docs/` |
-| Sprache         | TypeScript strict                                                                                                                                   |
-| Styling         | Tailwind CSS v4 (CSS-first `@theme`), shadcn/ui-Konventionen (Radix), `motion` für Animationen                                                      |
-| DB              | PostgreSQL via Drizzle ORM · Dev/Test: PGlite · Prod: node-postgres                                                                                 |
-| Auth            | better-auth (E-Mail + Passwort), Drizzle-Adapter                                                                                                    |
-| Validation      | Zod 4 (Server + Forms), React Hook Form                                                                                                             |
-| Charts          | Recharts                                                                                                                                            |
-| Icons           | lucide-react                                                                                                                                        |
-| Tests           | Vitest (Unit + DB-Integration gegen In-Memory-PGlite), Testing Library, Playwright (E2E)                                                            |
-| Package Manager | pnpm (Hardlink-Store → billige Worktrees)                                                                                                           |
-
-## 3. Schichten
-
-```
-src/
-  domain/          Reine Logik, framework-frei, 100 % unit-testbar
-                   (Nährwert-Mathe, Kalorien-/Makro-Engine, Gewichtstrend, Streaks, Mascot-Regeln)
-  server/
-    db/            Drizzle-Schema (pro Domäne eine Datei), Client, Migrations-Runner
-    food/          FoodProvider-Interface, Provider-Implementierungen, Normalisierung, Import
-    services/<d>/  Use-Cases/Repositories: (ctx: ServiceContext, input) → Ergebnis
-    auth/          better-auth + getServiceContext()
-  app/             Routen (Server Components lesen via services, Mutationen via Server Actions)
-    **/actions.ts  Server Actions: Zod-validieren → service aufrufen → ActionResult
-    api/           Route Handler nur wo Client-Fetch nötig ist (Suche, Barcode, Auth)
-  components/      ui/ (Component Library), <feature>/ (Feature-Komponenten)
-  lib/             Utilities (dates, result, errors, format, cn)
+  CC -->|"Server Action"| APP
+  APP --> SVC
+  APP --> INT
+  SVC --> DB
+  SVC --> INT
+  INT --> OFF
+  SVC --> DOM
+  CC --> DOM
 ```
 
-Regeln:
+| Schicht          | Aufgabe                                                         | Regel                                          |
+| ---------------- | --------------------------------------------------------------- | ---------------------------------------------- |
+| `src/domain`     | Rechnen, Parsen, Bewerten: Kalorien, Makros, Trend, Texteingabe | Keine Importe aus Next, React oder Datenbank   |
+| `src/server`     | Datenbank, Services, Auth, externe Anbieter                     | Services sind `fn(ctx, input)`                 |
+| `src/app`        | Seiten (Server Components), Actions, API-Routen                 | Liest Daten über Services                      |
+| `src/components` | Oberfläche                                                      | Importiert keine Server-Module (Typen erlaubt) |
+| `src/lib`        | Gemeinsame Hilfen: Datum, Format, Fehler, Env                   |                                                |
 
-- **Services** bekommen immer `ctx: ServiceContext = { db, userId, timezone }` als erstes Argument, lesen nie selbst
-  Cookies und sind damit gegen `createTestDb()` testbar. Nutzerdaten werden **immer** über `ctx.userId` gescoped.
-- **Server Actions** (`"use server"`) validieren mit Zod, rufen Services, geben `ActionResult<T>` zurück (`runAction()` aus
-  `src/lib/result.ts`), und rufen danach `revalidatePath()` für betroffene Routen.
-- **Fehler**: Services werfen `AppError(code, message)` (`src/lib/errors.ts`); unerwartete Fehler → `INTERNAL`.
-  Fehlermeldungen sind deutsch und nutzerfreundlich.
-- **Lesen**: Server Components rufen Services direkt (`const ctx = await getServiceContext()`).
-- **Client-Fetch** nur für interaktive Suche/Barcode (`/api/foods/search`, `/api/foods/barcode/[code]`).
-- Kein `cacheComponents` (bewusst): alle App-Routen sind nutzerspezifisch/dynamisch. Caching passiert in der
-  Datenschicht (siehe §7).
+Die Importgrenzen prüft ESLint (`eslint.config.mjs`).
 
-## 4. Datenmodell (Kurzfassung)
+Jeder Service bekommt einen `ServiceContext { db, userId, timezone }` und grenzt alle Abfragen auf
+`userId` ein. Erwartete Fehler sind `AppError` mit deutscher Meldung.
 
-Vollständig in `src/server/db/schema/*.ts` (jede Tabelle kommentiert). Details: `docs/architecture/database.md`.
+## 2. Weg eines Tagebucheintrags
 
-| Konzept aus der Spec                | Umsetzung                                                                                                                                               |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| User / UserProfile                  | `user` (better-auth) + `user_profiles`                                                                                                                  |
-| Food / FoodBrand / FoodServing      | `foods`, `food_brands`, `food_servings`                                                                                                                 |
-| FoodNutrients                       | Spalten auf `foods` (pro 100 g/ml) + `micronutrients jsonb`; Domain-Typ `NutrientProfile`                                                               |
-| UserFood                            | `foods` mit `source='user'`, `owner_user_id`, `visibility='private'`                                                                                    |
-| Recipe / RecipeIngredient           | `recipes`, `recipe_ingredients`; jedes Rezept hat eine verknüpfte `foods`-Zeile (`source='recipe'`) → loggen/suchen/favorisieren wie jedes Lebensmittel |
-| Meal / MealEntry                    | `meals` (konfigurierbare Slots) + `meal_entries` (Nährwert-**Snapshot** zum Logzeitpunkt)                                                               |
-| NutritionGoal                       | `goal_profiles` (Tagesprofile: Default, Training, Rest, High/Low Carb, Refeed, Custom; Wochentags-Zuordnung)                                            |
-| DailyNutrition                      | `daily_nutrition`: friert die **Ziele** pro Tag ein; verbrauchte Summen werden **immer live** aus `meal_entries` aggregiert                             |
-| WeightEntry / Activity / WaterEntry | `weight_entries`, `activities`, `water_entries`                                                                                                         |
-| FavoriteFood / RecentFood           | `favorite_foods`, `food_usage` (recent + frequent + letzte Portion)                                                                                     |
-| Gamification / Mascot               | `user_achievements`, `mascot_interactions` (Streaks werden berechnet)                                                                                   |
-| Externer Cache                      | `external_lookup_cache` (Such- und Barcode-Lookups inkl. Negativ-Cache)                                                                                 |
+```mermaid
+sequenceDiagram
+  participant U as Browser
+  participant A as Server Action
+  participant L as Logging-Service
+  participant N as Nutrition-Service
+  participant D as Datenbank
 
-Warum Snapshots auf `meal_entries`? Externe Foods werden aktualisiert und eigene Foods editiert: ein historisches
-Tagebuch darf sich dadurch nicht still ändern. Tagessummen werden daraus per `SUM … GROUP BY` berechnet
-(Index `(user_id, date)`), es gibt keine redundante Summentabelle und damit nichts zu invalidieren.
-
-Einheiten: Energie kcal · Makros g · Mineralstoffe mg · Nährwerte **pro 100 g** (Feststoffe) bzw. **pro 100 ml**
-(`nutrient_basis='ml'`, optionale Dichte). `food_servings.grams` = Basiseinheiten einer Portion.
-Datumswerte als Kalendertag `YYYY-MM-DD` in der Zeitzone des Nutzers (`src/lib/dates.ts`).
-
-Migrationen: `drizzle/` (drizzle-kit). `0000_extensions.sql` aktiviert `pg_trgm` + `unaccent`.
-
-## 5. Food-Database-Strategie (Entscheidung)
-
-Hybrid, provider-agnostisch:
-
-```
-Open Food Facts (EU/DE-Markenprodukte + Barcodes, ODbL)  ─┐
-USDA FoodData Central (generische Lebensmittel, CC0)     ─┼─► Normalization ► Validation ► Dedup ► PostgreSQL (foods)
-Kuratiertes DE-Basis-Set (deutsche Namen → USDA-Werte)   ─┘                                        │
-                                                                        pg_trgm + FTS + Popularity ◄┘
-User Foods / Rezepte (lokal)  ──────────────────────────────────────────────────────────────────►  gleiche Tabelle
+  U->>A: Lebensmittel, Portion, Menge, Mahlzeit, Datum
+  A->>A: Sitzung prüfen, Eingabe mit Zod prüfen
+  A->>L: addEntry(ctx, input)
+  L->>D: Lebensmittel, Portion, Mahlzeit laden
+  L->>L: Gramm = Portionsgramm x Menge, Nährwerte skalieren
+  L->>D: meal_entries mit Nährwertkopie speichern
+  L->>N: ensureDailyNutrition(ctx, Datum)
+  N->>D: Tagesziel festhalten, falls noch keine Zeile
+  A-->>U: ActionResult, Seiten werden neu geladen
 ```
 
-| Kriterium               | Open Food Facts                                     | USDA FDC                          | Entscheidung                      |
-| ----------------------- | --------------------------------------------------- | --------------------------------- | --------------------------------- |
-| DE/EU-Abdeckung         | sehr gut (>400 k Produkte DE)                       | schwach (US-Marken)               | OFF für Markenprodukte            |
-| Barcodes                | Kernstärke                                          | nur US Branded                    | OFF primär                        |
-| Generische Lebensmittel | lückenhaft                                          | exzellent (SR Legacy, Foundation) | USDA + deutsche Namen             |
-| Mikronährstoffe         | lückenhaft                                          | sehr gut                          | USDA                              |
-| Limits                  | Suche ~10 req/min, Produkt ~100 req/min; Dumps frei | API-Key 1000 req/h; Bulk-CSV frei | Bulk-Import + Live-Fallback       |
-| Lizenz                  | ODbL (Attribution + Share-Alike für DB)             | Public Domain / CC0               | beide nutzbar, Attribution in App |
+Beim Lesen werden die Tagessummen aus den Einträgen berechnet. Sie werden nirgends gespeichert.
+Siehe [ADR 0001](entscheidungen/0001-naehrwert-snapshots.md) und
+[ADR 0002](entscheidungen/0002-eingefrorene-tagesziele.md).
 
-Ablauf der Suche: lokale DB sofort (trgm/FTS + Nutzerhistorie) → bei zu wenigen Treffern externe
-Provider (mit Timeout, Rate-Limit, Cache) → normalisieren → persistieren (`foods`) → nächstes Mal lokal.
-Details und Import-Pipeline: `docs/architecture/food-data-strategy.md`.
+## 3. Datenmodell (Kern)
 
-## 6. Berechnungen
+```mermaid
+erDiagram
+  user ||--o| user_profiles : hat
+  user ||--o{ meals : konfiguriert
+  user ||--o{ goal_profiles : setzt
+  user ||--o{ meal_entries : loggt
+  user ||--o{ daily_nutrition : "Ziel je Tag"
+  user ||--o{ weight_entries : wiegt
+  meals ||--o{ meal_entries : gruppiert
+  foods ||--o{ food_servings : hat
+  foods |o--o{ meal_entries : "Vorlage für"
+  recipes ||--o{ recipe_ingredients : besteht_aus
+  foods ||--o{ recipe_ingredients : "Zutat in"
+  recipes |o--o| foods : "erscheint als"
+  goal_profiles |o--o{ daily_nutrition : "Quelle von"
 
-- **Kalorien**: `CalorieCalculator`-Interface, Default Mifflin-St Jeor, PAL-Multiplikatoren,
-  Zieltempo → Defizit/Überschuss mit Sicherheitsgrenzen; manuell überschreibbar (`calorie_source='manual'`).
-- **Makros**: Modi `percent` | `grams` | `auto`; 4/4/9 kcal/g; Invariante: kcal aus Makros ≈ Kalorienziel.
-- **Tagesnährwerte**: Konsum = Summe Snapshots; Ziele = `daily_nutrition`-Snapshot (Vergangenheit) bzw.
-  aufgelöstes Profil (heute/Zukunft); Remaining = Ziel − Konsum (+ optional Aktivitätskalorien).
+  meal_entries {
+    date date
+    double quantity
+    double grams
+    double kcal "Kopie"
+    double protein_g "Kopie"
+  }
+  daily_nutrition {
+    date date
+    int target_calories
+    bool profile_overridden
+  }
+  foods {
+    text source "usda, off, curated, user, recipe"
+    text visibility
+    text barcode
+  }
+```
 
-## 7. Caching
+Die Typen im Diagramm sind vereinfacht. Maßgeblich ist `src/server/db/schema`.
+Details: [Datenbank und Suche](architecture/database.md).
 
-| Was                                     | Wo                                             | Invalidierung                        |
-| --------------------------------------- | ---------------------------------------------- | ------------------------------------ |
-| Externe Foods                           | `foods`-Tabelle selbst (Cache = Persistenz)    | `fetched_at` + Refresh-TTL (30 Tage) |
-| Externe Suchanfragen                    | `external_lookup_cache` (key = provider+query) | `expires_at` (7 Tage)                |
-| Barcode-Lookups (auch „nicht gefunden“) | `external_lookup_cache`                        | positiv 30 Tage, negativ 1 Tag       |
-| Suchergebnisse im Client                | In-Memory LRU pro Session (Query → Results)    | Seitenwechsel / Log-Aktion           |
-| Tagesaggregate                          | nicht gecacht, indexierte SUM-Query (< 5 ms)   | ,                                    |
-| Seiten                                  | `revalidatePath()` nach Mutationen             | pro Action                           |
+## 4. Fachlogik
 
-## 8. Routen (verbindlich)
+| Bereich                 | Dokument                                                          |
+| ----------------------- | ----------------------------------------------------------------- |
+| Kalorienziel            | [calorie-engine.md](architecture/calorie-engine.md)               |
+| Makros und Tagesprofile | [macro-engine.md](architecture/macro-engine.md)                   |
+| Summen und Tagesstand   | [nutrition-engine.md](architecture/nutrition-engine.md)           |
+| Geschätzter Verbrauch   | [energy-balance.md](architecture/energy-balance.md)               |
+| Aktivität und Wasser    | [activity-integrations.md](architecture/activity-integrations.md) |
+| Lebensmittel und Suche  | [food-data-strategy.md](architecture/food-data-strategy.md)       |
+| Tests                   | [testing.md](architecture/testing.md)                             |
 
-| Route                                                                                           | Zweck                                                                 |
-| ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `/`                                                                                             | Redirect: eingeloggt → `/today` (bzw. `/onboarding`), sonst `/login`  |
-| `/login`, `/signup`                                                                             | Auth                                                                  |
-| `/onboarding`                                                                                   | Mehrstufiger Onboarding-Flow                                          |
-| `/today`                                                                                        | Dashboard „Wie stehe ich heute da?“                                   |
-| `/diary/[date]`                                                                                 | Tagebuch eines Tages (Meals, Einträge, Kopieren) · `/diary` → heute   |
-| `/log?date=&meal=`                                                                              | Lebensmittel suchen & loggen (Suche, Recents, Favoriten, Scan-Button) |
-| `/log/food/[foodId]?date=&meal=&entry=`                                                         | Food-Detail + Portion/Menge/Mahlzeit wählen (auch Entry bearbeiten)   |
-| `/scan?date=&meal=`                                                                             | Barcode-Scanner                                                       |
-| `/foods` · `/foods/new?barcode=` · `/foods/[id]/edit`                                           | Eigene Lebensmittel & Favoriten                                       |
-| `/recipes` · `/recipes/new` · `/recipes/[id]` · `/recipes/[id]/edit`                            | Rezepte                                                               |
-| `/progress`                                                                                     | Analytics-Übersicht (7T/30T/3M/6M/1J)                                 |
-| `/progress/weight`                                                                              | Gewicht: Einträge, Trend, Ziel                                        |
-| `/activity`                                                                                     | Aktivität & Wasser (Tagesliste, Eintrag)                              |
-| `/achievements`                                                                                 | Streaks, Bestleistungen, Achievements                                 |
-| `/settings` · `/settings/goals` · `/settings/meals` · `/settings/profile` · `/settings/account` | Einstellungen                                                         |
+## 5. Weitere Funktionen
 
-Mobile Navigation (Bottom Bar): Heute · Tagebuch · **(+) Loggen** · Fortschritt · Profil.
-Desktop: Sidebar mit denselben Zielen. Sprache der UI: **Deutsch**.
+- **Texteingabe** ("2 Eier, ein Brot mit Butter"): fester Parser in `src/domain/quick-entry`, Zuordnung über
+  die vorhandene Suche ([ADR 0005](entscheidungen/0005-texteingabe-ohne-llm.md)).
+- **Passt noch**: schlägt aus Lebensmitteln und Rezepten, die der Nutzer schon isst, Portionen vor, die in
+  die restlichen Kalorien passen (`src/domain/suggestions`).
+- **Wochenrückblick**: Woche ab Montag mit Vergleich zur Vorwoche (`src/domain/weekly-review`).
+- **Gewichtstrend**: 7-Tage-Mittel und exponentielle Glättung (`src/domain/weight/trend.ts`).
+- **Barcode-Scan**: nativer `BarcodeDetector` oder ZXing als WebAssembly
+  ([ADR 0007](entscheidungen/0007-wasm-scanner-und-csp.md)).
+
+## 6. Sicherheit
+
+- Sitzungen als HttpOnly-Cookies. `src/proxy.ts` leitet nur anhand des Cookies um. Geprüft wird die Sitzung
+  in `src/server/auth/context.ts`.
+- Content Security Policy mit Nonce je Anfrage (`src/server/security/csp.ts`), weitere Header in
+  `next.config.ts`.
+- Private Lebensmittel und Rezepte sind nur für ihren Besitzer sichtbar, auch über den Barcode.
+
+Meldeweg für Schwachstellen: [SECURITY.md](../SECURITY.md).
+
+## 7. Betrieb
+
+Konfiguration ausschließlich über Umgebungsvariablen (`src/lib/env.ts`, Vorlage `.env.example`).
+`GET /api/health` prüft die Datenbankverbindung. Einzelheiten: [technical.md](architecture/technical.md).
+
+## 8. Routen
+
+| Route                                                             | Inhalt                                   |
+| ----------------------------------------------------------------- | ---------------------------------------- |
+| `/`                                                               | Weiterleitung                            |
+| `/login`, `/signup`, `/session-expired`, `/onboarding`            | Konto und Einrichtung                    |
+| `/today`                                                          | Tagesstand                               |
+| `/diary`, `/diary/[date]`                                         | Tagebuch                                 |
+| `/log`, `/log/food/[foodId]`, `/log/text`, `/scan`                | Eintragen: Suche, Portion, Text, Barcode |
+| `/foods`, `/foods/new`, `/foods/[id]/edit`                        | Eigene Lebensmittel und Favoriten        |
+| `/recipes`, `/recipes/new`, `/recipes/[id]`, `/recipes/[id]/edit` | Rezepte                                  |
+| `/progress`, `/progress/weight`, `/progress/energy`               | Verlauf, Gewicht, geschätzter Verbrauch  |
+| `/progress/week`, `/progress/week/[weekStart]`                    | Wochenrückblick                          |
+| `/activity`, `/achievements`                                      | Aktivität und Wasser, Erfolge            |
+| `/settings`, `/settings/{goals,meals,profile,account}`            | Einstellungen                            |
+| `/settings/account/export`                                        | Datenexport als JSON                     |
+| `/design`, `/design/components`                                   | Komponentenübersicht, nur in Entwicklung |
+| `/api/auth/*`, `/api/demo`, `/api/health`                         | Auth, Demo-Anmeldung, Zustandsprüfung    |
+| `/api/foods/search`, `/api/foods/barcode/[code]`                  | Suche und Barcode-Abfrage                |

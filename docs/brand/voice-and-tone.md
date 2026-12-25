@@ -1,6 +1,6 @@
 # Stimme & Tonalität: Menta
 
-> Verbindlich für alle UI-Texte, Milo-Nachrichten, Fehlermeldungen, Benachrichtigungen und E-Mails.
+> Verbindlich für alle UI-Texte, Milo-Nachrichten und Fehlermeldungen.
 > UI-Sprache ist **Deutsch**. Englische Varianten nur, wo ausdrücklich angegeben.
 
 ## 1. Kurzfassung (für alle, die nur 60 Sekunden haben)
@@ -134,6 +134,7 @@ Zurückhaltend ●●○○○ Expressiv  → zurückhaltend; Emotion zeigt Milo
 
 ## 6. Microcopy-Bibliothek
 
+Die Texte sind Beispiele für den Ton; maßgeblich ist, was im Code steht.
 Platzhalter in `{geschweiften Klammern}` werden zur Laufzeit ersetzt; Zahlen immer über `Intl.NumberFormat('de-DE')`.
 
 ### 6.1 Heute / leeres Tagebuch
@@ -206,7 +207,6 @@ Platzhalter in `{geschweiften Klammern}` werden zur Laufzeit ersetzt; Zahlen imm
 | Tagessprung nach oben          | Tageswerte schwanken um 1-2 kg: Wasser, Salz, Verdauung. Entscheidend ist der Trend.                                      |
 | Eintrag gespeichert            | Gewicht eingetragen: {kg} kg.                                                                                             |
 | Zielgewicht erreicht           | Zielgewicht erreicht! Magst du ein neues Ziel setzen oder dein Gewicht halten?                                            |
-| Erinnerung (opt-in)            | Zeit fürs Wiegen? Am besten morgens, zur gleichen Uhrzeit.                                                                |
 
 ### 6.6 Wasser
 
@@ -290,14 +290,6 @@ Milo spricht in der ersten Person, kurz, und immer mit Nutzen (Information oder 
 | streak       | 7 Tage in Folge. Ich hab mitgezählt.                                                 |
 | goal_reached | Protein-Ziel erreicht.                                                               |
 | sleepy       | Späte Mahlzeit? Ich trag sie gern noch für heute ein.                                |
-
-### 6.11 Erinnerungen (opt-in, max. 1 pro Tag pro Typ)
-
-- Mittag: „Schon Mittag gegessen? Ein kurzer Eintrag reicht.“
-- Abend: „Magst du den Tag noch vervollständigen?“
-- Wiegen (wöchentlich): „Zeit fürs Wiegen? Am besten morgens, zur gleichen Uhrzeit.“
-
-Nie: „Du hast heute noch nichts eingetragen!“, „Deine Serie ist in Gefahr!!!“, Countdown-Druck.
 
 ## 7. Verbotene Formulierungen
 
