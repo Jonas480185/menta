@@ -169,7 +169,7 @@ function Entry({
   const content = (
     <>
       <span className="min-w-0">
-        <span className="block text-body wrap-anywhere group-hover/entry:underline">{entry.foodName}</span>
+        <span className="block text-body wrap-anywhere hyphens-auto group-hover/entry:underline">{entry.foodName}</span>
         <span className="flex flex-wrap items-center gap-x-3 text-body-sm text-muted-foreground">
           <span className="tabular wrap-anywhere">{portionText(entry)}</span>
           <MacroChips protein={proteinG} carbs={carbsG} fat={fatG} className="@[38rem]/ledger:hidden" />

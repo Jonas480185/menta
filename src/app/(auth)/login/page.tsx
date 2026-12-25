@@ -9,11 +9,12 @@ export const metadata: Metadata = { title: "Anmelden" };
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const params = await searchParams;
   const next = safeNextPath(typeof params.next === "string" ? params.next : null);
+  // An expired session is nothing that went well; only the finished deletion is.
   const notice =
     params.expired === "1"
-      ? "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an."
+      ? { tone: "info" as const, text: "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an." }
       : params.deleted === "1"
-        ? "Dein Konto wurde gelöscht. Schön, dass du da warst."
+        ? { tone: "success" as const, text: "Dein Konto wurde gelöscht. Schön, dass du da warst." }
         : undefined;
 
   return (

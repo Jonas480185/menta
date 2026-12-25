@@ -34,7 +34,7 @@ function PageHeader({ title, eyebrow, subtitle, actions, back, className, ...pro
       )}
       <div className="flex items-start justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="text-title text-balance break-words text-foreground lg:text-[2.25rem]">{title}</h1>
+          <h1 className="text-title text-balance break-words hyphens-auto text-foreground lg:text-[2.25rem]">{title}</h1>
           {eyebrow && <p className="text-body-sm text-muted-foreground">{eyebrow}</p>}
           {subtitle && <p className="text-body text-pretty text-muted-foreground">{subtitle}</p>}
         </div>

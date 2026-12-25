@@ -31,7 +31,7 @@ export default async function SettingsPage() {
   return (
     <Page>
       <PageHeader title="Profil" eyebrow={user?.name} />
-      <div className="grid gap-section lg:grid-cols-2 lg:items-start lg:gap-x-16">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-section lg:grid-cols-2 lg:items-start lg:gap-x-16">
         <ListGroup variant="plain" title="Ziele und Daten">
           <ListItem
             href="/settings/goals"

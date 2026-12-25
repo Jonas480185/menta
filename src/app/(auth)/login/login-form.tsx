@@ -9,7 +9,13 @@ import { authErrorMessage } from "@/server/auth/messages";
 import { loginSchema, type LoginInput } from "@/server/auth/schemas";
 import { FormMessage, PasswordField, SubmitButton, TextField } from "../_components/form-controls";
 
-export function LoginForm({ next, notice }: { next: string | null; notice?: string }) {
+export function LoginForm({
+  next,
+  notice,
+}: {
+  next: string | null;
+  notice?: { tone: "success" | "info"; text: string };
+}) {
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
   const {
@@ -38,7 +44,7 @@ export function LoginForm({ next, notice }: { next: string | null; notice?: stri
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
-      {notice && !formError ? <FormMessage tone="success">{notice}</FormMessage> : null}
+      {notice && !formError ? <FormMessage tone={notice.tone}>{notice.text}</FormMessage> : null}
       <FormMessage>{formError}</FormMessage>
       <TextField
         label="E-Mail"

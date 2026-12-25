@@ -16,9 +16,7 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { useMediaQuery } from "@/components/ui/use-media-query";
 import { Switch } from "@/components/ui/switch";
 import {
-  changeLabel,
   formatMonthYear,
-  formatWeeklyRate,
   formatWeightDelta,
   MIN_ENTRIES_FOR_TREND,
   projectionText,
@@ -155,10 +153,10 @@ export function WeightProgressView({ trend, entries, today }: WeightProgressView
   const message = trendMessage({ entryCount: trend.entryCount, change7d: trend.change7d, goal: trend.goal });
   const changes = hasTrend
     ? [
-        trend.change7d === null ? null : changeLabel(trend.change7d, 7),
-        trend.change30d === null ? null : changeLabel(trend.change30d, 30),
-        trend.weeklyRate === null ? null : `≈ ${formatWeeklyRate(trend.weeklyRate)}`,
-      ].filter((c) => c !== null)
+        { label: "7 Tage", value: trend.change7d, approx: "" },
+        { label: "30 Tage", value: trend.change30d, approx: "" },
+        { label: "Pro Woche", value: trend.weeklyRate, approx: "≈ " },
+      ].filter((c): c is { label: string; value: number; approx: string } => c.value !== null)
     : [];
 
   return (
@@ -178,11 +176,17 @@ export function WeightProgressView({ trend, entries, today }: WeightProgressView
               </span>
             </p>
             {changes.length > 0 && (
-              <p className="tabular flex flex-wrap gap-x-4 gap-y-1 text-body-sm font-medium">
+              <dl className="grid max-w-sm grid-cols-3 gap-3 border-y border-border py-2">
                 {changes.map((c) => (
-                  <span key={c}>{c}</span>
+                  <div key={c.label}>
+                    <dt className="text-caption text-muted-foreground">{c.label}</dt>
+                    <dd className="tabular text-body font-semibold whitespace-nowrap">
+                      {c.approx}
+                      {formatWeightDelta(c.value)}
+                    </dd>
+                  </div>
                 ))}
-              </p>
+              </dl>
             )}
             <p className="max-w-[65ch] text-body text-pretty text-muted-foreground">{message}</p>
             {latest && hasTrend && (
@@ -377,7 +381,7 @@ function EntryList({
                 trailing={
                   <span className="inline-flex items-center gap-2 text-body font-medium text-foreground">
                     {formatWeightKg(e.weightKg)}
-                    <Pencil className="size-4 text-muted-foreground/60" aria-hidden="true" />
+                    <Pencil className="size-4 text-muted-foreground" aria-hidden="true" />
                   </span>
                 }
                 chevron={false}
@@ -386,6 +390,7 @@ function EntryList({
                   <IconButton
                     label={`Eintrag vom ${formatDateLong(e.date, { weekday: false })} löschen`}
                     size="sm"
+                    className="text-muted-foreground"
                     onClick={() => onDelete(e.date)}
                   >
                     <Trash2 />

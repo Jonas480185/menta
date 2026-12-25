@@ -13,6 +13,9 @@ import { evaluateAchievementsSafe, getStreak, listAchievements } from "@/server/
 
 export const metadata: Metadata = { title: "Erfolge" };
 
+/** Open goals shown before the rest is asked for: the next steps, not a wall of them. */
+const NEAREST = 3;
+
 type Achievement = Awaited<ReturnType<typeof listAchievements>>[number];
 
 export default async function AchievementsPage() {
@@ -37,7 +40,7 @@ export default async function AchievementsPage() {
 
       <div className="flex items-center gap-4 border-y border-border py-4">
         <MiloBuddy mood={streak.current >= 3 ? "streak" : "happy"} size={64} />
-        <div className="grid min-w-0 max-w-lg flex-1 grid-cols-3 gap-3">
+        <div className="grid min-w-0 flex-1 grid-cols-3 gap-3">
           <Stat label="Serie" value={streak.current} unit={streak.current === 1 ? "Tag" : "Tage"} />
           <Stat label="Längste Serie" value={streak.longest} unit={streak.longest === 1 ? "Tag" : "Tage"} />
           <Stat label="Letzte 4 Wochen" value={streak.consistency} unit="%" />
@@ -48,10 +51,23 @@ export default async function AchievementsPage() {
         {open.length > 0 && (
           <Section title="Offen">
             <ul className={ruledList}>
-              {open.map((a) => (
+              {open.slice(0, NEAREST).map((a) => (
                 <OpenRow key={a.key} achievement={a} />
               ))}
             </ul>
+            {open.length > NEAREST && (
+              <details className="group">
+                <summary className="focus-ring inline-flex min-h-11 cursor-pointer list-none items-center rounded-xs text-body-sm font-semibold text-primary-strong [&::-webkit-details-marker]:hidden">
+                  <span className="group-open:hidden">Alle anzeigen</span>
+                  <span className="hidden group-open:inline">Weniger anzeigen</span>
+                </summary>
+                <ul className={ruledList}>
+                  {open.slice(NEAREST).map((a) => (
+                    <OpenRow key={a.key} achievement={a} />
+                  ))}
+                </ul>
+              </details>
+            )}
           </Section>
         )}
         {reached.length > 0 && (
@@ -88,9 +104,12 @@ function OpenRow({ achievement: a }: { achievement: Achievement }) {
       <p className="text-body-sm text-muted-foreground">{a.description}</p>
       {text && (
         <div className="mt-2 flex items-center gap-3">
-          <span aria-hidden className="h-1.5 flex-1 overflow-hidden rounded-full bg-band-free">
-            <span className="block h-full rounded-full bg-band-1" style={{ width: `${(a.value / a.target) * 100}%` }} />
-          </span>
+          {/* A bar only once there is something in it. */}
+          {a.value > 0 && (
+            <span aria-hidden className="h-1.5 flex-1 overflow-hidden rounded-full bg-band-free">
+              <span className="block h-full rounded-full bg-band-1" style={{ width: `${(a.value / a.target) * 100}%` }} />
+            </span>
+          )}
           <span className="tabular shrink-0 text-caption text-muted-foreground">{text}</span>
         </div>
       )}

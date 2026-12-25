@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState, type ComponentProps, type ReactNode } from "react";
-import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
+import { AlertCircle, CheckCircle2, Info, Eye, EyeOff, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { buttonClass, type ButtonVariant } from "./button-styles";
 
@@ -166,18 +166,24 @@ export function SubmitButton({
   );
 }
 
-/** Form-level message (error or success), announced to screen readers. */
-export function FormMessage({ tone = "error", children }: { tone?: "error" | "success"; children: ReactNode }) {
+/** Form-level message (error, success or plain information), announced to screen readers. */
+export function FormMessage({
+  tone = "error",
+  children,
+}: {
+  tone?: "error" | "success" | "info";
+  children: ReactNode;
+}) {
   if (!children) return null;
-  const Icon = tone === "error" ? AlertCircle : CheckCircle2;
+  const Icon = tone === "error" ? AlertCircle : tone === "success" ? CheckCircle2 : Info;
   return (
     <div
       role={tone === "error" ? "alert" : "status"}
       className={cn(
         "flex items-start gap-2 rounded-control border px-3.5 py-3 text-body-sm",
-        tone === "error"
-          ? "border-destructive/30 bg-destructive/10 text-destructive"
-          : "border-success/30 bg-success/10 text-foreground",
+        tone === "error" && "border-destructive/30 bg-destructive/10 text-destructive",
+        tone === "success" && "border-success/30 bg-success/10 text-foreground",
+        tone === "info" && "border-border bg-surface-inset text-foreground",
       )}
     >
       <Icon aria-hidden className={cn("mt-0.5 size-4 shrink-0", tone === "success" && "text-success")} />

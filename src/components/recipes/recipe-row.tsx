@@ -21,7 +21,7 @@ export function RecipeRow({ recipe }: { recipe: RecipeListItem }) {
       )}
     >
       <span className="min-w-0">
-        <span className="block text-headline break-words text-foreground">{recipe.name}</span>
+        <span className="block text-headline break-words hyphens-auto text-foreground">{recipe.name}</span>
         {/* One line of facts: how much it makes and what one portion holds. */}
         <span className="mt-0.5 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-body-sm text-muted-foreground">
           <span>{formatPortions(recipe.servings)}</span>

@@ -90,7 +90,7 @@ function ListItem(props: ListItemProps) {
           {title}
         </span>
         {description && (
-          <span className="line-clamp-2 text-body-sm text-muted-foreground">{description}</span>
+          <span className="line-clamp-2 text-body-sm wrap-anywhere text-muted-foreground">{description}</span>
         )}
       </span>
       {trailing && (

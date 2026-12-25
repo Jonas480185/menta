@@ -198,9 +198,10 @@ function Comparison({ review }: { review: WeeklyReview }) {
       ["Fett", "g", averages.fatG, previous.fatG],
     ] as const
   ).map(([label, unit, now, before]) => [
-    label,
-    `${formatNumber(now)} ${unit}`,
-    `${formatNumber(before)} ${unit}`,
+    // The unit sits with the label once, so that all four columns fit a narrow phone.
+    `${label} (${unit})`,
+    formatNumber(now),
+    formatNumber(before),
     signed(Math.round(now) - Math.round(before)),
   ]);
   if (protein && comparison.previousProtein) {
@@ -235,8 +236,8 @@ function Comparison({ review }: { review: WeeklyReview }) {
               <span className="sr-only">Wert</span>
             </th>
             <th scope="col" className="py-2 text-right font-normal">Diese</th>
-            <th scope="col" className="py-2 pl-3 text-right font-normal">Vorwoche</th>
-            <th scope="col" className="py-2 pl-3 text-right font-normal">Differenz</th>
+            <th scope="col" className="py-2 pl-2 text-right font-normal">Vorwoche</th>
+            <th scope="col" className="py-2 pl-2 text-right font-normal">Differenz</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-border">
