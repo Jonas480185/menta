@@ -65,7 +65,8 @@ step line. One tab stop, arrow keys walk the columns, the selected column is rea
 - **Food lists** are plain rows between hairlines: the name wraps, one line of facts below, a mint
   plus only where one tap logs the usual portion, always with an undo toast.
 - **Preview before logging:** food detail and the text entry review show the day band with the new
-  amount as a last, dashed segment (`pendingId`).
+  amount as a last, hatched segment with a dashed edge (`pendingId`). A recipe shows the same for one
+  portion.
 - **Meal choice** wraps; it never scrolls sideways.
 - **One primary action** sticks to the bottom on phones.
 

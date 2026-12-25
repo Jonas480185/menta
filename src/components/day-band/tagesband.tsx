@@ -169,11 +169,12 @@ function SegmentFill({ within, alt, pending }: { within: number; alt: boolean; p
         />
       )}
       {pending && (
-        // Hatched and dashed on the very edge: not logged yet, without anything crossing the text.
+        // Hatched and dashed on the edge: not logged yet. The stripes are light in both themes, so the dark
+        // label on them stays readable.
         <span
           aria-hidden
           data-slot="tagesband-pending"
-          className="absolute inset-0 border-2 border-dashed border-band-ink/60 bg-[repeating-linear-gradient(135deg,color-mix(in_oklab,var(--background)_45%,transparent)_0_3px,transparent_3px_8px)]"
+          className="absolute inset-0 border-2 border-dashed border-band-ink/60 bg-[repeating-linear-gradient(135deg,color-mix(in_oklab,var(--background)_45%,transparent)_0_3px,transparent_3px_8px)] dark:bg-[repeating-linear-gradient(135deg,color-mix(in_oklab,var(--foreground)_28%,transparent)_0_3px,transparent_3px_8px)]"
         />
       )}
     </>
