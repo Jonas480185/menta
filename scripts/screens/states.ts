@@ -92,6 +92,8 @@ function onboardingStep(heading: string, then?: (page: Page) => Promise<void>) {
 const search = (query: string) => async (page: Page) => {
   await page.getByRole("searchbox").fill(query);
   await page.waitForResponse((r) => r.url().includes("/api/foods/search"));
+  // The response arriving is not the list being painted; a busy machine captured the skeleton.
+  await page.locator("[aria-busy=true]").first().waitFor({ state: "hidden" });
 };
 
 /** Fills the text entry page and waits for the review list. */
