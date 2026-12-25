@@ -4,11 +4,7 @@ import { normalizeFoodText } from "@/domain/food/normalize";
 import { createTestDb, createTestUser } from "@/test/db";
 import { createTestFood, createTestUserFood } from "@/test/factories";
 import type { Db } from "./create";
-import {
-  buildFoodSearchSql,
-  normalizeSearchQuery,
-  searchFoodsReference,
-} from "./food-search-sql";
+import { buildFoodSearchSql, normalizeSearchQuery, searchFoodsReference } from "./food-search-sql";
 import { queryRows } from "./sql";
 
 let db: Db;
@@ -140,11 +136,7 @@ describe("search_vector (generated column)", () => {
       db,
       sql`select name from foods where search_vector @@ to_tsquery('simple', 'hafer:*') and visibility = 'public' and not is_archived order by name`,
     );
-    expect(names(rows)).toEqual([
-      "Haferflocken",
-      "Haferflocken zart",
-      "Hafermilch Barista",
-    ]);
+    expect(names(rows)).toEqual(["Haferflocken", "Haferflocken zart", "Hafermilch Barista"]);
   });
 
   it("finds foods by trigram word similarity despite typos", async () => {
@@ -153,9 +145,7 @@ describe("search_vector (generated column)", () => {
       sql`select name from foods where ${normalizeFoodText("Haferflokcen")} <% name_normalized
           and visibility = 'public' and not is_archived order by name`,
     );
-    expect(names(rows)).toEqual(
-      expect.arrayContaining(["Haferflocken", "Haferflocken zart"]),
-    );
+    expect(names(rows)).toEqual(expect.arrayContaining(["Haferflocken", "Haferflocken zart"]));
   });
 });
 
@@ -170,24 +160,14 @@ describe("reference search (searchFoodsReference)", () => {
   });
 
   it("folds umlauts and ß in both directions", async () => {
-    expect(
-      (
-        await searchFoodsReference(db, { query: "hähnchenbrust", userId: null })
-      )[0].name,
-    ).toBe("Hähnchenbrustfilet");
-    expect(
-      (await searchFoodsReference(db, { query: "WEISSBROT", userId: null }))[0]
-        .name,
-    ).toBe("Weißbrot");
-    expect(
-      (await searchFoodsReference(db, { query: "weißbrot", userId: null }))[0]
-        .name,
-    ).toBe("Weißbrot");
-    expect(
-      (
-        await searchFoodsReference(db, { query: "creme fraiche", userId: null })
-      )[0].name,
-    ).toBe("Crème fraîche");
+    expect((await searchFoodsReference(db, { query: "hähnchenbrust", userId: null }))[0].name).toBe(
+      "Hähnchenbrustfilet",
+    );
+    expect((await searchFoodsReference(db, { query: "WEISSBROT", userId: null }))[0].name).toBe("Weißbrot");
+    expect((await searchFoodsReference(db, { query: "weißbrot", userId: null }))[0].name).toBe("Weißbrot");
+    expect((await searchFoodsReference(db, { query: "creme fraiche", userId: null }))[0].name).toBe(
+      "Crème fraîche",
+    );
   });
 
   it("tolerates typos", async () => {
@@ -199,19 +179,15 @@ describe("reference search (searchFoodsReference)", () => {
   });
 
   it("matches multi-word queries out of order and by brand", async () => {
-    expect(
-      (
-        await searchFoodsReference(db, { query: "milch fettarm", userId: null })
-      )[0].name,
-    ).toBe("Fettarme Milch 1,5%");
-    expect(
-      names(await searchFoodsReference(db, { query: "müller", userId: null })),
-    ).toContain("Crème fraîche");
-    expect(
-      names(
-        await searchFoodsReference(db, { query: "kolln hafer", userId: null }),
-      )[0],
-    ).toBe("Haferflocken");
+    expect((await searchFoodsReference(db, { query: "milch fettarm", userId: null }))[0].name).toBe(
+      "Fettarme Milch 1,5%",
+    );
+    expect(names(await searchFoodsReference(db, { query: "müller", userId: null }))).toContain(
+      "Crème fraîche",
+    );
+    expect(names(await searchFoodsReference(db, { query: "kolln hafer", userId: null }))[0]).toBe(
+      "Haferflocken",
+    );
   });
 
   it("returns public foods plus only the requesting user's own foods, never archived ones", async () => {
@@ -234,9 +210,9 @@ describe("reference search (searchFoodsReference)", () => {
       }),
     );
     expect(anonymous).not.toContain("Omas Haferkekse");
-    expect(
-      names(await searchFoodsReference(db, { query: "hafer", userId: bobId })),
-    ).toContain("Bobs geheime Haferpampe");
+    expect(names(await searchFoodsReference(db, { query: "hafer", userId: bobId }))).toContain(
+      "Bobs geheime Haferpampe",
+    );
   });
 
   it("uses the prefix path for 1-2 character queries", async () => {
@@ -244,26 +220,20 @@ describe("reference search (searchFoodsReference)", () => {
       query: "Ha",
       userId: aliceId,
     });
-    expect(names(rows).slice(0, 3)).toEqual(
-      expect.arrayContaining(["Haferflocken"]),
-    );
+    expect(names(rows).slice(0, 3)).toEqual(expect.arrayContaining(["Haferflocken"]));
     expect(names(rows)).toContain("Hähnchenbrustfilet");
     expect(names(rows)).not.toContain("Apfel");
-    expect(
-      names(await searchFoodsReference(db, { query: "om", userId: aliceId })),
-    ).toEqual(["Omas Haferkekse"]);
+    expect(names(await searchFoodsReference(db, { query: "om", userId: aliceId }))).toEqual([
+      "Omas Haferkekse",
+    ]);
   });
 
   it("returns nothing for an empty query and doesn't choke on LIKE/tsquery metacharacters", async () => {
-    expect(await searchFoodsReference(db, { query: "", userId: null })).toEqual(
-      [],
-    );
+    expect(await searchFoodsReference(db, { query: "", userId: null })).toEqual([]);
     await expect(
       searchFoodsReference(db, { query: "100% _ \\ ' : & |", userId: aliceId }),
     ).resolves.toBeInstanceOf(Array);
-    await expect(
-      searchFoodsReference(db, { query: "%", userId: aliceId }),
-    ).resolves.toEqual([]);
+    await expect(searchFoodsReference(db, { query: "%", userId: aliceId })).resolves.toEqual([]);
   });
 });
 
@@ -278,25 +248,18 @@ describe("index usage", () => {
   });
 
   /** EXPLAIN with seq scans disabled: proves the query shape CAN use the partial indexes. */
-  async function plan(
-    query: ReturnType<typeof buildFoodSearchSql>,
-  ): Promise<string> {
+  async function plan(query: ReturnType<typeof buildFoodSearchSql>): Promise<string> {
     return db.transaction(async (tx) => {
       await tx.execute(sql`set local enable_seqscan = off`);
-      const rows = await queryRows<{ "QUERY PLAN": string }>(
-        tx,
-        sql`explain ${query}`,
-      );
+      const rows = await queryRows<{ "QUERY PLAN": string }>(tx, sql`explain ${query}`);
       return rows.map((r) => r["QUERY PLAN"]).join("\n");
     });
   }
 
   it("full search candidate branches use the partial indexes (trigram GIN at scale: see bench-search)", async () => {
-    const p = await plan(
-      buildFoodSearchSql({ query: "haferflocken", userId: aliceId }),
-    );
+    const p = await plan(buildFoodSearchSql({ query: "haferflocken", userId: aliceId }));
     expect(p).toContain("foods_search_vector_idx");
-            expect(p).toContain("foods_owner_idx");
+    expect(p).toContain("foods_owner_idx");
   });
 
   it("short queries use the text_pattern_ops prefix index", async () => {

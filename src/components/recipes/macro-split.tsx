@@ -34,7 +34,10 @@ export function SplitBar({ proteinG, carbsG, fatG, className }: MacroSplitProps)
           split[m.key] > 0 ? (
             <span
               key={m.key}
-              className={cn("h-full transition-[flex-grow] duration-300 ease-out motion-reduce:transition-none", m.fill)}
+              className={cn(
+                "h-full transition-[flex-grow] duration-300 ease-out motion-reduce:transition-none",
+                m.fill,
+              )}
               style={{ flexGrow: split[m.key], flexBasis: 0 }}
             />
           ) : null,
@@ -62,8 +65,8 @@ export function MacroSplit({ proteinG, carbsG, fatG, className }: MacroSplitProp
               <span className="break-words">{m.label}</span>
             </dt>
             <dd className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5">
-              <span className="tabular text-stat-sm text-foreground">{formatGrams(values[m.field])}</span>
-              <span className={cn("tabular text-caption", m.strong)}>{formatPercent(split[m.key])}</span>
+              <span className="text-stat-sm text-foreground tabular">{formatGrams(values[m.field])}</span>
+              <span className={cn("text-caption tabular", m.strong)}>{formatPercent(split[m.key])}</span>
             </dd>
           </div>
         ))}
@@ -78,7 +81,7 @@ export function MacroLine({ proteinG, carbsG, fatG, className }: MacroSplitProps
   return (
     <span className={cn("flex flex-wrap gap-x-3 gap-y-0.5 text-caption text-muted-foreground", className)}>
       {MACROS.map((m) => (
-        <span key={m.key} className="tabular flex items-center gap-1 whitespace-nowrap">
+        <span key={m.key} className="flex items-center gap-1 whitespace-nowrap tabular">
           <span aria-hidden className={cn("size-1.5 rounded-full", m.fill)} />
           <span aria-hidden>{SHORT[m.key]}</span>
           <span className="sr-only">{m.label}</span>

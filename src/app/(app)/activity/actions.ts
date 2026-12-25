@@ -117,7 +117,9 @@ export async function setStepGoalAction(input: unknown): Promise<ActionResult<{ 
   });
 }
 
-export async function setAddActivityCaloriesAction(input: unknown): Promise<ActionResult<{ enabled: boolean }>> {
+export async function setAddActivityCaloriesAction(
+  input: unknown,
+): Promise<ActionResult<{ enabled: boolean }>> {
   return runAction(async () => {
     const { enabled } = z.object({ enabled: z.boolean() }).parse(input);
     const ctx = await getServiceContext();

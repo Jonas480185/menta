@@ -20,7 +20,12 @@ const DATED_TABLES: { table: PgTable; userId: PgColumn; date: PgColumn; unique: 
   { table: weightEntries, userId: weightEntries.userId, date: weightEntries.date, unique: true },
   { table: waterEntries, userId: waterEntries.userId, date: waterEntries.date, unique: false },
   { table: activities, userId: activities.userId, date: activities.date, unique: false },
-  { table: mascotInteractions, userId: mascotInteractions.userId, date: mascotInteractions.date, unique: false },
+  {
+    table: mascotInteractions,
+    userId: mascotInteractions.userId,
+    date: mascotInteractions.date,
+    unique: false,
+  },
 ];
 
 /** Far enough to never collide with real dates while a unique (user, date) table is moved. */
@@ -47,10 +52,19 @@ export async function keepDemoDataCurrent(ctx: ServiceContext, today: IsoDate): 
       if (unique) {
         // A row-by-row shift could hit the unique (user, date) key mid-statement: park the
         // rows far in the future first, then move them to their final day.
-        await tx.update(table).set({ [date.name]: sql`${date} + ${PARK_DAYS + days}::int` }).where(mine);
-        await tx.update(table).set({ [date.name]: sql`${date} - ${PARK_DAYS}::int` }).where(mine);
+        await tx
+          .update(table)
+          .set({ [date.name]: sql`${date} + ${PARK_DAYS + days}::int` })
+          .where(mine);
+        await tx
+          .update(table)
+          .set({ [date.name]: sql`${date} - ${PARK_DAYS}::int` })
+          .where(mine);
       } else {
-        await tx.update(table).set({ [date.name]: sql`${date} + ${days}::int` }).where(mine);
+        await tx
+          .update(table)
+          .set({ [date.name]: sql`${date} + ${days}::int` })
+          .where(mine);
       }
     }
     return days;

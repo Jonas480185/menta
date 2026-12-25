@@ -30,7 +30,7 @@ export function RecipeRow({ recipe }: { recipe: RecipeListItem }) {
         )}
       </span>
       <span className="text-right">
-        <span className="tabular block text-stat-sm text-foreground">{p ? formatNumber(p.kcal) : "–"}</span>
+        <span className="block text-stat-sm text-foreground tabular">{p ? formatNumber(p.kcal) : "–"}</span>
         <span className="block text-caption text-muted-foreground">kcal pro Portion</span>
       </span>
       <ChevronRight aria-hidden className="size-5 text-muted-foreground/60" />

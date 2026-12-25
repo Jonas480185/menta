@@ -47,10 +47,15 @@ export const curatedFileSchema = z
   .superRefine((file, ctx) => {
     const seen = new Set<string>();
     file.foods.forEach((f, i) => {
-      if (seen.has(f.id)) ctx.addIssue({ code: "custom", path: ["foods", i, "id"], message: `doppelte id ${f.id}` });
+      if (seen.has(f.id))
+        ctx.addIssue({ code: "custom", path: ["foods", i, "id"], message: `doppelte id ${f.id}` });
       seen.add(f.id);
       if (f.basis === "ml" && !f.densityGPerMl) {
-        ctx.addIssue({ code: "custom", path: ["foods", i, "densityGPerMl"], message: "basis ml braucht densityGPerMl" });
+        ctx.addIssue({
+          code: "custom",
+          path: ["foods", i, "densityGPerMl"],
+          message: "basis ml braucht densityGPerMl",
+        });
       }
     });
   });
@@ -101,7 +106,10 @@ export type CuratedResolveResult =
  * Nutrients come from USDA (per 100 g, converted to per 100 ml for basis "ml"); servings are
  * the curated ones (first = default) plus the 100 g/ml base serving.
  */
-export function resolveCuratedFood(entry: CuratedFood, rec: UsdaFoodRecord | undefined): CuratedResolveResult {
+export function resolveCuratedFood(
+  entry: CuratedFood,
+  rec: UsdaFoodRecord | undefined,
+): CuratedResolveResult {
   if (!rec) return { ok: false, id: entry.id, reason: "unknown_fdc_id" };
   const mapped = mapUsdaRecord(rec);
   if (!mapped.ok) return { ok: false, id: entry.id, reason: mapped.reason };

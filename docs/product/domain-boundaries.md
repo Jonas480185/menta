@@ -6,17 +6,17 @@
 
 ## 1. Kontexte im Überblick
 
-| Kontext | Frage, die er beantwortet | Schreibt (Tabellen) | Code (Domain / Services) | Module |
-|---|---|---|---|---|
-| **Identity** | Wer ist der Nutzer? | `user`, `session`, `account`, `verification` | `src/server/auth/**`, `services/account/**` | Auth |
-| **Profile & Goals** | Wer ist der Nutzer körperlich, was will er, welches Ziel gilt an Tag X? | `user_profiles`, `goal_profiles` | `domain/calories/**`, `domain/macros/**`, `services/{calories,goals,onboarding}/**` | Calorie Engine, Macro Engine, Onboarding, Settings |
-| **Food Catalog** | Welche Lebensmittel gibt es, mit welchen Nährwerten und Portionen? | `foods` (source usda/off/curated/user), `food_brands`, `food_servings`, `favorite_foods`, `food_usage`, `external_lookup_cache` | `domain/food/**`, `server/food/**`, `services/{food-search,foods,user-foods,barcode}/**` | Food Data Import, Food Search, Custom Foods, Barcode |
-| **Recipes** | Woraus besteht ein Gericht und was steckt in einer Portion? | `recipes`, `recipe_ingredients` (+ verknüpfte `foods`-Zeile über Food-Catalog-Service) | `domain/recipes/**`, `services/recipes/**` | Recipes |
-| **Logging / Diary** | Was hat der Nutzer wann gegessen, und wie steht der Tag? | `meals`, `meal_entries`, `daily_nutrition` | `domain/nutrition/**`, `services/{logging,meals,nutrition}/**` | Meal Logging, Daily Nutrition Engine, Diary |
-| **Body / Weight** | Wie entwickelt sich das Gewicht? | `weight_entries` | `domain/weight/**`, `services/weight/**` | Weight Tracking |
-| **Activity & Water** | Wie viel Bewegung und Wasser? | `activities`, `water_entries` | `domain/activity/**`, `services/{activity,water}/**`, `server/integrations/**` | Activity & Water |
-| **Engagement** | Was verdient Anerkennung, und was sagt Milo? | `user_achievements`, `mascot_interactions` | `domain/{gamification,mascot}/**`, `services/{gamification,mascot}/**` | Gamification, Mascot Engine, Mascot Design |
-| **Analytics** | Welche Muster zeigen sich über Zeit? |: (nur lesend) | `domain/analytics/**`, `services/analytics/**` | Analytics |
+| Kontext              | Frage, die er beantwortet                                               | Schreibt (Tabellen)                                                                                                             | Code (Domain / Services)                                                                 | Module                                               |
+| -------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| **Identity**         | Wer ist der Nutzer?                                                     | `user`, `session`, `account`, `verification`                                                                                    | `src/server/auth/**`, `services/account/**`                                              | Auth                                                 |
+| **Profile & Goals**  | Wer ist der Nutzer körperlich, was will er, welches Ziel gilt an Tag X? | `user_profiles`, `goal_profiles`                                                                                                | `domain/calories/**`, `domain/macros/**`, `services/{calories,goals,onboarding}/**`      | Calorie Engine, Macro Engine, Onboarding, Settings   |
+| **Food Catalog**     | Welche Lebensmittel gibt es, mit welchen Nährwerten und Portionen?      | `foods` (source usda/off/curated/user), `food_brands`, `food_servings`, `favorite_foods`, `food_usage`, `external_lookup_cache` | `domain/food/**`, `server/food/**`, `services/{food-search,foods,user-foods,barcode}/**` | Food Data Import, Food Search, Custom Foods, Barcode |
+| **Recipes**          | Woraus besteht ein Gericht und was steckt in einer Portion?             | `recipes`, `recipe_ingredients` (+ verknüpfte `foods`-Zeile über Food-Catalog-Service)                                          | `domain/recipes/**`, `services/recipes/**`                                               | Recipes                                              |
+| **Logging / Diary**  | Was hat der Nutzer wann gegessen, und wie steht der Tag?                | `meals`, `meal_entries`, `daily_nutrition`                                                                                      | `domain/nutrition/**`, `services/{logging,meals,nutrition}/**`                           | Meal Logging, Daily Nutrition Engine, Diary          |
+| **Body / Weight**    | Wie entwickelt sich das Gewicht?                                        | `weight_entries`                                                                                                                | `domain/weight/**`, `services/weight/**`                                                 | Weight Tracking                                      |
+| **Activity & Water** | Wie viel Bewegung und Wasser?                                           | `activities`, `water_entries`                                                                                                   | `domain/activity/**`, `services/{activity,water}/**`, `server/integrations/**`           | Activity & Water                                     |
+| **Engagement**       | Was verdient Anerkennung, und was sagt Milo?                            | `user_achievements`, `mascot_interactions`                                                                                      | `domain/{gamification,mascot}/**`, `services/{gamification,mascot}/**`                   | Gamification, Mascot Engine, Mascot Design           |
+| **Analytics**        | Welche Muster zeigen sich über Zeit?                                    | : (nur lesend)                                                                                                                  | `domain/analytics/**`, `services/analytics/**`                                           | Analytics                                            |
 
 ## 2. Ownership-Details und Grenzfälle
 
@@ -25,6 +25,7 @@ oder `account`. Konto löschen = `ON DELETE CASCADE` auf alle Nutzertabellen; da
 Löschungen quer auslöst (durch die DB, nicht durch Aufrufe).
 
 **Profile & Goals**
+
 - Einzige Quelle für „welches Ziel gilt an Datum X“: `resolveGoalProfileForDate(ctx, date)` (Vertrag).
 - `user_profiles.bmr_kcal/tdee_kcal` sind abgeleitete Werte, die nur die Calorie Engine schreibt.
 - `start_weight_kg`/`target_weight_kg` gehören hierher; das **aktuelle** Gewicht gehört Body/Weight.
@@ -33,6 +34,7 @@ Löschungen quer auslöst (durch die DB, nicht durch Aufrufe).
   sie nicht schon bei Signup entstanden sind: nicht der Onboarding-Service selbst (Richtung, siehe §3).
 
 **Food Catalog**
+
 - `foods` hat drei Schreiber mit getrennten Zeilen: Import/Provider (`source ∈ usda/off/curated`),
   User Foods (`source = user`), Recipes (`source = recipe`: nur über einen Catalog-Service
   `upsertRecipeFood()`, nie per direktem Insert aus `services/recipes`).
@@ -45,6 +47,7 @@ Löschungen quer auslöst (durch die DB, nicht durch Aufrufe).
 100 g (Endgewicht oder Zutatensumme). Rezeptänderung aktualisiert die verknüpfte `foods`-Zeile, nie Einträge.
 
 **Logging / Diary**
+
 - `meal_entries` enthalten **Snapshots** (Name, Portion, Nährwerte). Nach dem Schreiben ist ein Eintrag unabhängig
   vom Catalog lesbar.
 - `daily_nutrition` friert Ziele pro Tag ein; die Werte kommen aus `resolveGoalProfileForDate` (Profile & Goals).
@@ -58,6 +61,7 @@ Löschungen quer auslöst (durch die DB, nicht durch Aufrufe).
 Daily Engine (Logging/Diary) anhand des Profil-Flags.
 
 **Engagement**
+
 - Serien werden aus `meal_entries` **berechnet** (über `getLoggedDates(ctx, range)` aus Logging), nicht gespeichert.
 - Achievements werden nach Mutationen ausgewertet (`evaluateAchievements(ctx)`), idempotent (PK `user_id + key`).
 - Milo-Regeln (`domain/mascot`) sind reine Funktionen: Eingabe = Snapshot des Tages (Summary, Ziele, Uhrzeit,
@@ -94,13 +98,13 @@ graph TD
 
 Pfeil = „darf aufrufen / lesen“. Alles, was nicht eingezeichnet ist, ist **verboten**. Insbesondere:
 
-| Verboten | Stattdessen |
-|---|---|
-| Catalog → Logging (z. B. „Anzahl Logs“ in der Suche lesen) | `food_usage` ist Catalog-Eigentum und wird über `recordFoodUsage` befüllt |
-| Logging → Engagement (Achievement direkt nach dem Loggen auslösen) | Server Action orchestriert: `addMealEntry()` → `evaluateAchievements()` |
-| Irgendein Kontext → Analytics | Analytics ist Blatt; Dashboard nutzt Logging/Body-Services direkt |
-| Profile & Goals → Logging | Zieländerung aktualisiert `daily_nutrition` von heute/Zukunft über einen Logging-Service, aufgerufen von der Server Action |
-| Direkter Tabellenzugriff auf fremde Tabellen im Service | Öffentliche Service-Funktion des Owner-Kontexts aufrufen |
+| Verboten                                                           | Stattdessen                                                                                                                |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| Catalog → Logging (z. B. „Anzahl Logs“ in der Suche lesen)         | `food_usage` ist Catalog-Eigentum und wird über `recordFoodUsage` befüllt                                                  |
+| Logging → Engagement (Achievement direkt nach dem Loggen auslösen) | Server Action orchestriert: `addMealEntry()` → `evaluateAchievements()`                                                    |
+| Irgendein Kontext → Analytics                                      | Analytics ist Blatt; Dashboard nutzt Logging/Body-Services direkt                                                          |
+| Profile & Goals → Logging                                          | Zieländerung aktualisiert `daily_nutrition` von heute/Zukunft über einen Logging-Service, aufgerufen von der Server Action |
+| Direkter Tabellenzugriff auf fremde Tabellen im Service            | Öffentliche Service-Funktion des Owner-Kontexts aufrufen                                                                   |
 
 ## 4. Regeln für Querschnitts-Abläufe
 
@@ -118,14 +122,14 @@ Pfeil = „darf aufrufen / lesen“. Alles, was nicht eingezeichnet ist, ist **v
 
 ## 5. Öffentliche Service-Schnittstellen (Minimum, Signaturen legen die Owner fest)
 
-| Kontext | Funktion | Genutzt von |
-|---|---|---|
-| Profile & Goals | `resolveGoalProfileForDate(ctx, date)` | Logging, Analytics, Engagement |
-| Profile & Goals | `getProfile(ctx)` | alle |
-| Food Catalog | `searchFoods(ctx, query)`, `getFoodDetails(ctx, id)`, `lookupBarcode(ctx, ean)` | Logging-UI, Recipes |
-| Food Catalog | `recordFoodUsage(ctx, …)`, `toggleFavorite(ctx, foodId)`, `upsertRecipeFood(ctx, …)` | Logging, Recipes |
-| Logging / Diary | `getDaySummary(ctx, date)`, `getLoggedDates(ctx, range)`, `getDailyTotals(ctx, range)` | Dashboard, Engagement, Analytics |
-| Logging / Diary | `addMealEntry`, `updateMealEntry`, `deleteMealEntry`, `copyMeal`, `copyDay` | Logging-/Diary-UI |
-| Body / Weight | `getWeightTrend(ctx, range)`, `upsertWeight(ctx, date, kg)` | Dashboard, Analytics, Engagement |
-| Activity & Water | `getActivitySummary(ctx, date)`, `addWater(ctx, date, ml)` | Dashboard, Logging (Budget) |
-| Engagement | `getStreak(ctx)`, `evaluateAchievements(ctx)`, `getMascotMessage(ctx, screen)` | Dashboard, Actions |
+| Kontext          | Funktion                                                                               | Genutzt von                      |
+| ---------------- | -------------------------------------------------------------------------------------- | -------------------------------- |
+| Profile & Goals  | `resolveGoalProfileForDate(ctx, date)`                                                 | Logging, Analytics, Engagement   |
+| Profile & Goals  | `getProfile(ctx)`                                                                      | alle                             |
+| Food Catalog     | `searchFoods(ctx, query)`, `getFoodDetails(ctx, id)`, `lookupBarcode(ctx, ean)`        | Logging-UI, Recipes              |
+| Food Catalog     | `recordFoodUsage(ctx, …)`, `toggleFavorite(ctx, foodId)`, `upsertRecipeFood(ctx, …)`   | Logging, Recipes                 |
+| Logging / Diary  | `getDaySummary(ctx, date)`, `getLoggedDates(ctx, range)`, `getDailyTotals(ctx, range)` | Dashboard, Engagement, Analytics |
+| Logging / Diary  | `addMealEntry`, `updateMealEntry`, `deleteMealEntry`, `copyMeal`, `copyDay`            | Logging-/Diary-UI                |
+| Body / Weight    | `getWeightTrend(ctx, range)`, `upsertWeight(ctx, date, kg)`                            | Dashboard, Analytics, Engagement |
+| Activity & Water | `getActivitySummary(ctx, date)`, `addWater(ctx, date, ml)`                             | Dashboard, Logging (Budget)      |
+| Engagement       | `getStreak(ctx)`, `evaluateAchievements(ctx)`, `getMascotMessage(ctx, screen)`         | Dashboard, Actions               |

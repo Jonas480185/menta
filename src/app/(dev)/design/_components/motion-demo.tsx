@@ -15,22 +15,22 @@ const SAMPLES = [
 export function MotionDemo() {
   const [on, setOn] = useState(false);
   return (
-    <div className="bg-card rounded-card p-card grid gap-4 shadow-sm dark:border">
+    <div className="grid gap-4 rounded-card bg-card p-card shadow-sm dark:border">
       <button
         type="button"
         onClick={() => setOn((v) => !v)}
-        className="bg-primary text-primary-foreground inline-flex min-h-11 w-fit items-center gap-2 rounded-md px-4 text-body-sm font-semibold transition-[filter] hover:brightness-95 active:brightness-90"
+        className="inline-flex min-h-11 w-fit items-center gap-2 rounded-md bg-primary px-4 text-body-sm font-semibold text-primary-foreground transition-[filter] hover:brightness-95 active:brightness-90"
       >
         <Play aria-hidden className="size-4" strokeWidth={1.75} />
         Abspielen
       </button>
       {SAMPLES.map((s) => (
         <div key={s.label} className="grid gap-1.5">
-          <span className="text-muted-foreground font-mono text-caption">{s.label}</span>
-          <div className="bg-surface-inset relative h-8 rounded-full">
+          <span className="font-mono text-caption text-muted-foreground">{s.label}</span>
+          <div className="relative h-8 rounded-full bg-surface-inset">
             <span
               className={cn(
-                "bg-brand absolute top-1 left-1 size-6 rounded-full transition-transform",
+                "absolute top-1 left-1 size-6 rounded-full bg-brand transition-transform",
                 s.className,
                 on && "translate-x-[calc(min(22rem,70vw)-2rem)]",
               )}
@@ -38,7 +38,7 @@ export function MotionDemo() {
           </div>
         </div>
       ))}
-      <p className="text-muted-foreground text-body-sm">
+      <p className="text-body-sm text-muted-foreground">
         Mit „Bewegung reduzieren“ im System springen alle Punkte ohne Animation.
       </p>
     </div>

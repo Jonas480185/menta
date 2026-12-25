@@ -60,7 +60,13 @@ async function setup({ addActivity = false, days = 40, calorieTarget = 2100 } = 
   );
   if (addActivity) {
     await db.insert(activities).values(
-      dates.map((date) => ({ userId: ctx.userId, date, type: "cardio" as const, name: "Laufen", caloriesBurned: 300 })),
+      dates.map((date) => ({
+        userId: ctx.userId,
+        date,
+        type: "cardio" as const,
+        name: "Laufen",
+        caloriesBurned: 300,
+      })),
     );
   }
   return ctx;
@@ -91,7 +97,11 @@ describe("getEnergyBalance", () => {
     // 2900 measured − 300 added back − 500 deficit.
     const report = await getEnergyBalance(await setup({ addActivity: true, calorieTarget: 2300 }), { today });
     expect(report.addsActivityCalories).toBe(true);
-    expect(report.suggestion).toMatchObject({ status: "available", targetKcal: 2100, addedActivityKcal: 300 });
+    expect(report.suggestion).toMatchObject({
+      status: "available",
+      targetKcal: 2100,
+      addedActivityKcal: 300,
+    });
   });
 
   it("says what is missing for a new user", async () => {
@@ -124,7 +134,12 @@ describe("acceptSuggestedTarget", () => {
     await acceptSuggestedTarget(ctx, { targetKcal: 2400 });
 
     const profile = await getDefaultGoalProfile(ctx);
-    expect(profile).toMatchObject({ calorieTarget: 2400, calorieSource: "calculated", proteinG: 160, fatG: 70 });
+    expect(profile).toMatchObject({
+      calorieTarget: 2400,
+      calorieSource: "calculated",
+      proteinG: 160,
+      fatG: 70,
+    });
     expect((await getDailyTargets(ctx, today))?.calories).toBe(2400);
     const [past] = await db
       .select()
@@ -135,7 +150,9 @@ describe("acceptSuggestedTarget", () => {
 
   it("refuses a value that is not the current suggestion", async () => {
     const ctx = await setup();
-    await expect(acceptSuggestedTarget(ctx, { targetKcal: 1200 })).rejects.toMatchObject({ code: "CONFLICT" });
+    await expect(acceptSuggestedTarget(ctx, { targetKcal: 1200 })).rejects.toMatchObject({
+      code: "CONFLICT",
+    });
     expect((await getDefaultGoalProfile(ctx))?.calorieTarget).toBe(2100);
   });
 
@@ -146,7 +163,11 @@ describe("acceptSuggestedTarget", () => {
 
     await restoreTarget(ctx, accepted);
 
-    expect(await getDefaultGoalProfile(ctx)).toMatchObject({ calorieTarget: 2100, calorieSource: "manual", proteinG: 160 });
+    expect(await getDefaultGoalProfile(ctx)).toMatchObject({
+      calorieTarget: 2100,
+      calorieSource: "manual",
+      proteinG: 160,
+    });
     expect((await getDailyTargets(ctx, today))?.calories).toBe(2100);
   });
 

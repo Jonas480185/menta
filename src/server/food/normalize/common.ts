@@ -23,7 +23,10 @@ export function round(value: number, digits = 2): number {
 /** Trims, collapses whitespace, strips control characters and caps the length. */
 export function cleanText(value: unknown, maxLength = 200): string | null {
   if (typeof value !== "string") return null;
-  const s = value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim();
+  const s = value
+    .replace(/[\u0000-\u001f\u007f]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
   if (!s) return null;
   return s.length > maxLength ? s.slice(0, maxLength).trim() : s;
 }
@@ -31,7 +34,9 @@ export function cleanText(value: unknown, maxLength = 200): string | null {
 /** "NUTELLA FERRERO WITH BREADSTICKS" → "Nutella Ferrero With Breadsticks" (only if all caps). */
 export function titleCaseIfShouting(value: string): string {
   if (/[a-zäöüß]/.test(value) || !/[A-ZÄÖÜ]{3,}/.test(value)) return value;
-  return value.toLowerCase().replace(/(^|[\s\-/(&,.])(\p{L})/gu, (_, sep: string, ch: string) => sep + ch.toUpperCase());
+  return value
+    .toLowerCase()
+    .replace(/(^|[\s\-/(&,.])(\p{L})/gu, (_, sep: string, ch: string) => sep + ch.toUpperCase());
 }
 
 /** OFF country tags → ISO 3166-1 alpha-2 (DACH/EU focus + main markets). */

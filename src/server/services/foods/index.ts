@@ -96,7 +96,14 @@ export async function recordFoodUsage(
 ): Promise<void> {
   await db
     .insert(foodUsage)
-    .values({ userId, ...u, useCount: 1, lastServingId: u.servingId, lastQuantity: u.quantity, lastMealId: u.mealId })
+    .values({
+      userId,
+      ...u,
+      useCount: 1,
+      lastServingId: u.servingId,
+      lastQuantity: u.quantity,
+      lastMealId: u.mealId,
+    })
     .onConflictDoUpdate({
       target: [foodUsage.userId, foodUsage.foodId],
       set: {
@@ -107,7 +114,10 @@ export async function recordFoodUsage(
         lastMealId: u.mealId,
       },
     });
-  await db.update(foods).set({ popularity: sql`${foods.popularity} + 1` }).where(eq(foods.id, u.foodId));
+  await db
+    .update(foods)
+    .set({ popularity: sql`${foods.popularity} + 1` })
+    .where(eq(foods.id, u.foodId));
 }
 
 // ── List items ─────────────────────────────────────────────────────────────
@@ -208,7 +218,9 @@ async function withRepeatPortions(ctx: ServiceContext, items: FoodListItem[]): P
     const last = lastBy.get(item.id);
     const { servingId, quantity } = quickPortion({
       servings: own,
-      lastUsage: last ? { servingId: last.lastServingId, quantity: last.lastQuantity, mealId: last.lastMealId } : null,
+      lastUsage: last
+        ? { servingId: last.lastServingId, quantity: last.lastQuantity, mealId: last.lastMealId }
+        : null,
     });
     const serving = own.find((s) => s.id === servingId);
     const grams = quantity * (serving?.grams ?? 100);
@@ -227,7 +239,11 @@ export async function listFavorites(ctx: ServiceContext): Promise<FoodListItem[]
     .from(favoriteFoods)
     .where(eq(favoriteFoods.userId, ctx.userId))
     .orderBy(desc(favoriteFoods.createdAt));
-  return toListItems(ctx.db, favs.map((f) => f.id), () => "favorite");
+  return toListItems(
+    ctx.db,
+    favs.map((f) => f.id),
+    () => "favorite",
+  );
 }
 
 // ── Search ─────────────────────────────────────────────────────────────────
@@ -248,7 +264,11 @@ export interface SearchResult {
 export async function searchFoods(
   ctx: ServiceContext,
   query: string,
-  opts: { limit?: number; includeExternal?: boolean; offProvider?: Pick<OpenFoodFactsProvider, "searchFoods"> } = {},
+  opts: {
+    limit?: number;
+    includeExternal?: boolean;
+    offProvider?: Pick<OpenFoodFactsProvider, "searchFoods">;
+  } = {},
 ): Promise<SearchResult> {
   const q = query.trim();
   if (!q) return { items: await getQuickPicks(ctx), external: "skipped" };
@@ -280,7 +300,12 @@ export async function searchFoods(
     : [];
   const basicId = basic[0]?.id;
   if (basicId && !rows.some((r) => r.id === basicId)) {
-    rows.push({ id: basicId, name: generic!.name, source: "curated", owner_user_id: null } as (typeof rows)[number]);
+    rows.push({
+      id: basicId,
+      name: generic!.name,
+      source: "curated",
+      owner_user_id: null,
+    } as (typeof rows)[number]);
   }
 
   const ids = rows.map((r) => r.id);
@@ -309,7 +334,14 @@ export async function searchFoods(
     if (r.owner_user_id) return "own";
     return "database";
   };
-  const groupRank: Record<FoodSection, number> = { recent: 1, frequent: 2, favorite: 3, own: 4, database: 5, external: 6 };
+  const groupRank: Record<FoodSection, number> = {
+    recent: 1,
+    frequent: 2,
+    favorite: 3,
+    own: 4,
+    database: 5,
+    external: 6,
+  };
   // German curated rows beat their English USDA twins; suspect data sinks.
   const penalty = (r: (typeof rows)[number]) =>
     (r.source === "usda" ? 0.5 : 0) + (r.source === "off" ? 0.2 : 0) + (r.data_quality === "suspect" ? 1 : 0);
@@ -334,7 +366,11 @@ export async function searchFoods(
     .sort((a, b) => a.tier - b.tier || a.group - b.group || penalty(a.r) - penalty(b.r) || a.i - b.i);
   const sections = new Map(ranked.map(({ r }) => [r.id, sectionOf(r)]));
   let items = mergeAlike(
-    await toListItems(ctx.db, ranked.map(({ r }) => r.id), (id) => sections.get(id)!),
+    await toListItems(
+      ctx.db,
+      ranked.map(({ r }) => r.id),
+      (id) => sections.get(id)!,
+    ),
   ).slice(0, limit);
 
   let external: SearchResult["external"] = "skipped";
@@ -342,7 +378,11 @@ export async function searchFoods(
     const res = await searchExternal(ctx.db, q, opts.offProvider);
     external = res.status;
     const known = new Set(items.map((i) => i.id));
-    const extra = await toListItems(ctx.db, res.ids.filter((id) => !known.has(id)), () => "external");
+    const extra = await toListItems(
+      ctx.db,
+      res.ids.filter((id) => !known.has(id)),
+      () => "external",
+    );
     items = mergeAlike([...items, ...extra]).slice(0, limit);
   }
   return { items: await withHistoryPortions(ctx, items), external };
@@ -391,7 +431,10 @@ async function writeCache(db: DbOrTx, key: string, kind: string, ids: string[], 
     fetchedAt: new Date(),
     expiresAt: new Date(Date.now() + ttlMs),
   };
-  await db.insert(externalLookupCache).values(values).onConflictDoUpdate({ target: externalLookupCache.key, set: values });
+  await db
+    .insert(externalLookupCache)
+    .values(values)
+    .onConflictDoUpdate({ target: externalLookupCache.key, set: values });
 }
 
 // ── Barcode ────────────────────────────────────────────────────────────────
@@ -428,7 +471,8 @@ export async function lookupBarcode(
 
   const key = `off:barcode:${code}`;
   const [cached] = await ctx.db.select().from(externalLookupCache).where(eq(externalLookupCache.key, key));
-  if (cached && cached.expiresAt > new Date()) return { foodId: cached.foodIds?.[0] ?? null, source: "cached" };
+  if (cached && cached.expiresAt > new Date())
+    return { foodId: cached.foodIds?.[0] ?? null, source: "cached" };
 
   try {
     const food = await (provider ?? new OpenFoodFactsProvider()).getFoodByBarcode(code);

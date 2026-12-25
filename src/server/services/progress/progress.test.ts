@@ -28,15 +28,21 @@ describe("getIntakeHistory", () => {
   it("returns logged days and the average per meal in day order, scoped to the user", async () => {
     const ctx = await createTestUser(db);
     const other = await createTestUser(db);
-    await db.insert(mealEntries).values([
-      entry(ctx.userId, "2026-03-01", ctx.mealIds.dinner, 800),
-      entry(ctx.userId, "2026-03-01", ctx.mealIds.breakfast, 400),
-      entry(ctx.userId, "2026-03-02", ctx.mealIds.breakfast, 600),
-      entry(other.userId, "2026-03-01", other.mealIds.lunch, 999),
-    ]);
     await db
-      .insert(activities)
-      .values({ userId: ctx.userId, date: "2026-03-01", type: "cardio", name: "Laufen", caloriesBurned: 300 });
+      .insert(mealEntries)
+      .values([
+        entry(ctx.userId, "2026-03-01", ctx.mealIds.dinner, 800),
+        entry(ctx.userId, "2026-03-01", ctx.mealIds.breakfast, 400),
+        entry(ctx.userId, "2026-03-02", ctx.mealIds.breakfast, 600),
+        entry(other.userId, "2026-03-01", other.mealIds.lunch, 999),
+      ]);
+    await db.insert(activities).values({
+      userId: ctx.userId,
+      date: "2026-03-01",
+      type: "cardio",
+      name: "Laufen",
+      caloriesBurned: 300,
+    });
 
     const history = await getIntakeHistory(ctx, "2026-03-01", "2026-03-07");
 

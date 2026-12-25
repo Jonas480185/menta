@@ -32,7 +32,7 @@ export function TopFoods({ byKcal, byProtein }: { byKcal: ReviewFood[]; byProtei
             <li key={food.key} className="py-2.5">
               <div className="flex items-baseline justify-between gap-3">
                 <span className="min-w-0 font-medium wrap-anywhere">{food.name}</span>
-                <span className="tabular shrink-0 font-semibold">
+                <span className="shrink-0 font-semibold tabular">
                   {measure === "kcal" ? formatKcal(food.kcal) : formatGrams(food.proteinG)}
                 </span>
               </div>
@@ -43,7 +43,7 @@ export function TopFoods({ byKcal, byProtein }: { byKcal: ReviewFood[]; byProtei
                     style={{ width: `${share * 100}%` }}
                   />
                 </span>
-                <span className="tabular w-36 shrink-0 text-right text-caption text-muted-foreground">
+                <span className="w-36 shrink-0 text-right text-caption text-muted-foreground tabular">
                   {formatNumber(food.count)} × · {formatPercent(share)} der Woche
                 </span>
               </div>

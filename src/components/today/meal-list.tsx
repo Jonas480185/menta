@@ -15,12 +15,14 @@ export function MealList({ meals, date }: { meals: DayMealGroup[]; date: string 
           <li key={meal.id} className="flex items-center gap-3">
             <Link
               href={`/diary/${date}#meal-${meal.id}`}
-              className="focus-ring group flex min-h-16 min-w-0 flex-1 flex-col justify-center gap-1 rounded-sm py-3"
+              className="group flex min-h-16 min-w-0 flex-1 flex-col justify-center gap-1 rounded-sm py-3 focus-ring"
             >
               <span className="flex items-baseline gap-3">
-                <span className="min-w-0 flex-1 text-headline wrap-anywhere group-hover:underline">{meal.name}</span>
+                <span className="min-w-0 flex-1 text-headline wrap-anywhere group-hover:underline">
+                  {meal.name}
+                </span>
                 {filled && (
-                  <span className="tabular shrink-0 text-body-sm text-muted-foreground">
+                  <span className="shrink-0 text-body-sm text-muted-foreground tabular">
                     <span className="text-headline text-foreground">{formatNumber(totals.kcal)}</span> kcal
                   </span>
                 )}

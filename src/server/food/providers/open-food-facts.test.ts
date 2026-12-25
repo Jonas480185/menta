@@ -31,7 +31,14 @@ describe("mapOffProduct", () => {
       popularity: expect.any(Number),
     });
     expect(food.countries).toContain("DE");
-    expect(food.nutrients).toMatchObject({ kcal: 521, proteinG: 6, carbsG: 58.9, fatG: 29, sugarG: 48.8, saltG: 0.27 });
+    expect(food.nutrients).toMatchObject({
+      kcal: 521,
+      proteinG: 6,
+      carbsG: 58.9,
+      fatG: 29,
+      sugarG: 48.8,
+      saltG: 0.27,
+    });
     expect(food.nutrients.sodiumMg).toBeCloseTo(0.11);
     expect(food.servings).toEqual([
       { label: "1 Portion (8 g)", amount: 1, unit: "serving", grams: 8, isDefault: true },
@@ -99,9 +106,15 @@ describe("mapOffProduct", () => {
   });
 
   it("derives kcal from kJ when only kJ is present and flags missing macros", () => {
-    const food = mapOk({ code: "4000417025005", product_name: "X", nutriments: { "energy-kj_100g": 418.4, fat_100g: 1 } });
+    const food = mapOk({
+      code: "4000417025005",
+      product_name: "X",
+      nutriments: { "energy-kj_100g": 418.4, fat_100g: 1 },
+    });
     expect(food.nutrients.kcal).toBe(100);
-    expect(food.qualityFlags).toEqual(expect.arrayContaining(["energy_from_kj", "missing_protein", "missing_carbs"]));
+    expect(food.qualityFlags).toEqual(
+      expect.arrayContaining(["energy_from_kj", "missing_protein", "missing_carbs"]),
+    );
     expect(validateNormalizedFood(food).quality).toBe("partial");
   });
 
@@ -144,8 +157,15 @@ describe("OpenFoodFactsProvider", () => {
   });
 
   it("looks up a barcode via API v2 with fields and User-Agent", async () => {
-    const { fetch, calls } = fixtureFetch({ "/api/v2/product/4014400400007": { body: loadFixture("off-product-4014400400007.json") } });
-    const provider = new OpenFoodFactsProvider({ fetch, enabled: true, userAgent: "TestApp/1.0 (t@example.com)", limiters: { product: unlimited() } });
+    const { fetch, calls } = fixtureFetch({
+      "/api/v2/product/4014400400007": { body: loadFixture("off-product-4014400400007.json") },
+    });
+    const provider = new OpenFoodFactsProvider({
+      fetch,
+      enabled: true,
+      userAgent: "TestApp/1.0 (t@example.com)",
+      limiters: { product: unlimited() },
+    });
     const food = await provider.getFoodByBarcode("40 14400 400007");
     expect(food?.name).toBe("Toffifee 15er");
     expect(calls[0].url).toContain("fields=code%2Cproduct_name");
@@ -164,7 +184,9 @@ describe("OpenFoodFactsProvider", () => {
   });
 
   it("searches search-a-licious with German language preference and country re-ranking", async () => {
-    const { fetch, calls } = fixtureFetch({ "search.openfoodfacts.org/search": { body: loadFixture("off-sal-search-haferflocken.json") } });
+    const { fetch, calls } = fixtureFetch({
+      "search.openfoodfacts.org/search": { body: loadFixture("off-sal-search-haferflocken.json") },
+    });
     const provider = new OpenFoodFactsProvider({ fetch, enabled: true, limiters: { search: unlimited() } });
     const foods = await provider.searchFoods("Haferflocken", { limit: 3 });
     expect(foods).toHaveLength(3);
@@ -186,7 +208,10 @@ describe("OpenFoodFactsProvider", () => {
 
   it("ignores too-short queries", async () => {
     const fetch = vi.fn();
-    const provider = new OpenFoodFactsProvider({ fetch: fetch as unknown as typeof globalThis.fetch, enabled: true });
+    const provider = new OpenFoodFactsProvider({
+      fetch: fetch as unknown as typeof globalThis.fetch,
+      enabled: true,
+    });
     expect(await provider.searchFoods(" a ")).toEqual([]);
     expect(fetch).not.toHaveBeenCalled();
   });
@@ -194,7 +219,9 @@ describe("OpenFoodFactsProvider", () => {
   it("retries a 503 from OFF and then succeeds", async () => {
     let n = 0;
     const fetch = vi.fn(async () =>
-      ++n === 1 ? new Response("<html>busy</html>", { status: 503 }) : new Response(JSON.stringify(loadFixture("off-product-20171841.json"))),
+      ++n === 1
+        ? new Response("<html>busy</html>", { status: 503 })
+        : new Response(JSON.stringify(loadFixture("off-product-20171841.json"))),
     );
     const provider = new OpenFoodFactsProvider({
       fetch: fetch as unknown as typeof globalThis.fetch,

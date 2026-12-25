@@ -61,12 +61,16 @@ export default async function AccountSettingsPage() {
       {demo ? (
         <Section title="Demo-Konto">
           <p className="text-body-sm text-muted-foreground">
-            Du bist im gemeinsamen Demo-Konto angemeldet. Einträge, Ziele und Rezepte kannst du frei ausprobieren,
-            Name, Passwort und Abmelden sind hier deaktiviert, damit die Demo für alle funktioniert.
+            Du bist im gemeinsamen Demo-Konto angemeldet. Einträge, Ziele und Rezepte kannst du frei
+            ausprobieren, Name, Passwort und Abmelden sind hier deaktiviert, damit die Demo für alle
+            funktioniert.
           </p>
         </Section>
       ) : (
-        <Section title="Passwort" description="Nach der Änderung wirst du auf allen anderen Geräten abgemeldet.">
+        <Section
+          title="Passwort"
+          description="Nach der Änderung wirst du auf allen anderen Geräten abgemeldet."
+        >
           <PasswordForm email={user.email} />
         </Section>
       )}

@@ -60,7 +60,8 @@ export function ProfileForm({
 }) {
   const router = useRouter();
   const [v, setV] = useState(initial);
-  const set = <K extends keyof ProfileFormValues>(k: K, val: ProfileFormValues[K]) => setV((s) => ({ ...s, [k]: val }));
+  const set = <K extends keyof ProfileFormValues>(k: K, val: ProfileFormValues[K]) =>
+    setV((s) => ({ ...s, [k]: val }));
   const save = useAction(saveProfileAction, {
     onSuccess: (r) => {
       toast.success(`Gespeichert · Erhaltungsbedarf ${formatNumber(r.tdee)} kcal`, {
@@ -102,7 +103,11 @@ export function ProfileForm({
     >
       <RowGroup title="Körper">
         <Row label="Geschlecht">
-          <select className={selectClass} value={v.sex} onChange={(e) => set("sex", e.target.value as ProfileFormValues["sex"])}>
+          <select
+            className={selectClass}
+            value={v.sex}
+            onChange={(e) => set("sex", e.target.value as ProfileFormValues["sex"])}
+          >
             <option value="female">Weiblich</option>
             <option value="male">Männlich</option>
             <option value="unspecified">Keine Angabe</option>
@@ -124,31 +129,68 @@ export function ProfileForm({
           )}
         </Row>
         <Row label="Größe">
-          <NumberInput value={v.heightCm} onValueChange={(x) => set("heightCm", x)} {...INPUT_LIMITS.heightCm} unit="cm" aria-label="Größe" />
+          <NumberInput
+            value={v.heightCm}
+            onValueChange={(x) => set("heightCm", x)}
+            {...INPUT_LIMITS.heightCm}
+            unit="cm"
+            aria-label="Größe"
+          />
         </Row>
         <Row label="Aktivität">
-          <select className={selectClass} value={v.activityLevel} onChange={(e) => set("activityLevel", e.target.value as ActivityLevel)}>
-            {ACTIVITY_LEVELS.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
+          <select
+            className={selectClass}
+            value={v.activityLevel}
+            onChange={(e) => set("activityLevel", e.target.value as ActivityLevel)}
+          >
+            {ACTIVITY_LEVELS.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.label}
+              </option>
+            ))}
           </select>
         </Row>
       </RowGroup>
 
       <RowGroup title="Ziel">
         <Row label="Richtung">
-          <select className={selectClass} value={goalType} onChange={(e) => set("goalType", e.target.value as GoalType)}>
-            {GOAL_TYPES.filter((g) => g.id !== "lose" || !bodyBlock).map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}
+          <select
+            className={selectClass}
+            value={goalType}
+            onChange={(e) => set("goalType", e.target.value as GoalType)}
+          >
+            {GOAL_TYPES.filter((g) => g.id !== "lose" || !bodyBlock).map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.label}
+              </option>
+            ))}
           </select>
           {bodyBlock && <p className="text-body-sm text-pretty">{DEFICIT_BLOCK_MESSAGES[bodyBlock]}</p>}
         </Row>
         {goalType !== "maintain" && (
           <>
             <Row label="Tempo">
-              <select className={selectClass} value={v.goalPace ?? "moderate"} onChange={(e) => set("goalPace", e.target.value as GoalPace)}>
-                {GOAL_PACES.filter((p) => p.goal === goalType).map((p) => <option key={p.pace} value={p.pace}>{p.label}</option>)}
+              <select
+                className={selectClass}
+                value={v.goalPace ?? "moderate"}
+                onChange={(e) => set("goalPace", e.target.value as GoalPace)}
+              >
+                {GOAL_PACES.filter((p) => p.goal === goalType).map((p) => (
+                  <option key={p.pace} value={p.pace}>
+                    {p.label}
+                  </option>
+                ))}
               </select>
             </Row>
             <Row label="Zielgewicht">
-              <NumberInput value={v.targetWeightKg} onValueChange={(x) => set("targetWeightKg", x)} {...INPUT_LIMITS.weightKg} decimals={1} unit="kg" aria-label="Zielgewicht" />
+              <NumberInput
+                value={v.targetWeightKg}
+                onValueChange={(x) => set("targetWeightKg", x)}
+                {...INPUT_LIMITS.weightKg}
+                decimals={1}
+                unit="kg"
+                aria-label="Zielgewicht"
+              />
               {targetTooLow && v.heightCm && (
                 <p role="alert" className="text-body-sm text-destructive">
                   Unter dem Normalbereich (BMI unter 18,5). Für deine Größe sind es mindestens{" "}
@@ -162,14 +204,35 @@ export function ProfileForm({
 
       <RowGroup title="Tagesziele">
         <Row label="Wasser">
-          <NumberInput value={v.waterGoalMl} onValueChange={(x) => set("waterGoalMl", x ?? 2500)} min={500} max={6000} step={250} unit="ml" aria-label="Wasserziel" />
+          <NumberInput
+            value={v.waterGoalMl}
+            onValueChange={(x) => set("waterGoalMl", x ?? 2500)}
+            min={500}
+            max={6000}
+            step={250}
+            unit="ml"
+            aria-label="Wasserziel"
+          />
         </Row>
         <Row label="Schritte">
-          <NumberInput value={v.stepGoal} onValueChange={(x) => set("stepGoal", x ?? 8000)} min={0} max={50000} step={500} aria-label="Schrittziel" />
+          <NumberInput
+            value={v.stepGoal}
+            onValueChange={(x) => set("stepGoal", x ?? 8000)}
+            min={0}
+            max={50000}
+            step={500}
+            aria-label="Schrittziel"
+          />
         </Row>
       </RowGroup>
 
-      <Button type="submit" size="lg" loading={save.isPending} disabled={blocked} className="sm:self-end sm:px-12">
+      <Button
+        type="submit"
+        size="lg"
+        loading={save.isPending}
+        disabled={blocked}
+        className="sm:self-end sm:px-12"
+      >
         Speichern
       </Button>
     </form>

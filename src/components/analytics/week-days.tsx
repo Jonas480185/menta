@@ -21,7 +21,10 @@ function DayBar({ day, scaleKcal }: { day: ReviewDay; scaleKcal: number }) {
   return (
     <span aria-hidden className="relative block h-7 min-w-0 flex-1">
       {bar.mark !== null && day.state !== "future" && (
-        <span className="absolute inset-y-0 left-0 rounded-sm bg-band-free" style={{ width: percent(bar.mark) }} />
+        <span
+          className="absolute inset-y-0 left-0 rounded-sm bg-band-free"
+          style={{ width: percent(bar.mark) }}
+        />
       )}
       {day.state === "future" && (
         <span className="absolute inset-x-0 top-1/2 border-t border-dashed border-border" />
@@ -89,7 +92,10 @@ export function WeekDays({ days }: { days: ReviewDay[] }) {
               <span className="tabular">{Number(day.date.slice(8))}.</span>
             </span>
             <DayBar day={day} scaleKcal={scale} />
-            <span aria-hidden className="tabular w-12 shrink-0 text-right text-body-sm font-semibold text-foreground">
+            <span
+              aria-hidden
+              className="w-12 shrink-0 text-right text-body-sm font-semibold text-foreground tabular"
+            >
               {day.entryCount > 0 ? formatNumber(day.kcal) : ""}
             </span>
             <span className="sr-only">{dayInWords(day)}</span>
@@ -112,21 +118,29 @@ export function WeekDays({ days }: { days: ReviewDay[] }) {
         return (
           <li key={day.date}>
             <details className="group">
-              <summary className={cn(row, "focus-ring cursor-pointer list-none rounded-sm hover:bg-accent [&::-webkit-details-marker]:hidden")}>
+              <summary
+                className={cn(
+                  row,
+                  "cursor-pointer list-none rounded-sm focus-ring hover:bg-accent [&::-webkit-details-marker]:hidden",
+                )}
+              >
                 {content}
-                <ChevronDown aria-hidden className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180" />
+                <ChevronDown
+                  aria-hidden
+                  className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180"
+                />
               </summary>
               <div className="pt-2 pb-4">
                 <Tagesband size="md" geometry={geometry} hrefFor={(id) => `/diary/${day.date}#meal-${id}`} />
                 <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4">
                   <p className="text-body-sm text-muted-foreground">
-                    Protein <span className="tabular font-semibold text-foreground">{formatNumber(day.proteinG)} g</span>
+                    Protein{" "}
+                    <span className="font-semibold text-foreground tabular">
+                      {formatNumber(day.proteinG)} g
+                    </span>
                     {day.proteinTargetG !== null && ` von ${formatNumber(day.proteinTargetG)} g`}
                   </p>
-                  <Link
-                    href={`/diary/${day.date}`}
-                    className={textLink}
-                  >
+                  <Link href={`/diary/${day.date}`} className={textLink}>
                     Tag im Tagebuch
                   </Link>
                 </div>

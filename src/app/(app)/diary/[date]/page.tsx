@@ -84,7 +84,7 @@ export default async function DiaryPage({ params }: PageProps<"/diary/[date]">) 
         ) : (
           <p className="text-body-sm text-muted-foreground">
             Noch kein Kalorienziel.{" "}
-            <Link className="focus-ring rounded-xs text-primary-strong underline" href="/settings/goals">
+            <Link className="rounded-xs text-primary-strong underline focus-ring" href="/settings/goals">
               Ziel festlegen
             </Link>
           </p>
@@ -149,13 +149,23 @@ function balanceWording(geometry: DayBandGeometry, date: string, today: string) 
     : { value: freeKcal, caption: "kcal unter dem Ziel" };
 }
 
-function LinkRow({ href, label, value, detail }: { href: string; label: string; value: string; detail?: string }) {
+function LinkRow({
+  href,
+  label,
+  value,
+  detail,
+}: {
+  href: string;
+  label: string;
+  value: string;
+  detail?: string;
+}) {
   return (
     <li>
-      <Link href={href} className="focus-ring group flex min-h-16 items-center gap-3 rounded-sm py-3">
+      <Link href={href} className="group flex min-h-16 items-center gap-3 rounded-sm py-3 focus-ring">
         <span className="min-w-0 flex-1">
           <span className="block text-caption text-muted-foreground group-hover:underline">{label}</span>
-          <span className="tabular flex flex-wrap items-baseline gap-x-2">
+          <span className="flex flex-wrap items-baseline gap-x-2 tabular">
             <span className="text-headline">{value}</span>
             {detail && <span className="text-body-sm text-muted-foreground">{detail}</span>}
           </span>

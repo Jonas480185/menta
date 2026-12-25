@@ -16,7 +16,9 @@ export function CopyDayButton({ date, today }: { date: IsoDate; today: IsoDate }
       size="sm"
       variant="soft"
       loading={ops.isPending}
-      onClick={() => ops.copy({ date: addDays(date, -1) }, { date }, (n) => `${entryCount(n)} ${source} übernommen`)}
+      onClick={() =>
+        ops.copy({ date: addDays(date, -1) }, { date }, (n) => `${entryCount(n)} ${source} übernommen`)
+      }
     >
       <CopyPlus /> {date === today ? "Gestern kopieren" : "Vortag kopieren"}
     </Button>

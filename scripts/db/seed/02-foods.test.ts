@@ -29,7 +29,11 @@ async function snapshot(builtAt: string) {
     },
   ]);
   await writeSnapshotManifest(
-    { version: 1, builtAt, files: [{ file: "curated.jsonl.gz", source: "curated", description: "t", license: "CC0", ...file }] },
+    {
+      version: 1,
+      builtAt,
+      files: [{ file: "curated.jsonl.gz", source: "curated", description: "t", license: "CC0", ...file }],
+    },
     dir,
   );
   return dir;

@@ -106,9 +106,7 @@ export const mealEntries = pgTable(
     sodiumMg: doublePrecision("sodium_mg"),
 
     sortOrder: integer("sort_order").notNull().default(0),
-    loggedAt: timestamp("logged_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
+    loggedAt: timestamp("logged_at", { withTimezone: true }).notNull().defaultNow(),
     ...timestamps,
   },
   (t) => [
@@ -133,19 +131,13 @@ export const mealEntries = pgTable(
       foreignColumns: [meals.id, meals.userId],
     }).onDelete("no action"),
     check("meal_entries_quantity_positive", sql`${t.quantity} > 0`),
-    check(
-      "meal_entries_grams_non_negative",
-      sql`${t.grams} >= 0 and ${t.servingGrams} >= 0`,
-    ),
+    check("meal_entries_grams_non_negative", sql`${t.grams} >= 0 and ${t.servingGrams} >= 0`),
     check(
       "meal_entries_nutrients_non_negative",
       sql`${t.kcal} >= 0 and ${t.proteinG} >= 0 and ${t.carbsG} >= 0 and ${t.fatG} >= 0
         and coalesce(${t.fiberG}, 0) >= 0 and coalesce(${t.sugarG}, 0) >= 0
         and coalesce(${t.saturatedFatG}, 0) >= 0 and coalesce(${t.sodiumMg}, 0) >= 0`,
     ),
-    check(
-      "meal_entries_food_name_not_blank",
-      sql`length(trim(${t.foodName})) > 0`,
-    ),
+    check("meal_entries_food_name_not_blank", sql`length(trim(${t.foodName})) > 0`),
   ],
 );

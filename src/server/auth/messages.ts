@@ -22,7 +22,9 @@ const AUTH_ERROR_MESSAGES: Record<string, string> = {
 export const GENERIC_AUTH_ERROR = "Etwas ist schiefgelaufen. Bitte versuche es erneut.";
 
 /** Maps a better-auth error (code and/or HTTP status) to a German message. */
-export function authErrorMessage(error: { code?: string | null; status?: number | null } | null | undefined): string {
+export function authErrorMessage(
+  error: { code?: string | null; status?: number | null } | null | undefined,
+): string {
   if (!error) return GENERIC_AUTH_ERROR;
   if (error.code && AUTH_ERROR_MESSAGES[error.code]) return AUTH_ERROR_MESSAGES[error.code];
   if (error.status === 429) return AUTH_ERROR_MESSAGES.TOO_MANY_REQUESTS;

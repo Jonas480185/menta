@@ -28,7 +28,13 @@ export const USDA_DATASETS = {
 } as const;
 export type UsdaDatasetName = keyof typeof USDA_DATASETS;
 
-const NEEDED_FILES = new Set(["food.csv", "food_nutrient.csv", "food_portion.csv", "food_category.csv", "measure_unit.csv"]);
+const NEEDED_FILES = new Set([
+  "food.csv",
+  "food_nutrient.csv",
+  "food_portion.csv",
+  "food_category.csv",
+  "measure_unit.csv",
+]);
 
 const USED_NUTRIENT_IDS = new Set<number>([
   ...Object.values(USDA_NUTRIENT),
@@ -58,7 +64,10 @@ export async function ensureUsdaDataset(
     const res = await (opts.fetch ?? fetch)(url);
     if (!res.ok || !res.body) throw new Error(`Download failed (${res.status}): ${url}`);
     const tmp = `${zipPath}.part`;
-    await pipeline(Readable.fromWeb(res.body as import("node:stream/web").ReadableStream), createWriteStream(tmp));
+    await pipeline(
+      Readable.fromWeb(res.body as import("node:stream/web").ReadableStream),
+      createWriteStream(tmp),
+    );
     await rename(tmp, zipPath);
   }
   if (![...NEEDED_FILES].every((f) => existsSync(path.join(outDir, f)))) {
@@ -80,7 +89,8 @@ const numOrNull = (s: string | undefined) => {
  */
 export async function loadUsdaRecords(dir: string, dataType: string): Promise<Map<number, UsdaFoodRecord>> {
   const categories = new Map<string, string>();
-  for await (const r of readCsvRecords(path.join(dir, "food_category.csv"))) categories.set(r.id, r.description);
+  for await (const r of readCsvRecords(path.join(dir, "food_category.csv")))
+    categories.set(r.id, r.description);
   const units = new Map<string, string>();
   for await (const r of readCsvRecords(path.join(dir, "measure_unit.csv"))) units.set(r.id, r.name);
 

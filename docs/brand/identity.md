@@ -17,29 +17,29 @@ namens **Milo**, der mitdenkt statt mahnt.
 
 ### Markenwerte
 
-| Wert | Bedeutung im Produkt |
-|---|---|
-| **Klarheit** | Die wichtigste Zahl ist immer sofort sichtbar. Eine Aussage pro Karte. |
-| **Präzision** | Saubere Daten, nachvollziehbare Rechnung (4/4/9), Trends statt Rauschen. |
-| **Gelassenheit** | Keine Alarme, keine Schuld, kein Druck. Ein Tag ist ein Datenpunkt. |
-| **Wärme** | Milo, freundliche Sprache, kleine konkrete Anerkennung. |
+| Wert             | Bedeutung im Produkt                                                     |
+| ---------------- | ------------------------------------------------------------------------ |
+| **Klarheit**     | Die wichtigste Zahl ist immer sofort sichtbar. Eine Aussage pro Karte.   |
+| **Präzision**    | Saubere Daten, nachvollziehbare Rechnung (4/4/9), Trends statt Rauschen. |
+| **Gelassenheit** | Keine Alarme, keine Schuld, kein Druck. Ein Tag ist ein Datenpunkt.      |
+| **Wärme**        | Milo, freundliche Sprache, kleine konkrete Anerkennung.                  |
 
 ## 2. Name
 
 ### Kandidaten
 
-| Name | Idee | Aussprache DE/EN | Bewertung |
-|---|---|---|---|
-| **Menta** ✔ | ital./span./lat. für *Minze* → Markenfarbe Mint, Frische; Anklang an *mens* (Geist, achtsam) und *Mentor* (Coach) | MEN-ta / MEN-tuh: identisch | **Gewählt.** Siehe Begründung. |
-| Kalo | von *Kalorie* und griech. *kalo* (gut, schön) | KA-lo / KAH-loh | Reimt auf „Milo“ („Kalo & Milo“ klingt nach Kinderserie). „Gut“ im Namen widerspricht „kein Essen ist gut/schlecht“. |
-| Tara | *Tara* = Leergewicht auf der Küchenwaage: jeder Tag startet bei null | TA-ra / TAH-ruh | Schöne Metapher, aber verbreiteter Vorname; neben „Milo“ wirken zwei Personennamen verwirrend. |
-| Ratio | Verhältnis (Makros) und Vernunft (ruhig, rational) | RA-tsio / RAY-shio: **unterschiedlich** | Aussprache DE/EN weicht ab; Alltagswort mit negativem Social-Media-Beiklang („ratio'd“), schwach schützbar. |
-| Fenn | kurz für Fenchel/fennel, frisch und knapp | fenn / fen: identisch | Einsilbig und markant, aber wenig Bezug zu Zahlen, Coaching oder Gelassenheit; im Englischen „fen“ = Moor. |
+| Name        | Idee                                                                                                              | Aussprache DE/EN                        | Bewertung                                                                                                            |
+| ----------- | ----------------------------------------------------------------------------------------------------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| **Menta** ✔ | ital./span./lat. für _Minze_ → Markenfarbe Mint, Frische; Anklang an _mens_ (Geist, achtsam) und _Mentor_ (Coach) | MEN-ta / MEN-tuh: identisch             | **Gewählt.** Siehe Begründung.                                                                                       |
+| Kalo        | von _Kalorie_ und griech. _kalo_ (gut, schön)                                                                     | KA-lo / KAH-loh                         | Reimt auf „Milo“ („Kalo & Milo“ klingt nach Kinderserie). „Gut“ im Namen widerspricht „kein Essen ist gut/schlecht“. |
+| Tara        | _Tara_ = Leergewicht auf der Küchenwaage: jeder Tag startet bei null                                              | TA-ra / TAH-ruh                         | Schöne Metapher, aber verbreiteter Vorname; neben „Milo“ wirken zwei Personennamen verwirrend.                       |
+| Ratio       | Verhältnis (Makros) und Vernunft (ruhig, rational)                                                                | RA-tsio / RAY-shio: **unterschiedlich** | Aussprache DE/EN weicht ab; Alltagswort mit negativem Social-Media-Beiklang („ratio'd“), schwach schützbar.          |
+| Fenn        | kurz für Fenchel/fennel, frisch und knapp                                                                         | fenn / fen: identisch                   | Einsilbig und markant, aber wenig Bezug zu Zahlen, Coaching oder Gelassenheit; im Englischen „fen“ = Moor.           |
 
 ### Begründung für „Menta“
 
 - **Direkte Farb-Verbindung:** Menta = Minze = Markenfarbe `#1FC98E`. Name, Farbe und Logo erzählen dieselbe Geschichte.
-- **Zweite Ebene:** klingt nach *mental/Mentor*, passt zu achtsamem, druckfreiem Tracking und zu Milo als Coach.
+- **Zweite Ebene:** klingt nach _mental/Mentor_, passt zu achtsamem, druckfreiem Tracking und zu Milo als Coach.
 - **Aussprache:** zwei Silben, Betonung vorne, in Deutsch und Englisch gleich; keine Umlaute, kein Buchstabierproblem.
 - **Paarung mit Milo:** gleiche Initiale (M) = Familienähnlichkeit, aber unterschiedliche Vokale und Rhythmus
   (MEN-ta / MI-lo): kein Reim, keine Verwechslung. „Menta mit Milo“ liest sich natürlich.
@@ -49,7 +49,7 @@ namens **Milo**, der mitdenkt statt mahnt.
 
 Bekannte Ernährungs-/Fitness-Apps, mit denen es **keine** Überschneidung gibt: MyFitnessPal, Yazio, Lifesum, FatSecret,
 Cronometer, Lose It!, MacroFactor, Noom, fddb, Fitatu, Carb Manager, Foodvisor, Samsung Health, Apple Health.
-Mir ist keine größere Ernährungs-App namens „Menta“ bekannt. *Menta* ist aber ein gängiges Wort (Minze) und wird
+Mir ist keine größere Ernährungs-App namens „Menta“ bekannt. _Menta_ ist aber ein gängiges Wort (Minze) und wird
 vermutlich in anderen Branchen (Süßwaren, Getränke, kleine Apps) verwendet.
 → **Vor einem öffentlichen Launch** DPMA/EUIPO/WIPO-Recherche in Klassen 9, 42 und 44 sowie Domain-/Store-Check
 durchführen. Bis dahin ist der Name ein Arbeitsname, der zentral in `BRAND.name` gepflegt wird (Umbenennung = eine Zeile + Assets).
@@ -63,19 +63,19 @@ durchführen. Bis dahin ist der Name ein Arbeitsname, der zentral in `BRAND.name
 
 ### Assets (`public/brand/`)
 
-| Datei | Inhalt | Einsatz |
-|---|---|---|
-| `menta-mark.svg` | Bildmarke, Mint + Ink-Augen, 48×48 | Standard-Symbol auf hellem und dunklem Grund |
-| `menta-mark-mono.svg` | Bildmarke einfarbig (`currentColor`), Augen ausgestanzt | Inline-SVG, einfarbige Kontexte, Druck |
-| `menta-wordmark.svg` | Wortmarke „menta“ (`currentColor`) | Inline-SVG, wenn das Symbol schon sichtbar ist |
-| `menta-lockup-light.svg` | Bildmarke + Wortmarke in Ink | Header/Marketing auf hellem Grund |
-| `menta-lockup-dark.svg` | Bildmarke + Wortmarke in Paper | auf dunklem Grund |
-| `menta-lockup.svg` | Bildmarke + Wortmarke in `currentColor` | Inline-SVG mit Theme-Farbe |
-| `menta-app-icon.svg` / `icon-192.png` / `icon-512.png` | App-Icon, abgerundetes Quadrat, Ink-Grund | PWA-Icon (`purpose: any`) |
-| `menta-app-icon-maskable.svg` / `icon-maskable-512.png` | App-Icon vollflächig, Marke in Safe-Zone | PWA-Icon (`purpose: maskable`) |
-| `favicon.ico` | 16/32/48 px | Legacy-Favicon  |
-| `src/app/icon.svg` | = Bildmarke | Favicon (Next.js-Konvention) |
-| `src/app/apple-icon.png` | 180×180, vollflächig | Apple Touch Icon |
+| Datei                                                   | Inhalt                                                  | Einsatz                                        |
+| ------------------------------------------------------- | ------------------------------------------------------- | ---------------------------------------------- |
+| `menta-mark.svg`                                        | Bildmarke, Mint + Ink-Augen, 48×48                      | Standard-Symbol auf hellem und dunklem Grund   |
+| `menta-mark-mono.svg`                                   | Bildmarke einfarbig (`currentColor`), Augen ausgestanzt | Inline-SVG, einfarbige Kontexte, Druck         |
+| `menta-wordmark.svg`                                    | Wortmarke „menta“ (`currentColor`)                      | Inline-SVG, wenn das Symbol schon sichtbar ist |
+| `menta-lockup-light.svg`                                | Bildmarke + Wortmarke in Ink                            | Header/Marketing auf hellem Grund              |
+| `menta-lockup-dark.svg`                                 | Bildmarke + Wortmarke in Paper                          | auf dunklem Grund                              |
+| `menta-lockup.svg`                                      | Bildmarke + Wortmarke in `currentColor`                 | Inline-SVG mit Theme-Farbe                     |
+| `menta-app-icon.svg` / `icon-192.png` / `icon-512.png`  | App-Icon, abgerundetes Quadrat, Ink-Grund               | PWA-Icon (`purpose: any`)                      |
+| `menta-app-icon-maskable.svg` / `icon-maskable-512.png` | App-Icon vollflächig, Marke in Safe-Zone                | PWA-Icon (`purpose: maskable`)                 |
+| `favicon.ico`                                           | 16/32/48 px                                             | Legacy-Favicon                                 |
+| `src/app/icon.svg`                                      | = Bildmarke                                             | Favicon (Next.js-Konvention)                   |
+| `src/app/apple-icon.png`                                | 180×180, vollflächig                                    | Apple Touch Icon                               |
 
 > Hinweis: `currentColor` greift nur bei **inline** eingebundenem SVG. Als `<img>` wird `currentColor` schwarz:
 > dafür die `-light`/`-dark`-Varianten nutzen (z. B. per `<picture>` mit `prefers-color-scheme` oder Theme-Klasse).
@@ -116,12 +116,12 @@ Im Lockup ist der Abstand Bildmarke → Wortmarke fix (14 Einheiten) und die x-H
 
 ### Mindestgrößen (digital)
 
-| Asset | Minimum | Hinweis |
-|---|---|---|
-| Bildmarke | 16 px | Favicon. Unter 24 px nie mit Wortmarke kombinieren. |
-| Wortmarke | 64 px Breite | darunter nur Bildmarke |
-| Lockup | 100 px Breite (= Bildmarke 24 px) | Header mobil: 104-128 px Breite |
-| App-Icon | 48 px | Plattform-Vorgaben beachten |
+| Asset     | Minimum                           | Hinweis                                             |
+| --------- | --------------------------------- | --------------------------------------------------- |
+| Bildmarke | 16 px                             | Favicon. Unter 24 px nie mit Wortmarke kombinieren. |
+| Wortmarke | 64 px Breite                      | darunter nur Bildmarke                              |
+| Lockup    | 100 px Breite (= Bildmarke 24 px) | Header mobil: 104-128 px Breite                     |
+| App-Icon  | 48 px                             | Plattform-Vorgaben beachten                         |
 
 ### Nicht erlaubt
 
@@ -139,30 +139,30 @@ Im Lockup ist der Abstand Bildmarke → Wortmarke fix (14 Einheiten) und die x-H
 Dark-Mode-Werte, Charts) definiert Design System in `globals.css`. UI-Code verwendet ausschließlich Tokens, nie diese Hex-Werte.
 Hex-Werte im Code nur über `BRAND.colors` in Nicht-CSS-Kontexten (Manifest, OG-Bilder, E-Mails).
 
-| Rolle | Name | Hex | Einsatz | Kontrast |
-|---|---|---|---|---|
-| Primär | **Menta Mint** | `#1FC98E` | Bildmarke, Milo, Fortschritt (Band/Balken), primärer CTA-Hintergrund, Fokus-Akzent | auf Ink 9,0 : 1 · auf Paper 2,0 : 1 (**kein Text auf Hell!**) |
-| Primär, textfähig | Mint Deep | `#167957` | Mint als Text/Icon auf hellem Grund (Links, Werte) | auf Paper 5,0 : 1 · auf Weiß 5,4 : 1 |
-| Primär, leise | Mint Soft | `#E0F7EF` | große Flächen, Hervorhebung, ausgewählte Zeilen (hell) | Hintergrund für Ink-Text |
-| Auf Primär | Ink | `#0B0F0E` | Text/Icons **auf** Mint-Flächen (nie Weiß auf Mint: 2,1 : 1) | 9,0 : 1 |
-| Neutral dunkel | **Ink** | `#0B0F0E` | Primärtext hell; Dark-Mode-Fläche (nahezu schwarz, kühl) | auf Paper 18 : 1 |
-| Neutral hell | **Paper** | `#F6F8F7` | Hintergrund hell (leicht kühl), Text auf Dunkel | – |
+| Rolle             | Name           | Hex       | Einsatz                                                                            | Kontrast                                                      |
+| ----------------- | -------------- | --------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Primär            | **Menta Mint** | `#1FC98E` | Bildmarke, Milo, Fortschritt (Band/Balken), primärer CTA-Hintergrund, Fokus-Akzent | auf Ink 9,0 : 1 · auf Paper 2,0 : 1 (**kein Text auf Hell!**) |
+| Primär, textfähig | Mint Deep      | `#167957` | Mint als Text/Icon auf hellem Grund (Links, Werte)                                 | auf Paper 5,0 : 1 · auf Weiß 5,4 : 1                          |
+| Primär, leise     | Mint Soft      | `#E0F7EF` | große Flächen, Hervorhebung, ausgewählte Zeilen (hell)                             | Hintergrund für Ink-Text                                      |
+| Auf Primär        | Ink            | `#0B0F0E` | Text/Icons **auf** Mint-Flächen (nie Weiß auf Mint: 2,1 : 1)                       | 9,0 : 1                                                       |
+| Neutral dunkel    | **Ink**        | `#0B0F0E` | Primärtext hell; Dark-Mode-Fläche (nahezu schwarz, kühl)                           | auf Paper 18 : 1                                              |
+| Neutral hell      | **Paper**      | `#F6F8F7` | Hintergrund hell (leicht kühl), Text auf Dunkel                                    | –                                                             |
 
 ### Mengenverhältnis
 
 Ruhe entsteht durch Zurückhaltung: **~70 % Paper/Ink-Flächen, ~25 % neutrale Grautöne, ≤ 5-10 % Mint.**
-Mint markiert *das Eine*, worauf es ankommt (Fortschritt, primäre Aktion, Milo): nie ganze Screens, nie Fließtext.
+Mint markiert _das Eine_, worauf es ankommt (Fortschritt, primäre Aktion, Milo): nie ganze Screens, nie Fließtext.
 
 ### Makro-Farben
 
 Makros sind Daten, keine Wertung. Die Farbfamilien sind festgelegt, die exakten Token-Werte liefert Design System
 (inkl. Dark-Mode und Kontrastprüfung). Richtwerte zur Orientierung:
 
-| Makro | Familie | Richtwert | Hinweis |
-|---|---|---|---|
-| Protein | Blau | ≈ `#4C8DF6` | kühl, präzise |
-| Kohlenhydrate | Amber | ≈ `#F5A524` | warm, energiegeladen |
-| Fett | Rosé | ≈ `#F0607F` | weich, nicht Alarm-Rot |
+| Makro         | Familie | Richtwert   | Hinweis                |
+| ------------- | ------- | ----------- | ---------------------- |
+| Protein       | Blau    | ≈ `#4C8DF6` | kühl, präzise          |
+| Kohlenhydrate | Amber   | ≈ `#F5A524` | warm, energiegeladen   |
+| Fett          | Rosé    | ≈ `#F0607F` | weich, nicht Alarm-Rot |
 
 Regeln: Makro-Farben immer mit Label/Zahl (nie Farbe als einzige Information). Mint ist **nicht** Makro-Farbe.
 
@@ -208,14 +208,14 @@ Milo ist ein kleines, abstraktes Wesen: **die Bildmarke, lebendig geworden**. Er
 aufmerksam, ruhig, ein bisschen neugierig, mit trockenem Humor. Er zählt mit, erkennt Muster und gibt kurze, nützliche
 Hinweise. Er ist **Funktion, keine Deko**: Wenn Milo erscheint, hat er etwas zu sagen.
 
-| Milo ist | Milo ist nicht |
-|---|---|
-| ruhig, aufmerksam, verlässlich | hibbelig, laut, aufdringlich |
-| präzise: nennt Zahlen und Fakten | vage („Weiter so!“ ohne Inhalt) |
-| warm, zugewandt, auf deiner Seite | Richter, Ernährungspolizei, Drill-Sergeant |
-| leicht futuristisch, minimal | Cartoon-Tier, Baby, Plüschfigur, Handyspiel-Figur |
-| subtil humorvoll (Augenzwinkern) | albern, sarkastisch, passiv-aggressiv |
-| selten und gezielt präsent | Dauerbegleiter, der überall winkt |
+| Milo ist                          | Milo ist nicht                                    |
+| --------------------------------- | ------------------------------------------------- |
+| ruhig, aufmerksam, verlässlich    | hibbelig, laut, aufdringlich                      |
+| präzise: nennt Zahlen und Fakten  | vage („Weiter so!“ ohne Inhalt)                   |
+| warm, zugewandt, auf deiner Seite | Richter, Ernährungspolizei, Drill-Sergeant        |
+| leicht futuristisch, minimal      | Cartoon-Tier, Baby, Plüschfigur, Handyspiel-Figur |
+| subtil humorvoll (Augenzwinkern)  | albern, sarkastisch, passiv-aggressiv             |
+| selten und gezielt präsent        | Dauerbegleiter, der überall winkt                 |
 
 ### Formensprache
 
@@ -234,16 +234,16 @@ Hinweise. Er ist **Funktion, keine Deko**: Wenn Milo erscheint, hat er etwas zu 
 
 ### Die 8 Zustände (`MiloMood`)
 
-| Mood | Ausdruck (Augen / Körper / Extras) | Wann | Beispiel-Nudge |
-|---|---|---|---|
-| `neutral` | Pillenaugen offen, Blick leicht nach oben rechts; Körper ruhig; langsames Blinzeln | Standard, Begrüßung, leere Zustände | „Guten Morgen. Heute sind 2.100 kcal dein Ziel.“ |
-| `happy` | Augen als weiche Bögen (∩), Körper minimal gestreckt | kleines Ziel erreicht (Wasser), positive Bestätigung | „Wasserziel erreicht.“ |
-| `celebrating` | Bogen-Augen, Körper hüpft einmal (Stretch), 3-5 geometrische Funken (Punkte/Pillen in Mint + Makro-Farbe) | seltene große Momente: Rekord-Serie, Zielgewicht | „30 Tage in Folge geloggt. Das ist jetzt Routine!“ |
-| `thinking` | ein Auge leicht kleiner/zusammengekniffen, Blick zur Seite oben; Körper leicht geneigt; optional drei Punkte | Tipps, Analyse, Such-/Ladezustand, Fehlerscreen | „Dir fehlen noch 38 g Protein. Skyr oder Linsen wären eine einfache Ergänzung.“ |
-| `sleepy` | Augen halb geschlossen (flache Pillen), Körper leicht gesunken; kleine „Z“-Pillen | spät abends, lange Inaktivität, Nachtrag | „Späte Mahlzeit? Ich trag sie gern noch für heute ein.“ |
-| `encouraging` | Augen offen und warm (leicht gerundete Unterkante), Blick zum Nutzer; Körper neigt sich nach vorn | über/unter Ziel, Rückkehr nach Pause, Serie gerissen | „Morgen ist ein neuer Tag: dein Wochentrend passt.“ |
-| `streak` | entschlossene Augen (leicht flache Oberkante), Ringsegment um Milo, das sich schließt | Serien-Meilensteine (3, 7, 14, 30 …) | „7 Tage in Folge. Ich hab mitgezählt.“ |
-| `goal_reached` | Bogen-Augen, geschlossener Ring in Mint/Makro-Farbe um Milo, ein kurzer Puls | Makro-/Tagesziel erreicht | „Protein-Ziel erreicht.“ |
+| Mood           | Ausdruck (Augen / Körper / Extras)                                                                           | Wann                                                 | Beispiel-Nudge                                                                  |
+| -------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `neutral`      | Pillenaugen offen, Blick leicht nach oben rechts; Körper ruhig; langsames Blinzeln                           | Standard, Begrüßung, leere Zustände                  | „Guten Morgen. Heute sind 2.100 kcal dein Ziel.“                                |
+| `happy`        | Augen als weiche Bögen (∩), Körper minimal gestreckt                                                         | kleines Ziel erreicht (Wasser), positive Bestätigung | „Wasserziel erreicht.“                                                          |
+| `celebrating`  | Bogen-Augen, Körper hüpft einmal (Stretch), 3-5 geometrische Funken (Punkte/Pillen in Mint + Makro-Farbe)    | seltene große Momente: Rekord-Serie, Zielgewicht     | „30 Tage in Folge geloggt. Das ist jetzt Routine!“                              |
+| `thinking`     | ein Auge leicht kleiner/zusammengekniffen, Blick zur Seite oben; Körper leicht geneigt; optional drei Punkte | Tipps, Analyse, Such-/Ladezustand, Fehlerscreen      | „Dir fehlen noch 38 g Protein. Skyr oder Linsen wären eine einfache Ergänzung.“ |
+| `sleepy`       | Augen halb geschlossen (flache Pillen), Körper leicht gesunken; kleine „Z“-Pillen                            | spät abends, lange Inaktivität, Nachtrag             | „Späte Mahlzeit? Ich trag sie gern noch für heute ein.“                         |
+| `encouraging`  | Augen offen und warm (leicht gerundete Unterkante), Blick zum Nutzer; Körper neigt sich nach vorn            | über/unter Ziel, Rückkehr nach Pause, Serie gerissen | „Morgen ist ein neuer Tag: dein Wochentrend passt.“                             |
+| `streak`       | entschlossene Augen (leicht flache Oberkante), Ringsegment um Milo, das sich schließt                        | Serien-Meilensteine (3, 7, 14, 30 …)                 | „7 Tage in Folge. Ich hab mitgezählt.“                                          |
+| `goal_reached` | Bogen-Augen, geschlossener Ring in Mint/Makro-Farbe um Milo, ein kurzer Puls                                 | Makro-/Tagesziel erreicht                            | „Protein-Ziel erreicht.“                                                        |
 
 ### Verhaltensregeln
 
@@ -260,14 +260,14 @@ Hinweise. Er ist **Funktion, keine Deko**: Wenn Milo erscheint, hat er etwas zu 
 
 ## 8. Do & Don't (Marke gesamt)
 
-| Do | Don't |
-|---|---|
-| Eine klare Zahl pro Karte groß zeigen | Fünf gleich laute Kennzahlen nebeneinander |
-| Viel Weißraum, ruhige Flächen, Mint als Akzent | Mint-Flächen überall, Verläufe, Neon |
-| Trends und Durchschnitte hervorheben | Einzelne Tageswerte dramatisieren |
-| Über-Ziel neutral darstellen | Rot, Warnsymbole, Ausrufezeichen bei Über-Ziel |
-| Kleine, konkrete Anerkennung mit Zahl | Konfetti bei jeder Aktion, Superlative |
-| Milo gezielt als Coach mit Inhalt | Milo als Deko in jeder Ecke |
-| Geometrische Illustration, Icons, Datenvisualisierung | Stockfotos, Körperbilder, Vorher/Nachher |
-| Eigene, gezeichnete Wortmarke und Bildmarke | MyFitnessPal-/Duolingo-Assets, -Namen, -Texte oder deren Look nachahmen |
-| Deutsch, du-Form, Zahlen via `Intl.NumberFormat('de-DE')` | Anglizismen-Mix („Track deine Macros“), „Sie“-Form |
+| Do                                                        | Don't                                                                   |
+| --------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Eine klare Zahl pro Karte groß zeigen                     | Fünf gleich laute Kennzahlen nebeneinander                              |
+| Viel Weißraum, ruhige Flächen, Mint als Akzent            | Mint-Flächen überall, Verläufe, Neon                                    |
+| Trends und Durchschnitte hervorheben                      | Einzelne Tageswerte dramatisieren                                       |
+| Über-Ziel neutral darstellen                              | Rot, Warnsymbole, Ausrufezeichen bei Über-Ziel                          |
+| Kleine, konkrete Anerkennung mit Zahl                     | Konfetti bei jeder Aktion, Superlative                                  |
+| Milo gezielt als Coach mit Inhalt                         | Milo als Deko in jeder Ecke                                             |
+| Geometrische Illustration, Icons, Datenvisualisierung     | Stockfotos, Körperbilder, Vorher/Nachher                                |
+| Eigene, gezeichnete Wortmarke und Bildmarke               | MyFitnessPal-/Duolingo-Assets, -Namen, -Texte oder deren Look nachahmen |
+| Deutsch, du-Form, Zahlen via `Intl.NumberFormat('de-DE')` | Anglizismen-Mix („Track deine Macros“), „Sie“-Form                      |

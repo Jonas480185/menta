@@ -83,14 +83,19 @@ export function ActivityList({ date, entries, isToday }: ActivityListProps) {
       {[...optimisticEntries].reverse().map((entry) => {
         const pending = entry.id.startsWith("pending-");
         return (
-          <li key={entry.id} className={cn("flex min-h-16 items-center gap-3 py-2.5", pending && "opacity-60")}>
+          <li
+            key={entry.id}
+            className={cn("flex min-h-16 items-center gap-3 py-2.5", pending && "opacity-60")}
+          >
             <span className="min-w-0 flex-1">
               <span className="block text-body wrap-anywhere">{entry.name}</span>
               <span className="block text-body-sm wrap-anywhere text-muted-foreground">{details(entry)}</span>
             </span>
             {entry.caloriesBurned != null && entry.caloriesBurned > 0 && (
-              <span className="tabular shrink-0 text-body-sm text-muted-foreground">
-                <span className="text-body font-semibold text-foreground">{formatNumber(entry.caloriesBurned)}</span>{" "}
+              <span className="shrink-0 text-body-sm text-muted-foreground tabular">
+                <span className="text-body font-semibold text-foreground">
+                  {formatNumber(entry.caloriesBurned)}
+                </span>{" "}
                 kcal
               </span>
             )}

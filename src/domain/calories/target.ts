@@ -65,7 +65,10 @@ function validateGoal(goal: GoalSettings): void {
   }
   if (goal.targetWeightKg != null && !inRange(goal.targetWeightKg, BODY_LIMITS.weightKg)) {
     const { min, max } = BODY_LIMITS.weightKg;
-    throw new CalorieInputError("targetWeightKg", `Bitte ein Zielgewicht zwischen ${min} und ${max} kg eingeben.`);
+    throw new CalorieInputError(
+      "targetWeightKg",
+      `Bitte ein Zielgewicht zwischen ${min} und ${max} kg eingeben.`,
+    );
   }
 }
 
@@ -120,7 +123,8 @@ export const WARNING_MESSAGES = {
     `Für ${name} fehlt ein gültiger Körperfettanteil. Wir rechnen deshalb mit ${fallbackName}.`,
   underAdultAge: () =>
     "Die Formeln wurden für Erwachsene entwickelt. Im Wachstum ist der Bedarf oft höher. Sprich im Zweifel mit einer Ärztin oder einem Arzt.",
-  overAdultAge: () => "Die Formeln sind für dein Alter wenig erprobt. Nimm das Ergebnis als groben Richtwert.",
+  overAdultAge: () =>
+    "Die Formeln sind für dein Alter wenig erprobt. Nimm das Ergebnis als groben Richtwert.",
 } as const;
 
 /** Treat |current − target| below this as "already there" (kg). */
@@ -149,14 +153,17 @@ export function computeCalorieTarget(input: ComputeTargetInput): CalorieCalculat
   const details: CalorieWarning[] = [...(input.warnings ?? [])];
   const warn = (code: CalorieWarningCode, message: string) => details.push({ code, message });
 
-  if (profile.ageYears < BODY_LIMITS.adultAgeYears.min) warn("age_outside_range", WARNING_MESSAGES.underAdultAge());
-  else if (profile.ageYears > BODY_LIMITS.adultAgeYears.max) warn("age_outside_range", WARNING_MESSAGES.overAdultAge());
+  if (profile.ageYears < BODY_LIMITS.adultAgeYears.min)
+    warn("age_outside_range", WARNING_MESSAGES.underAdultAge());
+  else if (profile.ageYears > BODY_LIMITS.adultAgeYears.max)
+    warn("age_outside_range", WARNING_MESSAGES.overAdultAge());
 
   const activityMultiplier = ACTIVITY_MULTIPLIERS[profile.activityLevel];
   const tdee = input.tdee ?? bmr * activityMultiplier;
   const roundedTdee = Math.round(tdee);
 
-  const block = goal.type === "lose" ? deficitBlock({ ...profile, targetWeightKg: goal.targetWeightKg }) : null;
+  const block =
+    goal.type === "lose" ? deficitBlock({ ...profile, targetWeightKg: goal.targetWeightKg }) : null;
   if (block) warn("deficit_not_offered", DEFICIT_BLOCK_MESSAGES[block]);
   if (resolveGoalPace(goal).adjusted) warn("pace_adjusted", WARNING_MESSAGES.paceAdjusted());
   const requestedAdjustment = block ? 0 : requestedAdjustmentKcal(goal);

@@ -3,7 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { runAction } from "@/lib/result";
 import { getServiceContext } from "@/server/auth/context";
-import { archiveUserFood, createUserFood, updateUserFood, type UserFoodInput } from "@/server/services/user-foods";
+import {
+  archiveUserFood,
+  createUserFood,
+  updateUserFood,
+  type UserFoodInput,
+} from "@/server/services/user-foods";
 import { evaluateAchievementsSafe } from "@/server/services/engagement";
 
 export async function saveUserFoodAction(id: string | null, input: UserFoodInput) {

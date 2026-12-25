@@ -58,11 +58,15 @@ function compactFood(f: NormalizedFood): Record<string, unknown> {
     if (v === null || v === undefined) continue;
     if (Array.isArray(v) && v.length === 0 && k !== "servings") continue;
     if (k === "nutrients") {
-      out[k] = Object.fromEntries(Object.entries(v as object).filter(([, x]) => x !== null && x !== undefined));
+      out[k] = Object.fromEntries(
+        Object.entries(v as object).filter(([, x]) => x !== null && x !== undefined),
+      );
       continue;
     }
     if (k === "servings") {
-      out[k] = (v as NormalizedFood["servings"]).map((s) => (s.isDefault ? s : { label: s.label, amount: s.amount, unit: s.unit, grams: s.grams }));
+      out[k] = (v as NormalizedFood["servings"]).map((s) =>
+        s.isDefault ? s : { label: s.label, amount: s.amount, unit: s.unit, grams: s.grams },
+      );
       continue;
     }
     out[k] = v;
@@ -76,11 +80,14 @@ const snapshotFoodSchema = z.looseObject({
   name: z.string(),
   nutrientBasis: z.enum(["g", "ml"]),
   nutrients: z.looseObject({ kcal: z.number(), proteinG: z.number(), carbsG: z.number(), fatG: z.number() }),
-  servings: z.array(z.looseObject({ label: z.string(), amount: z.number(), unit: z.string(), grams: z.number() })),
+  servings: z.array(
+    z.looseObject({ label: z.string(), amount: z.number(), unit: z.string(), grams: z.number() }),
+  ),
 });
 
 function expandFood(raw: unknown): NormalizedFood {
-  const f = snapshotFoodSchema.parse(raw) as unknown as Partial<NormalizedFood> & Pick<NormalizedFood, "source" | "name">;
+  const f = snapshotFoodSchema.parse(raw) as unknown as Partial<NormalizedFood> &
+    Pick<NormalizedFood, "source" | "name">;
   return {
     source: f.source,
     sourceId: f.sourceId ?? null,

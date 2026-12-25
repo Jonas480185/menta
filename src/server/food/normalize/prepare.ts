@@ -41,7 +41,9 @@ export function foodRichness(input: {
   const nutrientFields = Object.entries(input.nutrients).filter(
     ([k, v]) => k !== "micronutrients" && typeof v === "number",
   ).length;
-  const micros = input.nutrients.micronutrients ? Object.keys(input.nutrients.micronutrients as object).length : 0;
+  const micros = input.nutrients.micronutrients
+    ? Object.keys(input.nutrients.micronutrients as object).length
+    : 0;
   return (
     QUALITY_RANK[input.quality] * 100 +
     (input.language === "de" ? 20 : 0) +
@@ -69,10 +71,22 @@ export function prepareFood(
 ): { ok: true; value: PreparedFood } | { ok: false; errors: ValidationIssue[] } {
   if (!PUBLIC_SOURCES.has(food.source)) {
     // user/recipe foods have an owner (foods_owner_matches_source): not handled here
-    return { ok: false, errors: [{ code: "unsupported_source", field: "source", message: `Quelle ${food.source} wird hier nicht importiert.` }] };
+    return {
+      ok: false,
+      errors: [
+        {
+          code: "unsupported_source",
+          field: "source",
+          message: `Quelle ${food.source} wird hier nicht importiert.`,
+        },
+      ],
+    };
   }
   if (!food.sourceId) {
-    return { ok: false, errors: [{ code: "missing_source_id", field: "sourceId", message: "sourceId fehlt." }] };
+    return {
+      ok: false,
+      errors: [{ code: "missing_source_id", field: "sourceId", message: "sourceId fehlt." }],
+    };
   }
   const barcode = food.barcode ? normalizeBarcode(food.barcode, { requireValidChecksum: false }) : null;
   const name = food.name?.replace(/\s+/g, " ").trim().slice(0, 250) ?? "";
@@ -82,7 +96,10 @@ export function prepareFood(
     name: normalizeFoodText(name) ? name : "",
     brandName: food.brandName?.replace(/\s+/g, " ").trim().slice(0, 120) || null,
     barcode,
-    densityGPerMl: food.densityGPerMl && food.densityGPerMl > 0 && Number.isFinite(food.densityGPerMl) ? food.densityGPerMl : null,
+    densityGPerMl:
+      food.densityGPerMl && food.densityGPerMl > 0 && Number.isFinite(food.densityGPerMl)
+        ? food.densityGPerMl
+        : null,
     popularity: Math.max(0, Math.min(2_000_000_000, Math.round(food.popularity ?? 0))) || 0,
     servings: sanitizeServings(food),
   };
@@ -108,7 +125,6 @@ export function prepareFood(
     },
   };
 }
-
 
 export interface DedupeResult {
   winners: PreparedFood[];

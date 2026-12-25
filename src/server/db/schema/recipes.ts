@@ -43,10 +43,7 @@ export const recipes = pgTable(
       .on(t.foodId)
       .where(sql`${t.foodId} is not null`),
     check("recipes_servings_positive", sql`${t.servings} > 0`),
-    check(
-      "recipes_total_weight_positive",
-      sql`${t.totalWeightG} is null or ${t.totalWeightG} > 0`,
-    ),
+    check("recipes_total_weight_positive", sql`${t.totalWeightG} is null or ${t.totalWeightG} > 0`),
     check("recipes_name_not_blank", sql`length(trim(${t.name})) > 0`),
   ],
 );

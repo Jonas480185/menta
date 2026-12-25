@@ -25,13 +25,9 @@ export async function runSeed(
   opts: RunSeedOptions = {},
 ): Promise<SeedRunReport[]> {
   const log = opts.log ?? ((m: string) => console.log(m));
-  const selected = opts.only?.length
-    ? steps.filter((s) => opts.only!.includes(s.name))
-    : steps;
-  const unknown =
-    opts.only?.filter((n) => !steps.some((s) => s.name === n)) ?? [];
-  if (unknown.length)
-    throw new Error(`Unknown seed step(s): ${unknown.join(", ")}`);
+  const selected = opts.only?.length ? steps.filter((s) => opts.only!.includes(s.name)) : steps;
+  const unknown = opts.only?.filter((n) => !steps.some((s) => s.name === n)) ?? [];
+  if (unknown.length) throw new Error(`Unknown seed step(s): ${unknown.join(", ")}`);
 
   const report: SeedRunReport[] = [];
   for (const step of selected) {

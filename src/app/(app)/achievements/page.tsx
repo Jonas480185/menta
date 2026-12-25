@@ -58,7 +58,7 @@ export default async function AchievementsPage() {
             </ul>
             {open.length > NEAREST && (
               <details className="group">
-                <summary className="focus-ring inline-flex min-h-11 cursor-pointer list-none items-center rounded-xs text-body-sm font-semibold text-primary-strong [&::-webkit-details-marker]:hidden">
+                <summary className="inline-flex min-h-11 cursor-pointer list-none items-center rounded-xs text-body-sm font-semibold text-primary-strong focus-ring [&::-webkit-details-marker]:hidden">
                   <span className="group-open:hidden">Alle anzeigen</span>
                   <span className="hidden group-open:inline">Weniger anzeigen</span>
                 </summary>
@@ -83,7 +83,7 @@ export default async function AchievementsPage() {
                       <p className="font-medium">{a.title}</p>
                       <p className="text-body-sm text-muted-foreground">{a.description}</p>
                     </div>
-                    <p className="tabular shrink-0 pt-0.5 text-caption text-muted-foreground">
+                    <p className="shrink-0 pt-0.5 text-caption text-muted-foreground tabular">
                       {formatDateShort(date, { withYear: !date.startsWith(thisYear) })}
                     </p>
                   </li>
@@ -108,10 +108,13 @@ function OpenRow({ achievement: a }: { achievement: Achievement }) {
           {/* A bar only once there is something in it. */}
           {a.value > 0 && (
             <span aria-hidden className="h-1.5 flex-1 overflow-hidden rounded-full bg-band-free">
-              <span className="block h-full rounded-full bg-band-1" style={{ width: `${(a.value / a.target) * 100}%` }} />
+              <span
+                className="block h-full rounded-full bg-band-1"
+                style={{ width: `${(a.value / a.target) * 100}%` }}
+              />
             </span>
           )}
-          <span className="tabular shrink-0 text-caption text-muted-foreground">{text}</span>
+          <span className="shrink-0 text-caption text-muted-foreground tabular">{text}</span>
         </div>
       )}
     </li>

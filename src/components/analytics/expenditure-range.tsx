@@ -20,7 +20,15 @@ function Marker({ kind }: { kind: "estimate" | "target" | "formula" }) {
   if (kind === "target")
     return (
       <svg className="h-full w-0.5 overflow-visible">
-        <line x1="1" x2="1" y1="0" y2="100%" strokeWidth="2" strokeDasharray="3 2.5" className="stroke-band-mark" />
+        <line
+          x1="1"
+          x2="1"
+          y1="0"
+          y2="100%"
+          strokeWidth="2"
+          strokeDasharray="3 2.5"
+          className="stroke-band-mark"
+        />
       </svg>
     );
   return <span className="size-2.5 rotate-45 border-2 border-foreground bg-background" />;
@@ -65,11 +73,17 @@ export function ExpenditureRange({
             className="absolute inset-y-0 rounded-sm border-x-2 border-foreground/45 bg-foreground/15"
             style={{ left: at(low), right: `calc(100% - ${at(high)})` }}
           />
-          <span className="absolute inset-y-1 flex -translate-x-1/2 justify-center" style={{ left: at(roundKcal(estimateKcal)) }}>
+          <span
+            className="absolute inset-y-1 flex -translate-x-1/2 justify-center"
+            style={{ left: at(roundKcal(estimateKcal)) }}
+          >
             <Marker kind="estimate" />
           </span>
           {targetKcal !== null && (
-            <span className="absolute -inset-y-1.5 flex -translate-x-1/2 justify-center" style={{ left: at(targetKcal) }}>
+            <span
+              className="absolute -inset-y-1.5 flex -translate-x-1/2 justify-center"
+              style={{ left: at(targetKcal) }}
+            >
               <Marker kind="target" />
             </span>
           )}
@@ -83,7 +97,7 @@ export function ExpenditureRange({
           )}
         </div>
         {/* The ends of the range are labelled where they are. */}
-        <div className="tabular relative mt-2 h-4 text-caption text-muted-foreground">
+        <div className="relative mt-2 h-4 text-caption text-muted-foreground tabular">
           <span className="absolute -translate-x-1/2" style={{ left: at(low) }}>
             {formatNumber(low)}
           </span>
@@ -93,16 +107,16 @@ export function ExpenditureRange({
         </div>
       </div>
       <ul aria-hidden className="flex flex-wrap gap-x-5 gap-y-1.5">
-          {keys.map((k) => (
-            <li key={k.kind} className="flex items-center gap-2 text-caption text-muted-foreground">
-              <span className="flex h-4 w-3 items-center justify-center">
-                <Marker kind={k.kind} />
-              </span>
-              {k.label}
-              <span className="tabular font-semibold text-foreground">{formatNumber(k.value)}</span>
-            </li>
-          ))}
-        </ul>
+        {keys.map((k) => (
+          <li key={k.kind} className="flex items-center gap-2 text-caption text-muted-foreground">
+            <span className="flex h-4 w-3 items-center justify-center">
+              <Marker kind={k.kind} />
+            </span>
+            {k.label}
+            <span className="font-semibold text-foreground tabular">{formatNumber(k.value)}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

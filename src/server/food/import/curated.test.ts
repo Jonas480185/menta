@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { buildCuratedFoods, loadCuratedFoods, resolveCuratedFood, servingAmountFromLabel, type CuratedFood } from "./curated";
+import {
+  buildCuratedFoods,
+  loadCuratedFoods,
+  resolveCuratedFood,
+  servingAmountFromLabel,
+  type CuratedFood,
+} from "./curated";
 import type { UsdaFoodRecord } from "@/server/food/normalize/usda";
 import { USDA_NUTRIENT } from "@/server/food/normalize/usda";
 
@@ -54,7 +60,13 @@ describe("curated foods", () => {
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     const f = r.food;
-    expect(f).toMatchObject({ source: "curated", sourceId: "vollmilch", name: "Vollmilch 3,5 %", language: "de", nutrientBasis: "ml" });
+    expect(f).toMatchObject({
+      source: "curated",
+      sourceId: "vollmilch",
+      name: "Vollmilch 3,5 %",
+      language: "de",
+      nutrientBasis: "ml",
+    });
     expect(f.nutrients.kcal).toBeCloseTo(62.83, 1);
     expect(f.nutrients.calciumMg).toBeCloseTo(116.39, 1);
     expect(f.servings.map((s) => [s.label, s.amount, s.grams, s.isDefault])).toEqual([

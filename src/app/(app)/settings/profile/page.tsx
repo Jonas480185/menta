@@ -34,7 +34,10 @@ export default async function ProfilePage() {
         />
         <p className="mt-4 text-body-sm text-muted-foreground">
           Dein aktuelles Gewicht trägst du unter{" "}
-          <Link href="/progress/weight" className="focus-ring rounded-xs font-semibold text-primary-strong hover:underline">
+          <Link
+            href="/progress/weight"
+            className="rounded-xs font-semibold text-primary-strong focus-ring hover:underline"
+          >
             Gewicht
           </Link>{" "}
           ein.

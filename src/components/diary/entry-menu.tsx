@@ -27,7 +27,8 @@ export interface EntryMenuProps {
 export function EntryMenu({ entry, slot, meals, today }: EntryMenuProps) {
   const [sheet, setSheet] = useState<"move" | "copy" | null>(null);
   const ops = useDiaryOperations();
-  const where = (to: Slot) => `${meals.find((m) => m.id === to.mealId)?.name ?? "Mahlzeit"}, ${dayInSentence(to.date, today)}`;
+  const where = (to: Slot) =>
+    `${meals.find((m) => m.id === to.mealId)?.name ?? "Mahlzeit"}, ${dayInSentence(to.date, today)}`;
 
   return (
     <>

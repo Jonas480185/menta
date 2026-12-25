@@ -80,7 +80,13 @@ function vibrate(ms: number) {
  * - idle behaviours (look around, hop, hum, yawn …) and mood loops (Zzz, confetti, flame)
  * Under prefers-reduced-motion only the face and the speech line change.
  */
-export function MiloBuddy({ mood = "neutral", size = 112, className, draggable = true, onReact }: MiloBuddyProps) {
+export function MiloBuddy({
+  mood = "neutral",
+  size = 112,
+  className,
+  draggable = true,
+  onReact,
+}: MiloBuddyProps) {
   const reduced = useReducedMotion() ?? false;
   const rootRef = useRef<HTMLButtonElement>(null);
 
@@ -101,8 +107,14 @@ export function MiloBuddy({ mood = "neutral", size = 112, className, draggable =
   // Gaze (-1 … 1) → springy eye offset in viewBox units
   const gazeX = useMotionValue(0);
   const gazeY = useMotionValue(0);
-  const eyeX = useSpring(useTransform(gazeX, (g) => g * 4), { stiffness: 260, damping: 20 });
-  const eyeY = useSpring(useTransform(gazeY, (g) => g * 3), { stiffness: 260, damping: 20 });
+  const eyeX = useSpring(
+    useTransform(gazeX, (g) => g * 4),
+    { stiffness: 260, damping: 20 },
+  );
+  const eyeY = useSpring(
+    useTransform(gazeY, (g) => g * 3),
+    { stiffness: 260, damping: 20 },
+  );
   const mouthX = useTransform(eyeX, (x) => x * 0.5);
   const blink = useMotionValue(1);
 
@@ -248,7 +260,10 @@ export function MiloBuddy({ mood = "neutral", size = 112, className, draggable =
         const el = rootRef.current;
         if (!el) return;
         const r = el.getBoundingClientRect();
-        const g = gazeTowards({ x: r.left + r.width / 2, y: r.top + r.height * 0.45 }, { x: e.clientX, y: e.clientY });
+        const g = gazeTowards(
+          { x: r.left + r.width / 2, y: r.top + r.height * 0.45 },
+          { x: e.clientX, y: e.clientY },
+        );
         gazeX.set(g.x);
         gazeY.set(g.y);
       });
@@ -275,7 +290,11 @@ export function MiloBuddy({ mood = "neutral", size = 112, className, draggable =
     };
     later(blinkLoop, 1500);
 
-    const sway = animate(sproutR, [-6, 7, -6], { duration: mood === "sleepy" ? 4.5 : 2.8, repeat: Infinity, ease: "easeInOut" });
+    const sway = animate(sproutR, [-6, 7, -6], {
+      duration: mood === "sleepy" ? 4.5 : 2.8,
+      repeat: Infinity,
+      ease: "easeInOut",
+    });
 
     const lookAround = () => {
       const points = [
@@ -429,7 +448,7 @@ export function MiloBuddy({ mood = "neutral", size = 112, className, draggable =
       data-mood={mood}
       data-face={face}
       className={cn(
-        "focus-ring relative shrink-0 cursor-grab select-none rounded-full active:cursor-grabbing",
+        "relative shrink-0 cursor-grab rounded-full focus-ring select-none active:cursor-grabbing",
         draggable && !reduced && "touch-none",
         className,
       )}
@@ -480,7 +499,15 @@ export function MiloBuddy({ mood = "neutral", size = 112, className, draggable =
       <motion.span
         aria-hidden
         className="absolute inset-0 block"
-        style={{ x: bodyX, y: bodyY, rotate: bodyR, scaleX: bodySX, scaleY: bodySY, originX: 0.5, originY: 0.92 }}
+        style={{
+          x: bodyX,
+          y: bodyY,
+          rotate: bodyR,
+          scaleX: bodySX,
+          scaleY: bodySY,
+          originX: 0.5,
+          originY: 0.92,
+        }}
       >
         <motion.span
           className="block size-full"
@@ -494,7 +521,13 @@ export function MiloBuddy({ mood = "neutral", size = 112, className, draggable =
             </motion.g>
             <MiloBody />
             <AnimatePresence mode="popLayout" initial={false}>
-              <motion.g key={face} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.12 }}>
+              <motion.g
+                key={face}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.12 }}
+              >
                 <MiloCheeks mood={mood} face={face} />
               </motion.g>
             </AnimatePresence>
@@ -530,7 +563,8 @@ export function MiloBuddy({ mood = "neutral", size = 112, className, draggable =
 
 function ParticleView({ p, size, onDone }: { p: Particle; size: number; onDone: (id: number) => void }) {
   const s = Math.max(10, Math.round(size * 0.14));
-  const origin = p.kind === "zzz" || p.kind === "note" ? { left: "72%", top: "18%" } : { left: "50%", top: "45%" };
+  const origin =
+    p.kind === "zzz" || p.kind === "note" ? { left: "72%", top: "18%" } : { left: "50%", top: "45%" };
   const gravity = p.kind === "confetti" ? size * 0.5 : 0;
   return (
     <motion.span
@@ -544,7 +578,11 @@ function ParticleView({ p, size, onDone }: { p: Particle; size: number; onDone: 
         opacity: [0, 1, 0],
         rotate: p.kind === "confetti" || p.kind === "sparkle" || p.kind === "leaf" ? p.rotate : 0,
       }}
-      transition={{ duration: p.kind === "zzz" ? 2 : p.kind === "confetti" ? 1.4 : 1, delay: p.delay, ease: "easeOut" }}
+      transition={{
+        duration: p.kind === "zzz" ? 2 : p.kind === "confetti" ? 1.4 : 1,
+        delay: p.delay,
+        ease: "easeOut",
+      }}
       onAnimationComplete={() => onDone(p.id)}
     >
       <ParticleShape kind={p.kind} tone={p.tone} />
@@ -557,7 +595,10 @@ function ParticleShape({ kind, tone }: { kind: ParticleKind; tone: number }) {
     case "heart":
       return (
         <svg viewBox="0 0 24 24" className="size-full text-fat">
-          <path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.1C.9 8.6 3 5 6.6 5c2.1 0 3.6 1.2 5.4 3.1C13.8 6.2 15.3 5 17.4 5 21 5 23.1 8.6 21.6 11.9 19.5 16.4 12 21 12 21z" />
+          <path
+            fill="currentColor"
+            d="M12 21s-7.5-4.6-9.6-9.1C.9 8.6 3 5 6.6 5c2.1 0 3.6 1.2 5.4 3.1C13.8 6.2 15.3 5 17.4 5 21 5 23.1 8.6 21.6 11.9 19.5 16.4 12 21 12 21z"
+          />
         </svg>
       );
     case "sparkle":
@@ -567,7 +608,11 @@ function ParticleShape({ kind, tone }: { kind: ParticleKind; tone: number }) {
         </svg>
       );
     case "confetti":
-      return <span className={cn("block h-[70%] w-[38%] rounded-[2px]", CONFETTI_TONES[tone % CONFETTI_TONES.length])} />;
+      return (
+        <span
+          className={cn("block h-[70%] w-[38%] rounded-[2px]", CONFETTI_TONES[tone % CONFETTI_TONES.length])}
+        />
+      );
     case "leaf":
       return (
         <svg viewBox="0 0 24 24" className="size-full text-primary">

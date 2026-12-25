@@ -6,11 +6,11 @@ Berechnet aus Körperdaten, Aktivität und Ziel eine **transparente, sichere Kal
 Grundumsatz (BMR) → × Aktivitätsfaktor (PAL) = Erhaltungsbedarf (TDEE) → ± Anpassung = Tagesziel
 ```
 
-| Schicht | Pfad | Inhalt |
-|---|---|---|
-| Domain (rein, auch im Client nutzbar) | `src/domain/calories/**` | Formeln, Regeln, Konstanten, Zod-Schemas, Breakdown-Text |
-| Services (server-only) | `src/server/services/calories/**` | Berechnung für den eingeloggten Nutzer, Speichern von BMR/TDEE |
-| Services (server-only) | `src/server/services/profile/**` | Profil lesen/ändern, aktuelles Gewicht |
+| Schicht                               | Pfad                              | Inhalt                                                         |
+| ------------------------------------- | --------------------------------- | -------------------------------------------------------------- |
+| Domain (rein, auch im Client nutzbar) | `src/domain/calories/**`          | Formeln, Regeln, Konstanten, Zod-Schemas, Breakdown-Text       |
+| Services (server-only)                | `src/server/services/calories/**` | Berechnung für den eingeloggten Nutzer, Speichern von BMR/TDEE |
+| Services (server-only)                | `src/server/services/profile/**`  | Profil lesen/ändern, aktuelles Gewicht                         |
 
 Einheiten: kcal/Tag, kg, cm, Jahre. Gerundet wird **nur für Anzeige/Speicherung**: `bmr`/`tdee` bleiben
 ungerundet, `target` ist eine Empfehlung und wird auf 10 kcal gerundet.
@@ -44,41 +44,41 @@ siehe §8.
 
 ## 2. Parameter (`src/domain/calories/constants.ts`)
 
-| Konstante | Wert | Bedeutung |
-|---|---|---|
-| `KCAL_PER_KG_BODY_WEIGHT` | 7700 | Energiegehalt von 1 kg Körpergewicht (Faustregel nach Wishnofsky 1958) |
-| `SAFETY.maxDeficitShareOfTdee` | 0,25 | Defizit höchstens 25 % des TDEE |
-| `SAFETY.minTargetKcal` | ♀ 1200 · ♂ 1500 · unspecified 1350 | absolute Untergrenze beim Abnehmen |
-| `SAFETY.roundingStepKcal` | 10 | Rundung des Tagesziels |
-| `BODY_LIMITS.ageYears` | 14-120 | harte Grenze (Validierung) |
-| `BODY_LIMITS.adultAgeYears` | 18-100 | außerhalb → freundlicher Hinweis (`age_outside_range`) |
-| `BODY_LIMITS.heightCm` | 50-300 | = DB-CHECK `user_profiles_height_range` |
-| `BODY_LIMITS.weightKg` | 20-400 | = DB-CHECKs `user_profiles_weight_range`, `weight_entries_weight_range` |
-| `BODY_LIMITS.bodyFatPct` | 2-70 | plausibler Bereich für Katch-McArdle, sonst Fallback |
+| Konstante                      | Wert                               | Bedeutung                                                               |
+| ------------------------------ | ---------------------------------- | ----------------------------------------------------------------------- |
+| `KCAL_PER_KG_BODY_WEIGHT`      | 7700                               | Energiegehalt von 1 kg Körpergewicht (Faustregel nach Wishnofsky 1958)  |
+| `SAFETY.maxDeficitShareOfTdee` | 0,25                               | Defizit höchstens 25 % des TDEE                                         |
+| `SAFETY.minTargetKcal`         | ♀ 1200 · ♂ 1500 · unspecified 1350 | absolute Untergrenze beim Abnehmen                                      |
+| `SAFETY.roundingStepKcal`      | 10                                 | Rundung des Tagesziels                                                  |
+| `BODY_LIMITS.ageYears`         | 14-120                             | harte Grenze (Validierung)                                              |
+| `BODY_LIMITS.adultAgeYears`    | 18-100                             | außerhalb → freundlicher Hinweis (`age_outside_range`)                  |
+| `BODY_LIMITS.heightCm`         | 50-300                             | = DB-CHECK `user_profiles_height_range`                                 |
+| `BODY_LIMITS.weightKg`         | 20-400                             | = DB-CHECKs `user_profiles_weight_range`, `weight_entries_weight_range` |
+| `BODY_LIMITS.bodyFatPct`       | 2-70                               | plausibler Bereich für Katch-McArdle, sonst Fallback                    |
 
 ### Aktivitätsfaktoren (`ACTIVITY_LEVELS`, PAL)
 
 Klassische Harris-Benedict-/McArdle-Faktoren. `ACTIVITY_LEVELS` liefert Label + Beschreibung (deutsch) für die UI,
 Reihenfolge = Anzeige-Reihenfolge.
 
-| id | Faktor | Label |
-|---|---|---|
-| `sedentary` | 1,2 | Kaum aktiv |
-| `light` | 1,375 | Leicht aktiv |
-| `moderate` | 1,55 | Moderat aktiv |
-| `active` | 1,725 | Sehr aktiv |
-| `very_active` | 1,9 | Extrem aktiv |
+| id            | Faktor | Label         |
+| ------------- | ------ | ------------- |
+| `sedentary`   | 1,2    | Kaum aktiv    |
+| `light`       | 1,375  | Leicht aktiv  |
+| `moderate`    | 1,55   | Moderat aktiv |
+| `active`      | 1,725  | Sehr aktiv    |
+| `very_active` | 1,9    | Extrem aktiv  |
 
 ### Tempo (`GOAL_PACES`, `getGoalPaces(goal)`)
 
-| Ziel | Tempo | Anpassung/Tag | ≈ kg/Woche (× 7 / 7700) | Chip-Label |
-|---|---|---|---|---|
-| lose | slow | −250 | −0,23 („≈ 0,25“) | Entspannt |
-| lose | moderate | −500 | −0,45 | Moderat |
-| lose | fast | −750 | −0,68 („≈ 0,7“) | Ambitioniert |
-| gain | slow | +150 | +0,14 („≈ 0,15“) | Entspannt |
-| gain | moderate | +300 | +0,27 („≈ 0,25“) | Moderat |
-| maintain |, | 0 | 0 |, |
+| Ziel     | Tempo    | Anpassung/Tag | ≈ kg/Woche (× 7 / 7700) | Chip-Label   |
+| -------- | -------- | ------------- | ----------------------- | ------------ |
+| lose     | slow     | −250          | −0,23 („≈ 0,25“)        | Entspannt    |
+| lose     | moderate | −500          | −0,45                   | Moderat      |
+| lose     | fast     | −750          | −0,68 („≈ 0,7“)         | Ambitioniert |
+| gain     | slow     | +150          | +0,14 („≈ 0,15“)        | Entspannt    |
+| gain     | moderate | +300          | +0,27 („≈ 0,25“)        | Moderat      |
+| maintain | ,        | 0             | 0                       | ,            |
 
 Kein Tempo gespeichert → `moderate` (`DEFAULT_GOAL_PACE`). `gain` + `fast` gibt es nicht: die Domain rechnet mit
 `moderate` und warnt (`pace_adjusted`), `updateProfile` lehnt es ab. Die Labels versprechen nur, was die
@@ -91,11 +91,11 @@ Kein Tempo gespeichert → `moderate` (`DEFAULT_GOAL_PACE`). `gain` + `fast` gib
 Alle Rechner implementieren `CalorieCalculator` und unterscheiden sich **nur im BMR**. TDEE und Zielberechnung
 teilen sich `defineCalculator()` → `computeCalorieTarget()`.
 
-| id | Name | BMR (kcal/Tag) | Quelle |
-|---|---|---|---|
-| `mifflin_st_jeor` **(Default)** | Mifflin-St Jeor | `10·kg + 6,25·cm − 5·Alter + s`, s = +5 ♂ / −161 ♀ | Mifflin MD et al., *Am J Clin Nutr* 1990;51:241-247 |
-| `harris_benedict_revised` | Harris-Benedict (revidiert) | ♂ `88,362 + 13,397·kg + 4,799·cm − 5,677·Alter`; ♀ `447,593 + 9,247·kg + 3,098·cm − 4,330·Alter` | Roza AM, Shizgal HM, *Am J Clin Nutr* 1984;40:168-182 |
-| `katch_mcardle` | Katch-McArdle | `370 + 21,6 · LBM`, LBM = kg · (1 − KFA/100) | Katch & McArdle, *Nutrition, Weight Control and Exercise* (1975/1983) |
+| id                              | Name                        | BMR (kcal/Tag)                                                                                   | Quelle                                                                |
+| ------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
+| `mifflin_st_jeor` **(Default)** | Mifflin-St Jeor             | `10·kg + 6,25·cm − 5·Alter + s`, s = +5 ♂ / −161 ♀                                               | Mifflin MD et al., _Am J Clin Nutr_ 1990;51:241-247                   |
+| `harris_benedict_revised`       | Harris-Benedict (revidiert) | ♂ `88,362 + 13,397·kg + 4,799·cm − 5,677·Alter`; ♀ `447,593 + 9,247·kg + 3,098·cm − 4,330·Alter` | Roza AM, Shizgal HM, _Am J Clin Nutr_ 1984;40:168-182                 |
+| `katch_mcardle`                 | Katch-McArdle               | `370 + 21,6 · LBM`, LBM = kg · (1 − KFA/100)                                                     | Katch & McArdle, _Nutrition, Weight Control and Exercise_ (1975/1983) |
 
 **Geschlecht „unspecified“**: arithmetisches Mittel der männlichen und weiblichen Konstante bzw. Gleichung
 (Mifflin: s = −78). Katch-McArdle ist geschlechtsunabhängig.
@@ -106,11 +106,11 @@ neuesten `weight_entries.body_fat_pct` (oder als Override).
 
 Referenzwerte (Tests):
 
-| Person | BMR (Mifflin) |
-|---|---|
-| ♂ 30 J, 180 cm, 80 kg | 1780 |
-| ♀ 25 J, 165 cm, 60 kg | 1345,25 |
-| unspecified 30 J, 180 cm, 80 kg | 1697 |
+| Person                          | BMR (Mifflin) |
+| ------------------------------- | ------------- |
+| ♂ 30 J, 180 cm, 80 kg           | 1780          |
+| ♀ 25 J, 165 cm, 60 kg           | 1345,25       |
+| unspecified 30 J, 180 cm, 80 kg | 1697          |
 
 ---
 
@@ -155,12 +155,12 @@ Woche  = −500 × 7 / 7700 = −0,45 kg → 6 kg in 14 Wochen
 
 `describeCalorieCalculation(calc)`:
 
-| key | label | value | hint |
-|---|---|---|---|
-| bmr | Grundumsatz | 1.805 kcal | Das verbraucht dein Körper in völliger Ruhe … |
-| tdee | Geschätzter Erhaltungsbedarf | 2.798 kcal | Grundumsatz × 1,55 für deinen Alltag … |
-| adjustment | Gewähltes Defizit | −500 kcal | Damit verlierst du etwa 0,45 kg pro Woche. |
-| target | Tagesziel | 2.300 kcal | Deine Empfehlung pro Tag. Du kannst sie jederzeit selbst anpassen. |
+| key        | label                        | value      | hint                                                               |
+| ---------- | ---------------------------- | ---------- | ------------------------------------------------------------------ |
+| bmr        | Grundumsatz                  | 1.805 kcal | Das verbraucht dein Körper in völliger Ruhe …                      |
+| tdee       | Geschätzter Erhaltungsbedarf | 2.798 kcal | Grundumsatz × 1,55 für deinen Alltag …                             |
+| adjustment | Gewähltes Defizit            | −500 kcal  | Damit verlierst du etwa 0,45 kg pro Woche.                         |
+| target     | Tagesziel                    | 2.300 kcal | Deine Empfehlung pro Tag. Du kannst sie jederzeit selbst anpassen. |
 
 `summary`: **„Geschätzter Erhaltungsbedarf: 2.798 kcal · Gewähltes Defizit: −500 kcal · Tagesziel: 2.300 kcal“**
 (die Anpassung entfällt bei 0; bei Deckel/Untergrenze heißt sie „Defizit (begrenzt)“).
@@ -172,11 +172,11 @@ Woche  = −500 × 7 / 7700 = −0,45 kg → 6 kg in 14 Wochen
 1. In `src/domain/calories/calculators.ts`:
    ```ts
    export const cunningham = defineCalculator({
-     id: "cunningham",                 // stabil, landet in user_profiles.calculator_id
+     id: "cunningham", // stabil, landet in user_profiles.calculator_id
      name: "Cunningham",
      description: "Ein deutscher Satz für die Einstellungen.",
-     requires: ["bodyFatPct"],         // optional
-     canCalculate: hasValidBodyFat,    // optional, false → Fallback auf Mifflin mit Hinweis
+     requires: ["bodyFatPct"], // optional
+     canCalculate: hasValidBodyFat, // optional, false → Fallback auf Mifflin mit Hinweis
      bmr: (p) => 500 + 22 * p.weightKg * (1 - p.bodyFatPct! / 100),
    });
    ```
@@ -282,12 +282,12 @@ interface UserCalorieCalculation extends CalorieCalculation {
 
 Die Calorie Engine liefert das **Kalorienziel**; Makros und gespeicherte Tagesziele gehören anderen Engines.
 
-| Schritt | Wer | Funktion |
-|---|---|---|
-| 1. Profil speichern | Calorie Engine | `updateProfile(ctx, patch)` |
-| 2. Rechnen + BMR/TDEE speichern | Calorie Engine | `recalculateAndStore(ctx)` → `calc.target` |
-| 3. Standard-Zielprofil (kcal + Makros) anlegen/aktualisieren | Macro Engine | `upsertDefaultGoalProfile(ctx, { calorieTarget: calc.target, … })` |
-| 4. Tagesziele ab heute neu berechnen | Daily Nutrition Engine | `refreshTargetsFrom(ctx, todayInTimezone(ctx.timezone))` |
+| Schritt                                                      | Wer                    | Funktion                                                           |
+| ------------------------------------------------------------ | ---------------------- | ------------------------------------------------------------------ |
+| 1. Profil speichern                                          | Calorie Engine         | `updateProfile(ctx, patch)`                                        |
+| 2. Rechnen + BMR/TDEE speichern                              | Calorie Engine         | `recalculateAndStore(ctx)` → `calc.target`                         |
+| 3. Standard-Zielprofil (kcal + Makros) anlegen/aktualisieren | Macro Engine           | `upsertDefaultGoalProfile(ctx, { calorieTarget: calc.target, … })` |
+| 4. Tagesziele ab heute neu berechnen                         | Daily Nutrition Engine | `refreshTargetsFrom(ctx, todayInTimezone(ctx.timezone))`           |
 
 Beispiel (Server Action, Onboarding-Abschluss oder „Einstellungen → Ziel“):
 

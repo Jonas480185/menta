@@ -59,7 +59,12 @@ export function PasswordForm({ email }: { email: string }) {
         error={errors.newPassword?.message}
         {...register("newPassword")}
       />
-      <SubmitButton pending={isSubmitting} pendingLabel="Wird geändert …" variant="secondary" className="self-start">
+      <SubmitButton
+        pending={isSubmitting}
+        pendingLabel="Wird geändert …"
+        variant="secondary"
+        className="self-start"
+      >
         Passwort ändern
       </SubmitButton>
     </form>

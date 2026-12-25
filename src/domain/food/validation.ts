@@ -6,12 +6,7 @@
  * `dataQuality` (verified | complete | partial | suspect).
  */
 import type { NutrientBasis, NutrientProfile } from "@/domain/nutrition/types";
-import {
-  KCAL_PER_G_FIBER,
-  kcalFromMacros,
-  saltGFromSodiumMg,
-  sodiumMgFromSaltG,
-} from "./nutrients";
+import { KCAL_PER_G_FIBER, kcalFromMacros, saltGFromSodiumMg, sodiumMgFromSaltG } from "./nutrients";
 import { isValidServingGrams } from "./units";
 
 export type DataQuality = "verified" | "complete" | "partial" | "suspect";
@@ -123,7 +118,10 @@ const round = (v: number, digits: number) => {
   return Math.round(v * f) / f;
 };
 
-export function validateNutrients(input: NutrientInput, opts: ValidateOptions = {}): NutrientValidationResult {
+export function validateNutrients(
+  input: NutrientInput,
+  opts: ValidateOptions = {},
+): NutrientValidationResult {
   const basis = opts.basis ?? "g";
   const errors: ValidationIssue[] = [];
   const flags = new Set<string>(opts.existingFlags ?? []);
@@ -157,10 +155,17 @@ export function validateNutrients(input: NutrientInput, opts: ValidateOptions = 
   for (const field of GRAM_FIELDS) {
     const v = values[field];
     if (v !== null && v > gramLimit) {
-      errors.push({ code: "value_out_of_range", field, message: `${field} liegt über ${gramLimit} g pro 100 ${basis}.` });
+      errors.push({
+        code: "value_out_of_range",
+        field,
+        message: `${field} liegt über ${gramLimit} g pro 100 ${basis}.`,
+      });
     }
   }
-  if (values.sodiumMg !== null && values.sodiumMg > VALIDATION_LIMITS.maxSodiumMgPer100g * (basis === "ml" ? 1.5 : 1)) {
+  if (
+    values.sodiumMg !== null &&
+    values.sodiumMg > VALIDATION_LIMITS.maxSodiumMgPer100g * (basis === "ml" ? 1.5 : 1)
+  ) {
     errors.push({ code: "value_out_of_range", field: "sodiumMg", message: "Natrium ist unplausibel hoch." });
   }
 
@@ -171,7 +176,10 @@ export function validateNutrients(input: NutrientInput, opts: ValidateOptions = 
     errors.push({ code: "no_nutrition_data", message: "Keine Nährwerte vorhanden." });
   }
 
-  if (kcal !== null && kcal > VALIDATION_LIMITS.maxKcalPer100 * (1 + VALIDATION_LIMITS.kcalRoundingTolerance)) {
+  if (
+    kcal !== null &&
+    kcal > VALIDATION_LIMITS.maxKcalPer100 * (1 + VALIDATION_LIMITS.kcalRoundingTolerance)
+  ) {
     errors.push({
       code: "kcal_exceeds_max",
       field: "kcal",
@@ -199,7 +207,10 @@ export function validateNutrients(input: NutrientInput, opts: ValidateOptions = 
     } else {
       flags.add("missing_kcal");
     }
-  } else if (macrosKnown && isEnergyMismatch(kcal, { proteinG, carbsG, fatG, alcoholG, fiberG: values.fiberG })) {
+  } else if (
+    macrosKnown &&
+    isEnergyMismatch(kcal, { proteinG, carbsG, fatG, alcoholG, fiberG: values.fiberG })
+  ) {
     flags.add("energy_mismatch");
   }
   if (proteinG === null) flags.add("missing_protein");
@@ -209,7 +220,8 @@ export function validateNutrients(input: NutrientInput, opts: ValidateOptions = 
   const exceeds = (part: number | null, whole: number | null) =>
     part !== null &&
     whole !== null &&
-    part - whole > Math.max(VALIDATION_LIMITS.subsetAbsTolerance, whole * VALIDATION_LIMITS.subsetRelTolerance);
+    part - whole >
+      Math.max(VALIDATION_LIMITS.subsetAbsTolerance, whole * VALIDATION_LIMITS.subsetRelTolerance);
   if (exceeds(values.sugarG, carbsG)) flags.add("sugar_exceeds_carbs");
   if (exceeds(values.saturatedFatG, fatG)) flags.add("saturated_fat_exceeds_fat");
 
@@ -220,7 +232,10 @@ export function validateNutrients(input: NutrientInput, opts: ValidateOptions = 
     const diff = Math.abs(saltG - expectedSalt);
     if (
       diff >
-      Math.max(VALIDATION_LIMITS.saltAbsTolerance, Math.max(saltG, expectedSalt) * VALIDATION_LIMITS.saltRelTolerance)
+      Math.max(
+        VALIDATION_LIMITS.saltAbsTolerance,
+        Math.max(saltG, expectedSalt) * VALIDATION_LIMITS.saltRelTolerance,
+      )
     ) {
       // EU labels declare salt, so salt is the more trustworthy of the two.
       flags.add("salt_sodium_mismatch");
@@ -274,7 +289,8 @@ export function validateNutrients(input: NutrientInput, opts: ValidateOptions = 
 /** Derives the data quality from flags (exported for re-evaluation of stored rows). */
 export function qualityFor(hasErrors: boolean, flags: readonly string[], trusted: boolean): DataQuality {
   if (hasErrors) return "suspect";
-  if (flags.some((f) => SUSPECT_FLAGS.has(f) && !(trusted && TRUSTED_TOLERATED_FLAGS.has(f)))) return "suspect";
+  if (flags.some((f) => SUSPECT_FLAGS.has(f) && !(trusted && TRUSTED_TOLERATED_FLAGS.has(f))))
+    return "suspect";
   if (MISSING_CORE_FLAGS.some((f) => flags.includes(f))) return "partial";
   return trusted ? "verified" : "complete";
 }
@@ -316,7 +332,10 @@ export interface FoodLike {
 }
 
 /** Validates a full NormalizedFood (name, nutrients, servings). */
-export function validateNormalizedFood(food: FoodLike, opts: Omit<ValidateOptions, "basis" | "existingFlags"> = {}) {
+export function validateNormalizedFood(
+  food: FoodLike,
+  opts: Omit<ValidateOptions, "basis" | "existingFlags"> = {},
+) {
   const result = validateNutrients(food.nutrients, {
     ...opts,
     basis: food.nutrientBasis,

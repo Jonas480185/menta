@@ -46,20 +46,31 @@ export function WaterPanel({ date, isToday, goalMl, entries, timezone }: WaterPa
   const total = optimisticEntries.reduce((sum, e) => sum + e.amountMl, 0);
   const reached = goalMl > 0 && total >= goalMl;
   const remaining = Math.max(0, goalMl - total);
-  const timeFormat = new Intl.DateTimeFormat("de-DE", { hour: "2-digit", minute: "2-digit", timeZone: timezone });
+  const timeFormat = new Intl.DateTimeFormat("de-DE", {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: timezone,
+  });
 
   const optimisticAdd = (amountMl: number) =>
     applyOptimistic({
       type: "add",
-      entry: { id: `pending-${Date.now()}-${Math.random()}`, date, amountMl, loggedAt: new Date().toISOString() },
+      entry: {
+        id: `pending-${Date.now()}-${Math.random()}`,
+        date,
+        amountMl,
+        loggedAt: new Date().toISOString(),
+      },
     });
 
   const restore = (entry: WaterEntry) => {
     startTransition(async () => {
       applyOptimistic({ type: "add", entry });
-      const result = await addWaterAction({ date: entry.date, amountMl: entry.amountMl, loggedAt: entry.loggedAt }).catch(
-        () => null,
-      );
+      const result = await addWaterAction({
+        date: entry.date,
+        amountMl: entry.amountMl,
+        loggedAt: entry.loggedAt,
+      }).catch(() => null);
       if (!result?.ok) toast.error(result?.error.message ?? NETWORK_ERROR.message);
     });
   };
@@ -79,7 +90,7 @@ export function WaterPanel({ date, isToday, goalMl, entries, timezone }: WaterPa
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <p className="tabular flex flex-wrap items-baseline gap-x-2" aria-live="polite">
+        <p className="flex flex-wrap items-baseline gap-x-2 tabular" aria-live="polite">
           <span className="text-stat">{formatWaterAmount(total)}</span>
           <span className="text-body-sm text-muted-foreground">
             {goalMl > 0 ? `von ${formatWaterAmount(goalMl)}` : "Kein Tagesziel gesetzt"}
@@ -101,7 +112,7 @@ export function WaterPanel({ date, isToday, goalMl, entries, timezone }: WaterPa
                 style={{ width: `${Math.min(1, total / goalMl) * 100}%` }}
               />
             </div>
-            <p className="tabular mt-2 text-caption text-muted-foreground">
+            <p className="mt-2 text-caption text-muted-foreground tabular">
               {reached ? "Wasserziel erreicht." : `Noch ${formatWaterAmount(remaining)}`}
             </p>
           </>
@@ -143,8 +154,8 @@ export function WaterPanel({ date, isToday, goalMl, entries, timezone }: WaterPa
             const pending = entry.id.startsWith("pending-");
             return (
               <li key={entry.id} className={cn("flex min-h-12 items-center gap-3", pending && "opacity-60")}>
-                <span className="tabular min-w-0 flex-1 text-body">{formatMl(entry.amountMl)}</span>
-                <span className="tabular text-body-sm text-muted-foreground">
+                <span className="min-w-0 flex-1 text-body tabular">{formatMl(entry.amountMl)}</span>
+                <span className="text-body-sm text-muted-foreground tabular">
                   {timeFormat.format(new Date(entry.loggedAt))} Uhr
                 </span>
                 <IconButton

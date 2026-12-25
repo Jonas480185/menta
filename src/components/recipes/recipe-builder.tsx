@@ -155,145 +155,144 @@ export function RecipeBuilder({ initial }: RecipeBuilderProps) {
         <div className="flex min-w-0 flex-col gap-section">
           {/* Basics */}
           <div className="flex flex-col gap-5">
-              <Field id={ids.name} label="Name" error={errorOf("name")}>
-                <Input
-                  id={ids.name}
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="z. B. Linsen-Dal"
-                  maxLength={RECIPE_LIMITS.nameMax}
-                  autoComplete="off"
-                  required
-                  aria-invalid={!!errorOf("name") || undefined}
-                  aria-describedby={errorOf("name") ? `${ids.name}-error` : undefined}
-                />
-              </Field>
-              <Field id={ids.description} label="Beschreibung" optional error={errorOf("description")}>
-                <Textarea
-                  id={ids.description}
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Notizen, Zubereitung, Quelle …"
-                  maxLength={RECIPE_LIMITS.descriptionMax}
-                  rows={2}
-                  aria-invalid={!!errorOf("description") || undefined}
-                  aria-describedby={errorOf("description") ? `${ids.description}-error` : undefined}
-                />
-              </Field>
+            <Field id={ids.name} label="Name" error={errorOf("name")}>
+              <Input
+                id={ids.name}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="z. B. Linsen-Dal"
+                maxLength={RECIPE_LIMITS.nameMax}
+                autoComplete="off"
+                required
+                aria-invalid={!!errorOf("name") || undefined}
+                aria-describedby={errorOf("name") ? `${ids.name}-error` : undefined}
+              />
+            </Field>
+            <Field id={ids.description} label="Beschreibung" optional error={errorOf("description")}>
+              <Textarea
+                id={ids.description}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Notizen, Zubereitung, Quelle …"
+                maxLength={RECIPE_LIMITS.descriptionMax}
+                rows={2}
+                aria-invalid={!!errorOf("description") || undefined}
+                aria-describedby={errorOf("description") ? `${ids.description}-error` : undefined}
+              />
+            </Field>
 
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                <div className="flex flex-col gap-2">
-                  <span className="text-body-sm font-medium text-foreground">Portionen</span>
-                  <QuantityStepper
-                    label="Portionen"
-                    value={servings}
-                    onValueChange={setServings}
-                    min={1}
-                    max={RECIPE_LIMITS.servings.max}
-                    step={1}
-                    format={(v) => formatNumber(v)}
-                  />
-                  {errorOf("servings") && (
-                    <p className="text-body-sm text-destructive">{errorOf("servings")}</p>
-                  )}
-                </div>
-
-                <Field
-                  id={ids.weight}
-                  label="Gewicht nach dem Kochen"
-                  optional
-                  className="sm:w-56"
-                  error={
-                    errorOf("totalWeightG") ??
-                    (weightTooLow && nutrition ? tooLowMessage(nutrition) : undefined)
-                  }
-                  hint={
-                    nutrition && nutrition.rawWeightG > 0
-                      ? `Rohgewicht der Zutaten: ${formatGrams(nutrition.rawWeightG)}`
-                      : "Macht Portionen in Gramm genauer."
-                  }
-                >
-                  <NumberInput
-                    id={ids.weight}
-                    value={totalWeightG}
-                    onValueChange={(v) => setTotalWeightG(v != null && v > 0 ? v : null)}
-                    min={0}
-                    max={RECIPE_LIMITS.totalWeightG.max}
-                    step={10}
-                    decimals={0}
-                    unit="g"
-                    placeholder="optional"
-                    showRangeError={!errorOf("totalWeightG") && !weightTooLow}
-                    aria-invalid={!!errorOf("totalWeightG") || weightTooLow || undefined}
-                    aria-describedby={`${ids.weight}-hint ${ids.weight}-error`}
-                  />
-                </Field>
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+              <div className="flex flex-col gap-2">
+                <span className="text-body-sm font-medium text-foreground">Portionen</span>
+                <QuantityStepper
+                  label="Portionen"
+                  value={servings}
+                  onValueChange={setServings}
+                  min={1}
+                  max={RECIPE_LIMITS.servings.max}
+                  step={1}
+                  format={(v) => formatNumber(v)}
+                />
+                {errorOf("servings") && (
+                  <p className="text-body-sm text-destructive">{errorOf("servings")}</p>
+                )}
               </div>
+
+              <Field
+                id={ids.weight}
+                label="Gewicht nach dem Kochen"
+                optional
+                className="sm:w-56"
+                error={
+                  errorOf("totalWeightG") ??
+                  (weightTooLow && nutrition ? tooLowMessage(nutrition) : undefined)
+                }
+                hint={
+                  nutrition && nutrition.rawWeightG > 0
+                    ? `Rohgewicht der Zutaten: ${formatGrams(nutrition.rawWeightG)}`
+                    : "Macht Portionen in Gramm genauer."
+                }
+              >
+                <NumberInput
+                  id={ids.weight}
+                  value={totalWeightG}
+                  onValueChange={(v) => setTotalWeightG(v != null && v > 0 ? v : null)}
+                  min={0}
+                  max={RECIPE_LIMITS.totalWeightG.max}
+                  step={10}
+                  decimals={0}
+                  unit="g"
+                  placeholder="optional"
+                  showRangeError={!errorOf("totalWeightG") && !weightTooLow}
+                  aria-invalid={!!errorOf("totalWeightG") || weightTooLow || undefined}
+                  aria-describedby={`${ids.weight}-hint ${ids.weight}-error`}
+                />
+              </Field>
+            </div>
           </div>
 
           {/* Ingredients */}
           <Section title={<span id={ids.ingredients}>Zutaten</span>}>
-              {ingredients.length === 0 ? (
-                <p className="border-t border-border pt-3 text-body-sm text-muted-foreground">
-                  Noch keine Zutaten. Füge sie mit ihrer Menge hinzu, die Nährwerte rechnet Menta mit.
-                </p>
-              ) : (
-                <ul aria-labelledby={ids.ingredients} className={ruledList}>
-                  {ingredients.map((ing, idx) => {
-                    const err =
-                      errorOf(`ingredients.${idx}.foodId`) ?? errorOf(`ingredients.${idx}.servingId`);
-                    return (
-                      <li key={ing.key} className="flex items-center gap-1 py-1">
-                        <button
-                          type="button"
-                          onClick={() => openEdit(ing.key)}
-                          className="flex min-h-14 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-control py-2 text-left focus-ring transition-colors duration-150 hover:bg-accent"
-                          aria-label={`${ing.food.name}, ${draftAmountLabel(ing)} bearbeiten`}
-                        >
-                          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                            <span className="text-body font-medium break-words text-foreground">
-                              {ing.food.name}
-                            </span>
-                            <span className="text-body-sm text-muted-foreground tabular">
-                              {draftAmountLabel(ing)}
-                            </span>
-                            {err && <span className="text-body-sm text-destructive">{err}</span>}
+            {ingredients.length === 0 ? (
+              <p className="border-t border-border pt-3 text-body-sm text-muted-foreground">
+                Noch keine Zutaten. Füge sie mit ihrer Menge hinzu, die Nährwerte rechnet Menta mit.
+              </p>
+            ) : (
+              <ul aria-labelledby={ids.ingredients} className={ruledList}>
+                {ingredients.map((ing, idx) => {
+                  const err = errorOf(`ingredients.${idx}.foodId`) ?? errorOf(`ingredients.${idx}.servingId`);
+                  return (
+                    <li key={ing.key} className="flex items-center gap-1 py-1">
+                      <button
+                        type="button"
+                        onClick={() => openEdit(ing.key)}
+                        className="flex min-h-14 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-control py-2 text-left focus-ring transition-colors duration-150 hover:bg-accent"
+                        aria-label={`${ing.food.name}, ${draftAmountLabel(ing)} bearbeiten`}
+                      >
+                        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                          <span className="text-body font-medium break-words text-foreground">
+                            {ing.food.name}
                           </span>
-                          <span className="shrink-0 text-body-sm font-semibold text-foreground tabular">
-                            {formatKcal(draftKcal(ing))}
+                          <span className="text-body-sm text-muted-foreground tabular">
+                            {draftAmountLabel(ing)}
                           </span>
-                          <Pencil aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-                        </button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => remove(ing.key)}
-                          aria-label={`${ing.food.name} entfernen`}
-                          className="text-muted-foreground hover:text-destructive"
-                        >
-                          <Trash2 />
-                        </Button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-              {ingredientError && (
-                <p role="alert" className="text-body-sm text-destructive">
-                  {ingredientError}
-                </p>
-              )}
-              <Button
-                type="button"
-                variant="soft"
-                block
-                onClick={openAdd}
-                disabled={ingredients.length >= RECIPE_LIMITS.ingredientsMax}
-              >
-                <Plus aria-hidden="true" />
-                Zutat hinzufügen
-              </Button>
+                          {err && <span className="text-body-sm text-destructive">{err}</span>}
+                        </span>
+                        <span className="shrink-0 text-body-sm font-semibold text-foreground tabular">
+                          {formatKcal(draftKcal(ing))}
+                        </span>
+                        <Pencil aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+                      </button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => remove(ing.key)}
+                        aria-label={`${ing.food.name} entfernen`}
+                        className="text-muted-foreground hover:text-destructive"
+                      >
+                        <Trash2 />
+                      </Button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            {ingredientError && (
+              <p role="alert" className="text-body-sm text-destructive">
+                {ingredientError}
+              </p>
+            )}
+            <Button
+              type="button"
+              variant="soft"
+              block
+              onClick={openAdd}
+              disabled={ingredients.length >= RECIPE_LIMITS.ingredientsMax}
+            >
+              <Plus aria-hidden="true" />
+              Zutat hinzufügen
+            </Button>
           </Section>
         </div>
 
@@ -312,9 +311,14 @@ export function RecipeBuilder({ initial }: RecipeBuilderProps) {
           <div className="sticky bottom-0 z-10 -mx-gutter flex flex-col gap-2 border-t border-border bg-background px-gutter pt-3 pb-[max(env(safe-area-inset-bottom),0.75rem)] lg:static lg:mx-0 lg:border-0 lg:p-0">
             {/* The summary is further down on phones: keep the number in view while adding. */}
             {nutrition && ingredients.length > 0 && (
-              <p aria-hidden className="flex items-baseline justify-between gap-3 text-body-sm text-muted-foreground lg:hidden">
+              <p
+                aria-hidden
+                className="flex items-baseline justify-between gap-3 text-body-sm text-muted-foreground lg:hidden"
+              >
                 <span>Pro Portion</span>
-                <span className="tabular text-headline text-foreground">{formatKcal(nutrition.perServing.kcal)}</span>
+                <span className="text-headline text-foreground tabular">
+                  {formatKcal(nutrition.perServing.kcal)}
+                </span>
               </p>
             )}
             <Button

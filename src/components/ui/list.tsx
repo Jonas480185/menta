@@ -33,7 +33,9 @@ function ListGroup({ title, footer, variant = "card", className, children, ...pr
         aria-labelledby={title ? titleId : undefined}
         className={cn(
           "divide-y divide-border",
-          plain ? "border-y border-border [&_[data-slot=list-item]>*:first-child]:px-0" : cn(cardSurface, "overflow-hidden"),
+          plain
+            ? "border-y border-border [&_[data-slot=list-item]>*:first-child]:px-0"
+            : cn(cardSurface, "overflow-hidden"),
         )}
       >
         {children}

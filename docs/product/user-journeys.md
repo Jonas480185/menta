@@ -7,20 +7,20 @@
 
 ## Übersicht
 
-| # | Journey | Taps | Zielzeit | Module |
-|---|---|---|---|---|
-| J1 | Signup → Onboarding → erster Eintrag | ~15 | ≤ 3 min | Auth, Onboarding, Calorie Engine, Macro Engine, Meal Logging |
-| J2 | Frühstück erneut loggen | 2 | ≤ 5 s | Meal Logging, Today Dashboard |
-| J3 | Suchen & neues Lebensmittel loggen | 4 | ≤ 15 s | Food Search, Meal Logging |
-| J4 | Barcode scannen (gefunden / unbekannt) | 3 / ~7 | ≤ 10 s / ≤ 60 s | Barcode, Custom Foods, Meal Logging |
-| J5 | Eigenes Lebensmittel anlegen | ~4 | ≤ 60 s | Custom Foods |
-| J6 | Rezept anlegen & Portion loggen | ~12 | ≤ 3 min (5 Zutaten) | Recipes, Meal Logging |
-| J7 | Eintrag bearbeiten / Portion ändern / löschen | 2-3 | ≤ 8 s | Diary, Meal Logging |
-| J8 | Gestern / Mahlzeit kopieren | 2-3 | ≤ 5 s | Diary, Meal Logging |
-| J9 | Gewicht eintragen & Trend sehen | 3 | ≤ 10 s | Weight Tracking, Today Dashboard |
-| J10 | Kalorienziel / Makromodus / Trainingstag ändern | 4-6 | ≤ 45 s | Settings, Calorie Engine, Macro Engine |
-| J11 | Wochenfortschritt prüfen | 1-2 | ≤ 10 s | Analytics |
-| J12 | Milo über den Tag | 0-1 je Moment | – | Mascot Engine, Mascot Design, Today Dashboard |
+| #   | Journey                                         | Taps          | Zielzeit            | Module                                                       |
+| --- | ----------------------------------------------- | ------------- | ------------------- | ------------------------------------------------------------ |
+| J1  | Signup → Onboarding → erster Eintrag            | ~15           | ≤ 3 min             | Auth, Onboarding, Calorie Engine, Macro Engine, Meal Logging |
+| J2  | Frühstück erneut loggen                         | 2             | ≤ 5 s               | Meal Logging, Today Dashboard                                |
+| J3  | Suchen & neues Lebensmittel loggen              | 4             | ≤ 15 s              | Food Search, Meal Logging                                    |
+| J4  | Barcode scannen (gefunden / unbekannt)          | 3 / ~7        | ≤ 10 s / ≤ 60 s     | Barcode, Custom Foods, Meal Logging                          |
+| J5  | Eigenes Lebensmittel anlegen                    | ~4            | ≤ 60 s              | Custom Foods                                                 |
+| J6  | Rezept anlegen & Portion loggen                 | ~12           | ≤ 3 min (5 Zutaten) | Recipes, Meal Logging                                        |
+| J7  | Eintrag bearbeiten / Portion ändern / löschen   | 2-3           | ≤ 8 s               | Diary, Meal Logging                                          |
+| J8  | Gestern / Mahlzeit kopieren                     | 2-3           | ≤ 5 s               | Diary, Meal Logging                                          |
+| J9  | Gewicht eintragen & Trend sehen                 | 3             | ≤ 10 s              | Weight Tracking, Today Dashboard                             |
+| J10 | Kalorienziel / Makromodus / Trainingstag ändern | 4-6           | ≤ 45 s              | Settings, Calorie Engine, Macro Engine                       |
+| J11 | Wochenfortschritt prüfen                        | 1-2           | ≤ 10 s              | Analytics                                                    |
+| J12 | Milo über den Tag                               | 0-1 je Moment | –                   | Mascot Engine, Mascot Design, Today Dashboard                |
 
 ---
 
@@ -44,6 +44,7 @@
 11. Zurück auf `/today`: Ring animiert von 0 auf 105 kcal, Milo `celebrating` „Erster Eintrag! Weiter so.“
 
 **Edge Cases**
+
 - E-Mail existiert: Inline-Fehler am Feld „Zu dieser E-Mail gibt es schon ein Konto. **Anmelden?**“ (Link).
 - Abbruch/Reload mitten im Onboarding: jeder Schritt speichert sofort (`user_profiles`); Wiedereinstieg im ersten
   unvollständigen Schritt. `/today` leitet ohne `onboarding_completed_at` nach `/onboarding` um.
@@ -56,6 +57,7 @@
 ## J2: Frühstück erneut loggen (≤ 3 Taps, Ziel: 2)
 
 **Variante A: ganze Mahlzeit (Standard morgens):**
+
 1. Tap **(+)** (1) → `/log`, Mahlzeit „Frühstück“ vorausgewählt (Uhrzeit 07:40).
 2. Oberste Karte „Wie gestern: Frühstück · 3 Lebensmittel · 520 kcal“ → **„Eintragen“** (2).
 3. Optimistisch gespeichert, Toast „Frühstück eingetragen · **Rückgängig**“ (5 s). Bleibt auf `/log` für weitere Einträge.
@@ -66,6 +68,7 @@ Menge = zuletzt verwendete Portion (`food_usage.last_serving_id`, `last_quantity
 **Variante C: vom Dashboard:** `/today` → Karte Frühstück (leer) zeigt „Wie gestern (520 kcal)“ → Tap (1). Fertig.
 
 **Edge Cases**
+
 - Gestern kein Frühstück: Karte zeigt die letzte Frühstücks-Kombination der letzten 7 Tage; sonst ausgeblendet.
 - Heute bereits Frühstück geloggt: Karte ausgeblendet (keine Duplikate per Versehen); Einzel-Re-Log bleibt möglich.
 - Neuer Nutzer ohne Historie: Bereich „Zuletzt“ zeigt Empty State „Hier landen deine Lieblinge, nach dem
@@ -83,6 +86,7 @@ Menge = zuletzt verwendete Portion (`food_usage.last_serving_id`, `last_quantity
 4. **„Hinzufügen“** (4) → zurück zu `/log` mit Toast; Suchfeld geleert und fokussiert für den nächsten Eintrag.
 
 **Edge Cases**
+
 - Keine Treffer: „Nichts gefunden für „skyrr“.“ + Aktionen „Barcode scannen“, „Eigenes Lebensmittel anlegen“
   (Name vorbefüllt). Tippfehler-Toleranz über Trigramm-Suche.
 - Externe Provider langsam/offline: lokale Treffer bleiben, Zeile „Online-Suche gerade nicht erreichbar“ ohne Blockade.
@@ -95,6 +99,7 @@ Menge = zuletzt verwendete Portion (`food_usage.last_serving_id`, `last_quantity
 (Vibration, kein Tap) → `/log/food/[id]` → **„Hinzufügen“** (2-3).
 
 **Unbekannt (~7 Taps, ≤ 60 s):**
+
 1. Sheet „Dieses Produkt kennen wir noch nicht.“ Milo `thinking` + **„Produkt anlegen“** (1).
 2. `/foods/new?barcode=4001234567890`: Barcode vorbefüllt, Felder in Reihenfolge der Nährwerttabelle auf der
    Verpackung (Energie, Fett, davon gesättigt, KH, davon Zucker, Ballaststoffe, Eiweiß, Salz) pro 100 g.
@@ -102,6 +107,7 @@ Menge = zuletzt verwendete Portion (`food_usage.last_serving_id`, `last_quantity
    → **„Hinzufügen“** (5). Der Barcode ist ab jetzt für diesen Nutzer auffindbar.
 
 **Edge Cases**
+
 - Kamera verweigert / nicht verfügbar (Desktop): manuelle EAN-Eingabe als Fallback mit Ziffern-Tastatur.
 - Code nicht lesbar nach 10 s: Hinweis „Mehr Licht oder Abstand ändern“ + manuelle Eingabe.
 - Mehrere Treffer für einen Code (OFF + eigenes Produkt): eigenes Produkt zuerst, Auswahlliste.
@@ -111,6 +117,7 @@ Menge = zuletzt verwendete Portion (`food_usage.last_serving_id`, `last_quantity
 ## J5: Eigenes Lebensmittel anlegen (≤ 60 s)
 
 Einstiege: `/log` Empty-Search-Aktion, `/foods` → „Neu“, Scan „unbekannt“.
+
 1. Name (Pflicht), Marke (optional), Basis „pro 100 g · pro 100 ml“ (Segment).
 2. Umschalter **„Werte pro 100 g · pro Portion“**: bei „pro Portion“ wird die Portionsgröße abgefragt und auf
    100 g umgerechnet (gespeichert wird immer pro 100 g/ml).
@@ -149,7 +156,7 @@ Empty State `/recipes`: „Koch einmal, logge immer wieder. Dein erstes Rezept?�
 ## J8: Gestern kopieren / Mahlzeit kopieren
 
 - **Mahlzeit kopieren:** `/diary/[date]` → Mahlzeit-Menü „⋯“ (1) → „Kopieren nach …“ (2) → Datum (Standard: heute)
-  + Ziel-Mahlzeit (Standard: gleiche) → **„Kopieren“** (3).
+  - Ziel-Mahlzeit (Standard: gleiche) → **„Kopieren“** (3).
 - **Ganzen Tag kopieren:** `/diary/[heute]` leer → Empty State „**Gestern übernehmen** (1.980 kcal)“ (1) → Auswahl
   aller Mahlzeiten vorangehakt → **„Übernehmen“** (2).
 - Kopien sind neue Einträge mit neuem Snapshot aus dem aktuellen Food (Fallback: alter Snapshot).
@@ -187,14 +194,14 @@ der vorhandenen Tage: keine Fake-Charts.
 
 ## J12: Milo über den Tag
 
-| Moment | Bedingung | Milo (Stimmung) | Aktion |
-|---|---|---|---|
-| Morgens | noch kein Eintrag, 05-10 Uhr | „Guten Morgen! Dein Frühstück von gestern ist einen Tap entfernt.“ (`neutral`) | „Wie gestern“ |
-| Mittags | Frühstück da, Mittag leer, 12-14 Uhr | „Noch 1.780 kcal für heute: genug Raum für ein gutes Mittagessen.“ | „Mittagessen eintragen“ |
-| Nachmittags | Protein < 50 % um 16 Uhr | „Protein ist heute noch ausbaufähig. Skyr oder Hähnchen passen gut.“ (`thinking`) | Suche vorbefüllt |
-| Abends | 20 Uhr, im Korridor | „Stark! Du bist heute genau im Plan.“ (`happy`) | – |
-| Abends | über Ziel | „Heute etwas mehr, kein Problem. Morgen ist ein neuer Tag.“ (`encouraging`) |, |
-| Meilenstein | Serie 7/30/100, neues Achievement | „7 Tage in Folge. Das ist schon eine Gewohnheit.“ (`streak`): ohne Emojis | „Erfolge ansehen“ |
+| Moment      | Bedingung                            | Milo (Stimmung)                                                                   | Aktion                  |
+| ----------- | ------------------------------------ | --------------------------------------------------------------------------------- | ----------------------- |
+| Morgens     | noch kein Eintrag, 05-10 Uhr         | „Guten Morgen! Dein Frühstück von gestern ist einen Tap entfernt.“ (`neutral`)    | „Wie gestern“           |
+| Mittags     | Frühstück da, Mittag leer, 12-14 Uhr | „Noch 1.780 kcal für heute: genug Raum für ein gutes Mittagessen.“                | „Mittagessen eintragen“ |
+| Nachmittags | Protein < 50 % um 16 Uhr             | „Protein ist heute noch ausbaufähig. Skyr oder Hähnchen passen gut.“ (`thinking`) | Suche vorbefüllt        |
+| Abends      | 20 Uhr, im Korridor                  | „Stark! Du bist heute genau im Plan.“ (`happy`)                                   | –                       |
+| Abends      | über Ziel                            | „Heute etwas mehr, kein Problem. Morgen ist ein neuer Tag.“ (`encouraging`)       | ,                       |
+| Meilenstein | Serie 7/30/100, neues Achievement    | „7 Tage in Folge. Das ist schon eine Gewohnheit.“ (`streak`): ohne Emojis         | „Erfolge ansehen“       |
 
 Regeln: max. 1 Milo-Nachricht pro Screen, max. 3 proaktive Nachrichten pro Tag, „Ausblenden“ unterdrückt die
 Nachricht für den Tag (`mascot_interactions.action = dismissed`), keine Wiederholung derselben Nachricht innerhalb 3 Tagen.

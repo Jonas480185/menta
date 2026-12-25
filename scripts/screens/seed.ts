@@ -192,7 +192,12 @@ async function main() {
   await eat(counted, addDays(TODAY, -2), [...BREAKFAST, ...LUNCH, ...DINNER, ...TREATS]);
   await eat(counted, TODAY, [...BREAKFAST, ...LUNCH, ...DINNER, [3, "Apfel", 180], [3, "Mandeln", 25]]);
   await eat(counted, addDays(TODAY, 1), BREAKFAST);
-  await addActivity(counted.ctx, { date: TODAY, metKey: "cycling_brisk", durationMin: 50, note: "Zur Arbeit" });
+  await addActivity(counted.ctx, {
+    date: TODAY,
+    metKey: "cycling_brisk",
+    durationMin: 50,
+    note: "Zur Arbeit",
+  });
   await addWater(counted.ctx, TODAY, 500);
   await addWater(counted.ctx, TODAY, 330);
   await setDailySteps(counted.ctx, TODAY, 6_400);
@@ -396,7 +401,22 @@ async function main() {
     await upsertWeight(implausible.ctx, { date, weightKg: 70 + ago * 0.9 });
   }
 
-  const accounts = { fresh, empty, tiny, partial, active, counted, scratch, full, over, many, long, broken, steady, implausible };
+  const accounts = {
+    fresh,
+    empty,
+    tiny,
+    partial,
+    active,
+    counted,
+    scratch,
+    full,
+    over,
+    many,
+    long,
+    broken,
+    steady,
+    implausible,
+  };
   const fixtures: Fixtures = {
     personas: {
       ...(Object.fromEntries(

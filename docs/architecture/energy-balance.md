@@ -3,10 +3,10 @@
 The formula target (`calorie-engine.md`) predicts expenditure from body data and a chosen activity
 level. This module measures it from what actually happened: the food diary and the scale.
 
-| Layer | Path |
-|---|---|
-| Domain (pure) | `src/domain/energy-balance/**` |
-| Service | `src/server/services/energy-balance` |
+| Layer         | Path                                            |
+| ------------- | ----------------------------------------------- |
+| Domain (pure) | `src/domain/energy-balance/**`                  |
+| Service       | `src/server/services/energy-balance`            |
 | Server action | `src/app/(app)/progress/expenditure-actions.ts` |
 
 ## Principle
@@ -31,13 +31,13 @@ Losing weight makes the second term negative, so expenditure is above intake.
 
 ## Minimum data
 
-| Requirement | Value | Why |
-|---|---|---|
-| Usable diary days | 14 | Averages out weekdays and weekends twice. |
-| Coverage of the window | 70 % | Unlogged days are rarely random. |
-| Weigh-ins | 6 | Enough to tell a trend from scatter. |
-| First to last weigh-in | 14 days | Shorter spans are dominated by water. |
-| Latest weigh-in | at most 10 days old | The trend must reach the present. |
+| Requirement            | Value               | Why                                       |
+| ---------------------- | ------------------- | ----------------------------------------- |
+| Usable diary days      | 14                  | Averages out weekdays and weekends twice. |
+| Coverage of the window | 70 %                | Unlogged days are rarely random.          |
+| Weigh-ins              | 6                   | Enough to tell a trend from scatter.      |
+| First to last weigh-in | 14 days             | Shorter spans are dominated by water.     |
+| Latest weigh-in        | at most 10 days old | The trend must reach the present.         |
 
 Otherwise the result is `insufficient` with a typed list of exactly what is missing
 (`usable_days`, `coverage`, `weigh_ins`, `weigh_in_span`, `recent_weigh_in`). A result below 900 or
@@ -66,14 +66,14 @@ It is never narrower than ± 100 kcal.
 daily intake noise of 250 kcal, correlated scale noise (0.5 kg, ρ 0.4), occasional outliers and
 12 % unlogged days.
 
-| Scenario | Median error | 90th percentile | Median range (±) | Truth inside range |
-|---|---|---|---|---|
-| 42 days | 53 | 130 | 158 | 95 % |
-| 28 days | 92 | 226 | 264 | 95 % |
-| 21 days | 138 | 348 | 382 | 92 % |
-| Weighing every third day | 64 | 179 | 200 | 92 % |
-| Noisy scale (0.8 kg, ρ 0.6) | 102 | 242 | 254 | 92 % |
-| 25 % unlogged days | 59 | 148 | 164 | 95 % |
+| Scenario                    | Median error | 90th percentile | Median range (±) | Truth inside range |
+| --------------------------- | ------------ | --------------- | ---------------- | ------------------ |
+| 42 days                     | 53           | 130             | 158              | 95 %               |
+| 28 days                     | 92           | 226             | 264              | 95 %               |
+| 21 days                     | 138          | 348             | 382              | 92 %               |
+| Weighing every third day    | 64           | 179             | 200              | 92 %               |
+| Noisy scale (0.8 kg, ρ 0.6) | 102          | 242             | 254              | 92 %               |
+| 25 % unlogged days          | 59           | 148             | 164              | 95 %               |
 
 The bias stays below 10 kcal. The tests require a 90th percentile error under 260 kcal and at least
 84 % coverage in six weeks. These numbers describe the estimator under the simulated assumptions,
@@ -88,12 +88,12 @@ A low measurement is often a sign of incomplete logging and must not lower that 
 
 No suggestion when:
 
-| `reason` | Meaning |
-|---|---|
-| `no_estimate` | Not enough or implausible data. |
-| `profile_incomplete` | BMR unknown, so no safety floor. |
-| `no_current_target` | No default goal profile yet. |
-| `range_too_wide` | Range wider than ± 300 kcal. |
+| `reason`               | Meaning                                     |
+| ---------------------- | ------------------------------------------- |
+| `no_estimate`          | Not enough or implausible data.             |
+| `profile_incomplete`   | BMR unknown, so no safety floor.            |
+| `no_current_target`    | No default goal profile yet.                |
+| `range_too_wide`       | Range wider than ± 300 kcal.                |
 | `difference_too_small` | Less than 100 kcal from the current target. |
 
 ### Activity is counted once
@@ -111,12 +111,12 @@ profiles (training day, rest day) keep their own targets.
 
 ## Limits
 
-- **7700 kcal/kg** is a rule of thumb (Wishnofsky, *Am J Clin Nutr* 1958;6:542-546). The energy content
-  of weight change depends on the fat and lean share and on the person (Forbes, *Ann N Y Acad Sci*
-  2000;904:359-365; Hall, *Int J Obes* 2008;32:573-576).
+- **7700 kcal/kg** is a rule of thumb (Wishnofsky, _Am J Clin Nutr_ 1958;6:542-546). The energy content
+  of weight change depends on the fat and lean share and on the person (Forbes, _Ann N Y Acad Sci_
+  2000;904:359-365; Hall, _Int J Obes_ 2008;32:573-576).
 - **Water and glycogen:** in the first weeks of a diet or after a change in carbohydrate or salt
   intake the scale moves faster than the energy stores, which overstates expenditure.
-- **Logging error:** people tend to report less than they eat (Lichtman et al., *N Engl J Med*
+- **Logging error:** people tend to report less than they eat (Lichtman et al., _N Engl J Med_
   1992;327:1893-1898). A consistent bias shifts the expenditure by the same amount, so the suggested
   target stays right in the user's own logged units, but the expenditure figure itself is not a
   physiological measurement. The range does not cover this.

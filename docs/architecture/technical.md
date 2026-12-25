@@ -38,14 +38,14 @@
  └───────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-| Schicht | Darf importieren | Darf NICHT importieren | Durchgesetzt |
-|---|---|---|---|
-| `src/domain/**` | `@/domain/**`, `@/lib/**` (reine Utils), `zod` | `next/*`, `react*`, `@/server/**`, `@/app/**`, `@/components/**`, `drizzle-orm`, `pg`, PGlite | ESLint (Typ-Importe erlaubt) |
-| `src/lib/**` | `@/lib/**`, `@/domain/**`, `zod`, `next/navigation` | `@/server/**`, DB-Treiber | ESLint (Typ-Importe erlaubt) |
-| `src/components/**`, `src/hooks/**` | `@/components/**`, `@/lib/**`, `@/domain/**`, Server Actions | `@/server/db*`, `drizzle-orm`, `pg`, PGlite | ESLint (Typ-Importe erlaubt) |
-| `src/server/services/**` | `@/server/**`, `@/domain/**`, `@/lib/**`, `drizzle-orm` | `react`, `next/navigation` (kein redirect im Service) | Review |
-| `src/app/**` | alles außer `createDatabase` | `@/server/db/create` (Wert-Import) | ESLint |
-| überall außer `src/server/db/**`, Tests | `getDb` | `createDatabase` (öffnet zweite PGlite-Instanz) | ESLint |
+| Schicht                                 | Darf importieren                                             | Darf NICHT importieren                                                                        | Durchgesetzt                 |
+| --------------------------------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------- | ---------------------------- |
+| `src/domain/**`                         | `@/domain/**`, `@/lib/**` (reine Utils), `zod`               | `next/*`, `react*`, `@/server/**`, `@/app/**`, `@/components/**`, `drizzle-orm`, `pg`, PGlite | ESLint (Typ-Importe erlaubt) |
+| `src/lib/**`                            | `@/lib/**`, `@/domain/**`, `zod`, `next/navigation`          | `@/server/**`, DB-Treiber                                                                     | ESLint (Typ-Importe erlaubt) |
+| `src/components/**`, `src/hooks/**`     | `@/components/**`, `@/lib/**`, `@/domain/**`, Server Actions | `@/server/db*`, `drizzle-orm`, `pg`, PGlite                                                   | ESLint (Typ-Importe erlaubt) |
+| `src/server/services/**`                | `@/server/**`, `@/domain/**`, `@/lib/**`, `drizzle-orm`      | `react`, `next/navigation` (kein redirect im Service)                                         | Review                       |
+| `src/app/**`                            | alles außer `createDatabase`                                 | `@/server/db/create` (Wert-Import)                                                            | ESLint                       |
+| überall außer `src/server/db/**`, Tests | `getDb`                                                      | `createDatabase` (öffnet zweite PGlite-Instanz)                                               | ESLint                       |
 
 Weitere Regeln:
 
@@ -148,16 +148,16 @@ Services werfen `AppError` (`@/lib/errors`); Factories: `notFound(what)`, `forbi
 `conflict(msg?)`, `validationError(fieldErrors, msg?)`, `rateLimited()`, `externalError(msg?)`.
 Die `message` ist **deutsch, freundlich, ohne Schuldzuweisung** und wird 1:1 angezeigt.
 
-| Code | HTTP | Typischer Auslöser | UI-Verhalten |
-|---|---|---|---|
-| `VALIDATION` | 400 | Zod, `validationError()`, SQLSTATE 23503/22P02 | `fieldErrors` inline am Feld; Toast nur ohne fieldErrors |
-| `UNAUTHORIZED` | 401 | keine Session in Route Handlern | Redirect `/login` (in Pages macht das `getServiceContext`) |
-| `FORBIDDEN` | 403 | fremde Ressource | Toast; Ressource ausblenden |
-| `NOT_FOUND` | 404 | ID unbekannt oder gehört anderem Nutzer | Toast bzw. `notFound()` in Pages |
-| `CONFLICT` | 409 | Duplikat, SQLSTATE 23505 | Toast mit Hinweis |
-| `RATE_LIMITED` | 429 | externe Provider / eigene Limits | Toast „bitte kurz warten“, `Retry-After` |
-| `EXTERNAL` | 502 | OFF/USDA down/Timeout | Lokale Ergebnisse trotzdem zeigen, dezenter Hinweis |
-| `INTERNAL` | 500 | alles Unerwartete (wird geloggt) | Generischer Toast „Etwas ist schiefgelaufen…“ |
+| Code           | HTTP | Typischer Auslöser                             | UI-Verhalten                                               |
+| -------------- | ---- | ---------------------------------------------- | ---------------------------------------------------------- |
+| `VALIDATION`   | 400  | Zod, `validationError()`, SQLSTATE 23503/22P02 | `fieldErrors` inline am Feld; Toast nur ohne fieldErrors   |
+| `UNAUTHORIZED` | 401  | keine Session in Route Handlern                | Redirect `/login` (in Pages macht das `getServiceContext`) |
+| `FORBIDDEN`    | 403  | fremde Ressource                               | Toast; Ressource ausblenden                                |
+| `NOT_FOUND`    | 404  | ID unbekannt oder gehört anderem Nutzer        | Toast bzw. `notFound()` in Pages                           |
+| `CONFLICT`     | 409  | Duplikat, SQLSTATE 23505                       | Toast mit Hinweis                                          |
+| `RATE_LIMITED` | 429  | externe Provider / eigene Limits               | Toast „bitte kurz warten“, `Retry-After`                   |
+| `EXTERNAL`     | 502  | OFF/USDA down/Timeout                          | Lokale Ergebnisse trotzdem zeigen, dezenter Hinweis        |
+| `INTERNAL`     | 500  | alles Unerwartete (wird geloggt)               | Generischer Toast „Etwas ist schiefgelaufen…“              |
 
 Mapping-Bausteine (`@/lib/result`):
 
@@ -176,15 +176,15 @@ Mapping-Bausteine (`@/lib/result`):
 
 ## 5. State-Management
 
-| Zustand | Wo | Wie |
-|---|---|---|
+| Zustand                                            | Wo                | Wie                                                                                                                   |
+| -------------------------------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------- |
 | Server-State (Tagebuch, Ziele, Profile, Gewicht …) | Server Components | Lesen via Services, Aktualisierung via `revalidatePath()` nach Actions. **Kein** Client-Cache (SWR/React Query) nötig |
-| Formular-State | Client | React Hook Form + `zodResolver` (gleiches Schema wie die Action, geteilt aus `schemas.ts` der Feature-Route) |
-| Optimistische Updates | Client | `useOptimistic` für Loggen/Löschen/Wasser-+1; Rollback automatisch bei Fehler, Toast via `useAction` |
-| Lokaler UI-State | Client | `useState`/`useReducer` (Sheets, Tabs, Stepper) |
-| URL-State | URL | Datum, Mahlzeit, Filter als Search-Params (`/log?date=&meal=`), damit teilbar und mit Zurück-Button nutzbar |
-| Suchergebnisse | Client | Kleiner In-Memory-LRU pro Session (Query → Ergebnisse), invalidiert bei Log-Aktion |
-| Theme | `next-themes` | Design System |
+| Formular-State                                     | Client            | React Hook Form + `zodResolver` (gleiches Schema wie die Action, geteilt aus `schemas.ts` der Feature-Route)          |
+| Optimistische Updates                              | Client            | `useOptimistic` für Loggen/Löschen/Wasser-+1; Rollback automatisch bei Fehler, Toast via `useAction`                  |
+| Lokaler UI-State                                   | Client            | `useState`/`useReducer` (Sheets, Tabs, Stepper)                                                                       |
+| URL-State                                          | URL               | Datum, Mahlzeit, Filter als Search-Params (`/log?date=&meal=`), damit teilbar und mit Zurück-Button nutzbar           |
+| Suchergebnisse                                     | Client            | Kleiner In-Memory-LRU pro Session (Query → Ergebnisse), invalidiert bei Log-Aktion                                    |
+| Theme                                              | `next-themes`     | Design System                                                                                                         |
 
 **Kein globaler Store** (Redux/Zustand), außer er ist gut begründet.
 Zwischen Geschwister-Komponenten: State anheben oder React Context im Feature-Ordner.
@@ -194,24 +194,24 @@ Zwischen Geschwister-Komponenten: State anheben oder React Context im Feature-Or
 ## 6. Konfiguration: `@/lib/env`
 
 ```ts
-import { env } from "@/lib/env";      // lazy Proxy, parst beim ersten Zugriff
-env.FOOD_EXTERNAL_PROVIDERS_ENABLED  // boolean
-env.dbDriver                          // "pglite" | "postgres"
+import { env } from "@/lib/env"; // lazy Proxy, parst beim ersten Zugriff
+env.FOOD_EXTERNAL_PROVIDERS_ENABLED; // boolean
+env.dbDriver; // "pglite" | "postgres"
 ```
 
-| Variable | Typ / Default | Hinweis |
-|---|---|---|
-| `NODE_ENV` | `development` \| `test` \| `production` | von Next/Vitest gesetzt |
-| `DATABASE_URL` | `postgres://…` optional | leer → PGlite |
-| `PGLITE_DATA_DIR` | `./.data/pglite` | `memory://` für In-Memory |
-| `DB_POOL_MAX` | `10` | nur node-postgres |
-| `BETTER_AUTH_SECRET` | Pflicht in Prod (≥ 32), sonst Dev-Fallback | Alias `AUTH_SECRET`; `env.authSecretIsPlaceholder` erkennt Platzhalter |
-| `BETTER_AUTH_URL` | URL, optional | Dev: leer lassen |
-| `BETTER_AUTH_TRUSTED_ORIGINS` | Komma-Liste → `string[]` | Wildcards wie `http://localhost:*` ok |
-| `USDA_API_KEY` | `DEMO_KEY` | |
-| `OFF_USER_AGENT` | `NutritionApp/0.1 (dev@example.com)` | |
-| `FOOD_EXTERNAL_PROVIDERS_ENABLED` | bool, `true` | akzeptiert true/false/1/0/yes/no/on/off |
-| `LOG_LEVEL` | `debug`/`info`/`warn`/`error`/`silent` | Default: dev debug, prod info, test warn |
+| Variable                          | Typ / Default                              | Hinweis                                                                |
+| --------------------------------- | ------------------------------------------ | ---------------------------------------------------------------------- |
+| `NODE_ENV`                        | `development` \| `test` \| `production`    | von Next/Vitest gesetzt                                                |
+| `DATABASE_URL`                    | `postgres://…` optional                    | leer → PGlite                                                          |
+| `PGLITE_DATA_DIR`                 | `./.data/pglite`                           | `memory://` für In-Memory                                              |
+| `DB_POOL_MAX`                     | `10`                                       | nur node-postgres                                                      |
+| `BETTER_AUTH_SECRET`              | Pflicht in Prod (≥ 32), sonst Dev-Fallback | Alias `AUTH_SECRET`; `env.authSecretIsPlaceholder` erkennt Platzhalter |
+| `BETTER_AUTH_URL`                 | URL, optional                              | Dev: leer lassen                                                       |
+| `BETTER_AUTH_TRUSTED_ORIGINS`     | Komma-Liste → `string[]`                   | Wildcards wie `http://localhost:*` ok                                  |
+| `USDA_API_KEY`                    | `DEMO_KEY`                                 |                                                                        |
+| `OFF_USER_AGENT`                  | `NutritionApp/0.1 (dev@example.com)`       |                                                                        |
+| `FOOD_EXTERNAL_PROVIDERS_ENABLED` | bool, `true`                               | akzeptiert true/false/1/0/yes/no/on/off                                |
+| `LOG_LEVEL`                       | `debug`/`info`/`warn`/`error`/`silent`     | Default: dev debug, prod info, test warn                               |
 
 - **Lazy:** Importieren wirft nie. Deshalb läuft `next build` ohne Secrets, und während
   `NEXT_PHASE=phase-production-build` ist das Secret nicht Pflicht.
@@ -226,15 +226,15 @@ env.dbDriver                          // "pglite" | "postgres"
 
 Übernommen aus ARCHITECTURE §7, konkretisiert:
 
-| Ebene | Mechanismus | Regel |
-|---|---|---|
-| Seiten | dynamisch, **kein** `cacheComponents` | Nach jeder Mutation `revalidatePath()` für **alle** betroffenen Routen (z. B. `/today` + `/diary/[date]` + `/progress`) |
-| Route Handler | nicht gecacht (Default in Next 16 ohne cacheComponents) | `export const dynamic = "force-dynamic"` nur für Health-Checks o. ä. nötig; `Cache-Control: no-store` bei nutzerspezifischen Antworten |
-| Externe Foods | `foods`-Tabelle (Cache = Persistenz) | `fetched_at` + 30 Tage Refresh-TTL |
-| Externe Suchanfragen / Barcodes | `external_lookup_cache` | Suche 7 Tage; Barcode positiv 30 Tage, negativ 1 Tag |
-| Tagesaggregate | keiner | indexierte `SUM … GROUP BY` (< 5 ms) |
-| Client-Suche | In-Memory-LRU | Session-lokal |
-| Statische Assets | Next-Default (immutable, gehasht) | – |
+| Ebene                           | Mechanismus                                             | Regel                                                                                                                                  |
+| ------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Seiten                          | dynamisch, **kein** `cacheComponents`                   | Nach jeder Mutation `revalidatePath()` für **alle** betroffenen Routen (z. B. `/today` + `/diary/[date]` + `/progress`)                |
+| Route Handler                   | nicht gecacht (Default in Next 16 ohne cacheComponents) | `export const dynamic = "force-dynamic"` nur für Health-Checks o. ä. nötig; `Cache-Control: no-store` bei nutzerspezifischen Antworten |
+| Externe Foods                   | `foods`-Tabelle (Cache = Persistenz)                    | `fetched_at` + 30 Tage Refresh-TTL                                                                                                     |
+| Externe Suchanfragen / Barcodes | `external_lookup_cache`                                 | Suche 7 Tage; Barcode positiv 30 Tage, negativ 1 Tag                                                                                   |
+| Tagesaggregate                  | keiner                                                  | indexierte `SUM … GROUP BY` (< 5 ms)                                                                                                   |
+| Client-Suche                    | In-Memory-LRU                                           | Session-lokal                                                                                                                          |
+| Statische Assets                | Next-Default (immutable, gehasht)                       | –                                                                                                                                      |
 
 `fetch()` zu externen Providern immer mit Timeout (`AbortSignal.timeout(ms)`) und explizitem `cache: "no-store"`.
 Gecacht wird in der DB, nicht im Next-Fetch-Cache.
@@ -246,15 +246,15 @@ Gecacht wird in der DB, nicht im Next-Fetch-Cache.
 Empirisch verifiziert mit Next 16.3.6 (Turbopack) und `@electric-sql/pglite` 0.5.8, in `pnpm dev` **und**
 `pnpm build && pnpm start`, per `curl /api/health`:
 
-| # | Problem | Lösung (umgesetzt) |
-|---|---|---|
-| 1 | Turbopack **bündelt** PGlite: ~18 MB WASM/Daten landen in `.next/server`, und die Extension-Tarballs (`pg_trgm`, `unaccent`) werden über `new URL(…, import.meta.url)` aufgelöst. In Dev führt das zu „Extension bundle not found“, in Prod zeigen sie zurück in `node_modules` | `serverExternalPackages: ["@electric-sql/pglite", "pg"]` in `next.config.ts` → natives `require`, identisch in Dev/Build/Scripts/Tests. `.next/server` schrumpft von 24 MB auf 5,7 MB |
-| 2 | Frischer Checkout ohne `.data/` → `ENOENT mkdir .data/pglite` (PGlite legt nur das letzte Verzeichnis an) | `createDatabase` legt das Elternverzeichnis rekursiv an |
-| 3 | Ein fehlgeschlagener `getDb()`-Promise blieb im Singleton → jede weitere Anfrage schlug fehl, bis zum Neustart (auch über HMR hinweg) | Fehlgeschlagene Promises werden nicht gecacht; nächster Aufruf versucht es erneut |
-| 4 | **PGlite sperrt sein Datenverzeichnis nicht.** Ein zweiter Prozess (`db:seed` während `pnpm dev`, `next start` parallel zu `next dev`) öffnet es klaglos, und danach ist das Verzeichnis **korrupt** (`RuntimeError: Aborted()` beim nächsten Öffnen) | Advisory PID-Lock `<dataDir>.lock` in `createDatabase`. Zweiter Prozess bekommt sofort `DataDirLockedError` („in use by process 1234 … stop the other process“). Verwaiste Locks (SIGKILL) werden übernommen, Freigabe beim Prozessende |
-| 5 | HMR wertet Module neu aus → neue PGlite-Instanz auf demselben Verzeichnis | Singleton auf `globalThis` (`getDb`). Verifiziert: 5 HMR-Edits (Route, create, client, env) → genau **ein** „pglite ready“ |
-| 6 | `next build` darf die DB nicht öffnen: mehrere Build-Worker = mehrere Prozesse = Korruption | Aller DB-Zugriff ist lazy. Verifiziert: Build mit frischem `PGLITE_DATA_DIR` legt kein Verzeichnis an. **Nie** `await getDb()` auf Modulebene, und DB-lesende Seiten müssen dynamisch sein (§2.1) |
-| 7 | Tracing-Warnung „Dynamic filesystem access causes tracing of the whole project“ | `/*turbopackIgnore: true*/` an den dynamischen Pfaden. Der Migrationsordner ist statisch (`path.join(process.cwd(), "drizzle")`) und wird mitgetraced |
+| #   | Problem                                                                                                                                                                                                                                                                         | Lösung (umgesetzt)                                                                                                                                                                                                                      |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Turbopack **bündelt** PGlite: ~18 MB WASM/Daten landen in `.next/server`, und die Extension-Tarballs (`pg_trgm`, `unaccent`) werden über `new URL(…, import.meta.url)` aufgelöst. In Dev führt das zu „Extension bundle not found“, in Prod zeigen sie zurück in `node_modules` | `serverExternalPackages: ["@electric-sql/pglite", "pg"]` in `next.config.ts` → natives `require`, identisch in Dev/Build/Scripts/Tests. `.next/server` schrumpft von 24 MB auf 5,7 MB                                                   |
+| 2   | Frischer Checkout ohne `.data/` → `ENOENT mkdir .data/pglite` (PGlite legt nur das letzte Verzeichnis an)                                                                                                                                                                       | `createDatabase` legt das Elternverzeichnis rekursiv an                                                                                                                                                                                 |
+| 3   | Ein fehlgeschlagener `getDb()`-Promise blieb im Singleton → jede weitere Anfrage schlug fehl, bis zum Neustart (auch über HMR hinweg)                                                                                                                                           | Fehlgeschlagene Promises werden nicht gecacht; nächster Aufruf versucht es erneut                                                                                                                                                       |
+| 4   | **PGlite sperrt sein Datenverzeichnis nicht.** Ein zweiter Prozess (`db:seed` während `pnpm dev`, `next start` parallel zu `next dev`) öffnet es klaglos, und danach ist das Verzeichnis **korrupt** (`RuntimeError: Aborted()` beim nächsten Öffnen)                           | Advisory PID-Lock `<dataDir>.lock` in `createDatabase`. Zweiter Prozess bekommt sofort `DataDirLockedError` („in use by process 1234 … stop the other process“). Verwaiste Locks (SIGKILL) werden übernommen, Freigabe beim Prozessende |
+| 5   | HMR wertet Module neu aus → neue PGlite-Instanz auf demselben Verzeichnis                                                                                                                                                                                                       | Singleton auf `globalThis` (`getDb`). Verifiziert: 5 HMR-Edits (Route, create, client, env) → genau **ein** „pglite ready“                                                                                                              |
+| 6   | `next build` darf die DB nicht öffnen: mehrere Build-Worker = mehrere Prozesse = Korruption                                                                                                                                                                                     | Aller DB-Zugriff ist lazy. Verifiziert: Build mit frischem `PGLITE_DATA_DIR` legt kein Verzeichnis an. **Nie** `await getDb()` auf Modulebene, und DB-lesende Seiten müssen dynamisch sein (§2.1)                                       |
+| 7   | Tracing-Warnung „Dynamic filesystem access causes tracing of the whole project“                                                                                                                                                                                                 | `/*turbopackIgnore: true*/` an den dynamischen Pfaden. Der Migrationsordner ist statisch (`path.join(process.cwd(), "drizzle")`) und wird mitgetraced                                                                                   |
 
 Arbeitsregeln:
 
@@ -275,7 +275,7 @@ Arbeitsregeln:
 import { logger } from "@/lib/logger";
 const log = logger.child({ scope: "food-search" });
 log.info("external lookup", { provider: "off", q, ms });
-log.error("provider failed", { err });           // Error wird inkl. code/cause/stack serialisiert
+log.error("provider failed", { err }); // Error wird inkl. code/cause/stack serialisiert
 ```
 
 - Prod: eine JSON-Zeile pro Eintrag (`{"time","level","msg","scope",…}`). Dev: `12:00:01.123 INFO  [scope] msg k=v`.
@@ -287,19 +287,19 @@ log.error("provider failed", { err });           // Error wird inkl. code/cause/
 
 ## 10. Formatierung: `@/lib/format`
 
-| Funktion | Beispiel |
-|---|---|
-| `formatNumber(n, { maxFractionDigits, minFractionDigits, signed })` | `1620` → `1.620` |
-| `formatKcal(n)` / `formatSignedKcal(n)` | `1.620 kcal` / `−400 kcal`, `+250 kcal` |
-| `formatGrams(n)` | `142 g`, `2,5 g` (eine Nachkommastelle unter 10) |
-| `formatMg(n)` | `0,25 mg`, `2,5 mg`, `140 mg` |
-| `formatMl(n)` / `formatLiters(ml)` | `1.500 ml` / `1,5 l` |
-| `formatWeightKg(n, { signed })` | `82,4 kg`, `82,0 kg`, `−0,4 kg` |
-| `formatPercent(ratio)` | `0.25` → `25 %` (**Ratio**, nicht Prozentwert) |
-| `formatRelativeDay(iso, today)` | `Heute`, `Gestern`, `Morgen`, `Mo., 22. Sep.` (+ Jahr, falls anders) |
-| `formatDateLong(iso, { weekday })` | `Dienstag, 22. September 2026` |
-| `formatDateShort(iso, { withYear })` / `formatWeekdayShort(iso)` | `22. Sep.` / `Di.` |
-| `parseDecimalInput(str)` | `"1,5"` → `1.5`, `"1.250,5"` → `1250.5`, ungültig → `null` |
+| Funktion                                                            | Beispiel                                                             |
+| ------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `formatNumber(n, { maxFractionDigits, minFractionDigits, signed })` | `1620` → `1.620`                                                     |
+| `formatKcal(n)` / `formatSignedKcal(n)`                             | `1.620 kcal` / `−400 kcal`, `+250 kcal`                              |
+| `formatGrams(n)`                                                    | `142 g`, `2,5 g` (eine Nachkommastelle unter 10)                     |
+| `formatMg(n)`                                                       | `0,25 mg`, `2,5 mg`, `140 mg`                                        |
+| `formatMl(n)` / `formatLiters(ml)`                                  | `1.500 ml` / `1,5 l`                                                 |
+| `formatWeightKg(n, { signed })`                                     | `82,4 kg`, `82,0 kg`, `−0,4 kg`                                      |
+| `formatPercent(ratio)`                                              | `0.25` → `25 %` (**Ratio**, nicht Prozentwert)                       |
+| `formatRelativeDay(iso, today)`                                     | `Heute`, `Gestern`, `Morgen`, `Mo., 22. Sep.` (+ Jahr, falls anders) |
+| `formatDateLong(iso, { weekday })`                                  | `Dienstag, 22. September 2026`                                       |
+| `formatDateShort(iso, { withYear })` / `formatWeekdayShort(iso)`    | `22. Sep.` / `Di.`                                                   |
+| `parseDecimalInput(str)`                                            | `"1,5"` → `1.5`, `"1.250,5"` → `1250.5`, ungültig → `null`           |
 
 - Zahl und Einheit sind mit **geschütztem Leerzeichen** (`NBSP`, U+00A0) verbunden, Minus ist U+2212.
   In Unit-Tests `NBSP`/`MINUS` importieren. Testing Library und Playwright normalisieren Whitespace ohnehin.
@@ -312,19 +312,19 @@ log.error("provider failed", { err });           // Error wird inkl. code/cause/
 
 ## 11. Performance-Budgets
 
-| Metrik | Budget | Messung |
-|---|---|---|
-| TTFB dynamische Seite (lokal, warm) | < 200 ms | `next start`, `curl -w "%{time_starttransfer}"` |
-| LCP mobil (Moto G Power, 4G) | < 2,5 s | Lighthouse |
-| INP | < 200 ms | Lighthouse / Web Vitals |
-| CLS | < 0,1 | Skeletons mit fixen Höhen |
-| Lokale Food-Suche p95 (Server, lokal) | **< 150 ms** | Log `ms` im Route Handler, Test mit Seed-Daten |
-| Barcode lokal (Cache-Hit) | < 50 ms | |
-| Externer Lookup (OFF/USDA) | Timeout 3-5 s, nie blockierend für lokale Treffer | |
-| Server Action „Eintrag loggen“ inkl. Revalidate | < 300 ms | |
-| Tagesaggregat-Query | < 5 ms | `EXPLAIN ANALYZE`, Index `(user_id, date)` |
-| Client-JS pro Route (gzip) | < 180 KB First Load | `next build` Ausgabe |
-| DB-Kaltstart PGlite (inkl. Migrationen) | < 1,5 s (einmalig pro Prozess) | `pglite ready ms=` im Log |
+| Metrik                                          | Budget                                            | Messung                                         |
+| ----------------------------------------------- | ------------------------------------------------- | ----------------------------------------------- |
+| TTFB dynamische Seite (lokal, warm)             | < 200 ms                                          | `next start`, `curl -w "%{time_starttransfer}"` |
+| LCP mobil (Moto G Power, 4G)                    | < 2,5 s                                           | Lighthouse                                      |
+| INP                                             | < 200 ms                                          | Lighthouse / Web Vitals                         |
+| CLS                                             | < 0,1                                             | Skeletons mit fixen Höhen                       |
+| Lokale Food-Suche p95 (Server, lokal)           | **< 150 ms**                                      | Log `ms` im Route Handler, Test mit Seed-Daten  |
+| Barcode lokal (Cache-Hit)                       | < 50 ms                                           |                                                 |
+| Externer Lookup (OFF/USDA)                      | Timeout 3-5 s, nie blockierend für lokale Treffer |                                                 |
+| Server Action „Eintrag loggen“ inkl. Revalidate | < 300 ms                                          |                                                 |
+| Tagesaggregat-Query                             | < 5 ms                                            | `EXPLAIN ANALYZE`, Index `(user_id, date)`      |
+| Client-JS pro Route (gzip)                      | < 180 KB First Load                               | `next build` Ausgabe                            |
+| DB-Kaltstart PGlite (inkl. Migrationen)         | < 1,5 s (einmalig pro Prozess)                    | `pglite ready ms=` im Log                       |
 
 Richtlinien: Server Components als Default und `"use client"` so tief wie möglich. Recharts und der Scanner
 laden per `next/dynamic` nach. Queries mit `Promise.all` parallel, N+1 vermeiden (Relationen/Joins), Listen paginieren.
@@ -333,15 +333,15 @@ laden per `next/dynamic` nach. Queries mit `Promise.all` parallel, N+1 vermeiden
 
 ## 12. Teststrategie
 
-| Ebene | Werkzeug | Ort | Was |
-|---|---|---|---|
-| Domain-Unit | Vitest (node) | `src/domain/**/*.test.ts` | Reine Logik, Randfälle, table-driven (`it.each`), hohe Abdeckung |
-| Lib-Unit | Vitest | `src/lib/*.test.ts` | Formatierung, Result-Mapping, Env |
-| Service-Integration | Vitest + `createTestDb()` (In-Memory-PGlite, ~1 s) | `src/server/services/**/*.test.ts` | Echte SQL inkl. `pg_trgm`/`unaccent`; `createTestUser(db)` pro Szenario → isoliert ohne Truncate |
-| Actions | Vitest | neben der Action | Nur, wenn Logik über „parse → service → revalidate“ hinausgeht. `vi.mock("next/cache")` und `vi.mock("@/server/auth/context")` |
-| Komponenten | Vitest + Testing Library (`// @vitest-environment jsdom`) | neben der Komponente | Verhalten und a11y-Rollen (`getByRole`), keine Snapshots |
-| Hooks | `renderHook` (jsdom) | `src/lib/use-action.test.tsx` als Vorlage | |
-| E2E | Playwright | `e2e/**` | Kritische Flows: Signup → Onboarding → Loggen → Tagebuch; mobil 375 px |
+| Ebene               | Werkzeug                                                  | Ort                                       | Was                                                                                                                            |
+| ------------------- | --------------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Domain-Unit         | Vitest (node)                                             | `src/domain/**/*.test.ts`                 | Reine Logik, Randfälle, table-driven (`it.each`), hohe Abdeckung                                                               |
+| Lib-Unit            | Vitest                                                    | `src/lib/*.test.ts`                       | Formatierung, Result-Mapping, Env                                                                                              |
+| Service-Integration | Vitest + `createTestDb()` (In-Memory-PGlite, ~1 s)        | `src/server/services/**/*.test.ts`        | Echte SQL inkl. `pg_trgm`/`unaccent`; `createTestUser(db)` pro Szenario → isoliert ohne Truncate                               |
+| Actions             | Vitest                                                    | neben der Action                          | Nur, wenn Logik über „parse → service → revalidate“ hinausgeht. `vi.mock("next/cache")` und `vi.mock("@/server/auth/context")` |
+| Komponenten         | Vitest + Testing Library (`// @vitest-environment jsdom`) | neben der Komponente                      | Verhalten und a11y-Rollen (`getByRole`), keine Snapshots                                                                       |
+| Hooks               | `renderHook` (jsdom)                                      | `src/lib/use-action.test.tsx` als Vorlage |                                                                                                                                |
+| E2E                 | Playwright                                                | `e2e/**`                                  | Kritische Flows: Signup → Onboarding → Loggen → Tagebuch; mobil 375 px                                                         |
 
 Regeln: `createTestDb()` einmal pro Datei in `beforeAll`. Keine Netzwerkaufrufe in Tests (Provider mit
 Fixtures/`vi.fn()`). Keine Zeitabhängigkeit, `today` wird übergeben. Jeder Bugfix bekommt einen Regressionstest.
@@ -414,12 +414,12 @@ import { RenameMealSchema } from "./schemas";
 
 export async function renameMealAction(input: unknown): Promise<ActionResult<{ id: string }>> {
   return runAction(async () => {
-    const data = RenameMealSchema.parse(input);      // → VALIDATION + fieldErrors
-    const ctx = await getServiceContext();           // ausgeloggt → redirect("/login") (propagiert)
-    const meal = await renameMeal(ctx, data);        // AppError → code + deutsche Meldung
+    const data = RenameMealSchema.parse(input); // → VALIDATION + fieldErrors
+    const ctx = await getServiceContext(); // ausgeloggt → redirect("/login") (propagiert)
+    const meal = await renameMeal(ctx, data); // AppError → code + deutsche Meldung
     revalidatePath("/settings/meals");
     revalidatePath("/today");
-    revalidatePath("/diary", "layout");              // alle Tagebuch-Tage zeigen den neuen Namen
+    revalidatePath("/diary", "layout"); // alle Tagebuch-Tage zeigen den neuen Namen
     return { id: meal.id };
   });
 }
@@ -440,16 +440,29 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 export function RenameMealForm({ mealId, name }: { mealId: string; name: string }) {
-  const form = useForm<RenameMealInput>({ resolver: zodResolver(RenameMealSchema), defaultValues: { mealId, name } });
+  const form = useForm<RenameMealInput>({
+    resolver: zodResolver(RenameMealSchema),
+    defaultValues: { mealId, name },
+  });
   const { execute, isPending, fieldErrors } = useAction(renameMealAction, { successMessage: "Gespeichert" });
   const nameError = form.formState.errors.name?.message ?? fieldErrors.name?.[0];
 
   return (
     <form onSubmit={form.handleSubmit((values) => execute(values))} className="flex flex-col gap-3">
-      <label htmlFor="meal-name" className="text-sm font-medium">Name</label>
-      <Input id="meal-name" {...form.register("name")} aria-invalid={!!nameError}
-             aria-describedby={nameError ? "meal-name-error" : undefined} />
-      {nameError && <p id="meal-name-error" className="text-sm text-destructive">{nameError}</p>}
+      <label htmlFor="meal-name" className="text-sm font-medium">
+        Name
+      </label>
+      <Input
+        id="meal-name"
+        {...form.register("name")}
+        aria-invalid={!!nameError}
+        aria-describedby={nameError ? "meal-name-error" : undefined}
+      />
+      {nameError && (
+        <p id="meal-name-error" className="text-sm text-destructive">
+          {nameError}
+        </p>
+      )}
       <Button type="submit" disabled={isPending} className="min-h-11">
         {isPending ? "Speichern …" : "Speichern"}
       </Button>
@@ -461,9 +474,15 @@ export function RenameMealForm({ mealId, name }: { mealId: string; name: string 
 Optimistisch (z. B. Loggen/Löschen in Listen):
 
 ```tsx
-const [optimisticEntries, removeOptimistic] = useOptimistic(entries, (list, id: string) => list.filter((e) => e.id !== id));
+const [optimisticEntries, removeOptimistic] = useOptimistic(entries, (list, id: string) =>
+  list.filter((e) => e.id !== id),
+);
 const { execute } = useAction(deleteEntryAction);
-const onDelete = (id: string) => startTransition(async () => { removeOptimistic(id); await execute({ id }); });
+const onDelete = (id: string) =>
+  startTransition(async () => {
+    removeOptimistic(id);
+    await execute({ id });
+  });
 // Bei Fehler rendert React wieder die Server-Liste (Rollback), useAction zeigt den Toast.
 ```
 
@@ -498,7 +517,9 @@ describe("renameMeal", () => {
   it("cannot touch another user's meal", async () => {
     const alice = await createTestUser(db);
     const bob = await createTestUser(db);
-    await expect(renameMeal(bob, { mealId: alice.mealIds.lunch, name: "Hack" })).rejects.toBeInstanceOf(AppError);
+    await expect(renameMeal(bob, { mealId: alice.mealIds.lunch, name: "Hack" })).rejects.toBeInstanceOf(
+      AppError,
+    );
   });
 });
 ```
@@ -510,7 +531,10 @@ import { z } from "zod";
 import { toErrorResponse } from "@/lib/result";
 import { getServiceContext } from "@/server/auth/context";
 
-const Query = z.object({ q: z.string().trim().min(1).max(100), limit: z.coerce.number().int().min(1).max(50).default(20) });
+const Query = z.object({
+  q: z.string().trim().min(1).max(100),
+  limit: z.coerce.number().int().min(1).max(50).default(20),
+});
 
 export async function GET(request: Request) {
   try {

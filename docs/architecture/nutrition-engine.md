@@ -2,9 +2,9 @@
 
 Zwei Schichten:
 
-| Schicht | Ort | Inhalt |
-|---|---|---|
-| Domain (rein, ohne DB/Next) | `src/domain/nutrition/*` | Skalierung, Summen, Ziele/Rest/Status, Anzeige-Rundung |
+| Schicht                                             | Ort                               | Inhalt                                                                            |
+| --------------------------------------------------- | --------------------------------- | --------------------------------------------------------------------------------- |
+| Domain (rein, ohne DB/Next)                         | `src/domain/nutrition/*`          | Skalierung, Summen, Ziele/Rest/Status, Anzeige-Rundung                            |
 | Services (`fn(ctx, …)`, nach `ctx.userId` gescoped) | `src/server/services/nutrition/*` | Tagesziele + `daily_nutrition`-Snapshot, Tageszusammenfassung, Zeitraum-Aggregate |
 
 Import: `@/domain/nutrition` bzw. `@/server/services/nutrition` (Barrels).
@@ -44,13 +44,13 @@ Import: `@/domain/nutrition` bzw. `@/server/services/nutrition` (Barrels).
 
 `STATUS_THRESHOLDS = { near: 0.9, reached: 1, over: 1.05 }` (Verhältnis verbraucht / Ziel):
 
-| Status | Bedingung | UI |
-|---|---|---|
-| `none` | verbraucht ≤ 0 | – |
-| `under` | r < 0,90 | |
-| `near` | 0,90 ≤ r < 1,00 | „Fast geschafft“ |
-| `reached` | 1,00 ≤ r ≤ 1,05 | „Ziel erreicht“ (5 % Toleranz) |
-| `over` | r > 1,05 | „über Ziel“ (Token `over`, nie Alarm) |
+| Status    | Bedingung       | UI                                    |
+| --------- | --------------- | ------------------------------------- |
+| `none`    | verbraucht ≤ 0  | –                                     |
+| `under`   | r < 0,90        |                                       |
+| `near`    | 0,90 ≤ r < 1,00 | „Fast geschafft“                      |
+| `reached` | 1,00 ≤ r ≤ 1,05 | „Ziel erreicht“ (5 % Toleranz)        |
+| `over`    | r > 1,05        | „über Ziel“ (Token `over`, nie Alarm) |
 
 - **kcal, Kohlenhydrate, Fett:** > 105 % → `over`. kcal wird gegen das Budget (inkl. Aktivität) gemessen.
 - **Protein, Ballaststoffe** (`exceedIsNeutral`): Überschreiten ist neutral/positiv → bleibt `reached`.
@@ -61,12 +61,12 @@ Import: `@/domain/nutrition` bzw. `@/server/services/nutrition` (Barrels).
 
 „Heute“ = `todayInTimezone(ctx.timezone)`.
 
-| Tag | Quelle der Ziele |
-|---|---|
-| **Vergangen** (< heute) mit Snapshot-Zeile | **eingefroren**: Werte der Zeile. Zieländerungen ändern sie nie. |
-| Vergangen ohne Zeile | live aufgelöst (beste verfügbare Information); `ensureDailyNutrition` friert sie ein |
-| **Heute/Zukunft** | **live**: explizit gewähltes Profil (`profile_overridden` und Profil existiert noch), sonst `resolveGoalProfileForDate` (Wochentag → Standard) |
-| Kein Profil auflösbar | Snapshot als letzter Fallback, sonst `null` (Onboarding nicht fertig) |
+| Tag                                        | Quelle der Ziele                                                                                                                               |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Vergangen** (< heute) mit Snapshot-Zeile | **eingefroren**: Werte der Zeile. Zieländerungen ändern sie nie.                                                                               |
+| Vergangen ohne Zeile                       | live aufgelöst (beste verfügbare Information); `ensureDailyNutrition` friert sie ein                                                           |
+| **Heute/Zukunft**                          | **live**: explizit gewähltes Profil (`profile_overridden` und Profil existiert noch), sonst `resolveGoalProfileForDate` (Wochentag → Standard) |
+| Kein Profil auflösbar                      | Snapshot als letzter Fallback, sonst `null` (Onboarding nicht fertig)                                                                          |
 
 Wer schreibt die Zeile?
 
@@ -163,6 +163,7 @@ interface DailyTotalsRow { date: IsoDate; totals: NutrientTotals; entryCount: nu
 ```
 
 `getDaySummary`:
+
 - Mahlzeiten: alle nicht archivierten Slots in `sortOrder`, danach archivierte Slots **nur**, wenn sie an
   diesem Tag Einträge haben.
 - Einträge je Slot nach `sortOrder`, dann `loggedAt`.

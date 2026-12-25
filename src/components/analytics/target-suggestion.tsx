@@ -2,7 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { acceptSuggestedTargetAction, undoSuggestedTargetAction } from "@/app/(app)/progress/expenditure-actions";
+import {
+  acceptSuggestedTargetAction,
+  undoSuggestedTargetAction,
+} from "@/app/(app)/progress/expenditure-actions";
 import { Button } from "@/components/ui/button";
 import { textLink } from "@/components/ui/tokens";
 import type { TargetSuggestion } from "@/domain/energy-balance";
@@ -10,7 +13,10 @@ import { formatKcal, formatNumber } from "@/lib/format";
 import { useAction } from "@/lib/use-action";
 import type { AcceptedTarget } from "@/server/services/energy-balance";
 
-const BLOCKERS: Record<Exclude<TargetSuggestion, { status: "available" }>["reason"], { text: string; link?: [string, string] }> = {
+const BLOCKERS: Record<
+  Exclude<TargetSuggestion, { status: "available" }>["reason"],
+  { text: string; link?: [string, string] }
+> = {
   no_estimate: { text: "Sobald es eine Schätzung gibt, prüft Menta, ob dein Tagesziel dazu passt." },
   profile_incomplete: {
     text: "Für einen Vorschlag fehlen Angaben zu deinem Körper.",
@@ -55,10 +61,16 @@ export function TargetSuggestionPanel({ suggestion, notes }: TargetSuggestionPan
     return (
       <div role="status" className="flex flex-col gap-3">
         <p className="text-body">
-          Dein Tagesziel ist jetzt <span className="tabular font-semibold">{formatKcal(accepted.targetKcal)}</span>. Vorher
-          waren es {formatKcal(accepted.previous.targetKcal)}. Vergangene Tage bleiben unverändert.
+          Dein Tagesziel ist jetzt{" "}
+          <span className="font-semibold tabular">{formatKcal(accepted.targetKcal)}</span>. Vorher waren es{" "}
+          {formatKcal(accepted.previous.targetKcal)}. Vergangene Tage bleiben unverändert.
         </p>
-        <Button variant="secondary" className="self-start" loading={undo.isPending} onClick={() => void undo.execute(accepted)}>
+        <Button
+          variant="secondary"
+          className="self-start"
+          loading={undo.isPending}
+          onClick={() => void undo.execute(accepted)}
+        >
           Rückgängig
         </Button>
         <Link href="/settings/goals" className={textLink}>

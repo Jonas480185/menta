@@ -4,15 +4,15 @@ Code: `src/domain/macros/**` (reine Logik, Client + Server nutzbar) und
 `src/server/services/goals/**` (Service-Schicht, DB). Schema: `goal_profiles`, `daily_nutrition`
 in `src/server/db/schema/goals.ts`.
 
-| Modul                           | Inhalt                                                                                           |
-| ------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `domain/macros/math.ts`         | kcal ↔ g ↔ %, Rundungsstrategie, Konsistenzprüfung, Warnungen                                    |
-| `domain/macros/recommend.ts`    | Auto-Modus: Protein-/Fett-Empfehlung, Bezugsgewicht                                              |
+| Modul                           | Inhalt                                                                                          |
+| ------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `domain/macros/math.ts`         | kcal ↔ g ↔ %, Rundungsstrategie, Konsistenzprüfung, Warnungen                                   |
+| `domain/macros/recommend.ts`    | Auto-Modus: Protein-/Fett-Empfehlung, Bezugsgewicht                                             |
 | `domain/macros/targets.ts`      | `computeMacroTargets(spec)`: ein Einstieg für alle drei Modi (auch für Live-Vorschau im Client) |
-| `domain/macros/presets.ts`      | Prozent-Presets (Ausgewogen, Proteinreich, Low Carb, Ausdauer, Keto)                             |
-| `domain/macros/day-profiles.ts` | Profilarten + `deriveDayProfile` (Trainingstag, Ruhetag, …)                                      |
-| `domain/macros/schedule.ts`     | Wochentagsplan, Konfliktprüfung, `pickDayProfile` (Auflösungsreihenfolge)                        |
-| `server/services/goals/*`       | Profile lesen/schreiben, `resolveGoalProfileForDate`, Zod-Schemas                                |
+| `domain/macros/presets.ts`      | Prozent-Presets (Ausgewogen, Proteinreich, Low Carb, Ausdauer, Keto)                            |
+| `domain/macros/day-profiles.ts` | Profilarten + `deriveDayProfile` (Trainingstag, Ruhetag, …)                                     |
+| `domain/macros/schedule.ts`     | Wochentagsplan, Konfliktprüfung, `pickDayProfile` (Auflösungsreihenfolge)                       |
+| `server/services/goals/*`       | Profile lesen/schreiben, `resolveGoalProfileForDate`, Zod-Schemas                               |
 
 ---
 

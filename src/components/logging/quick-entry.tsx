@@ -130,9 +130,10 @@ export function QuickEntry({
   const loggable = matched.filter((l) => lineProblem(l) === null);
   const toCheck = matched.length - loggable.length;
   const total = loggable.reduce((sum, line) => sum + lineKcal(line), 0);
-  const leftOut = [unmatched > 0 && `${unmatched} ohne Treffer`, toCheck > 0 && `${toCheck} zu prüfen`].filter(
-    Boolean,
-  );
+  const leftOut = [
+    unmatched > 0 && `${unmatched} ohne Treffer`,
+    toCheck > 0 && `${toCheck} zu prüfen`,
+  ].filter(Boolean);
 
   if (resolving) {
     const count = Math.max(parseQuickEntry(text).phrases.length, 1);
@@ -182,7 +183,7 @@ export function QuickEntry({
           </p>
         )}
         {error && (
-          <p role="alert" className="text-destructive text-body-sm">
+          <p role="alert" className="text-body-sm text-destructive">
             {error}
           </p>
         )}

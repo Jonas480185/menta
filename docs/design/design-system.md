@@ -25,17 +25,17 @@ Token names are a contract: add, do not rename. Components use semantic utilitie
 
 **Type** (Inter for everything; Nunito only for `h1` / `text-title`)
 
-| Utility | Size | Use |
-|---|---|---|
-| `text-hero`, `lg:text-hero-lg` | 60 / 80 | the one number of a screen |
-| `text-display` | 40 to 48 | big number on a detail view |
-| `text-title` | 28 (36 on desktop page headers) | page title |
-| `text-stat`, `text-stat-sm` | 32 / 20 | KPI numbers |
-| `text-heading` | 18 | section heading |
-| `text-headline` | 16 semibold | row title |
-| `text-body`, `text-body-sm` | 16 / 14 | text |
-| `text-caption` | 12 | units, axis labels, field context |
-| `text-overline` | 13 semibold | quiet group label, sentence case |
+| Utility                        | Size                            | Use                               |
+| ------------------------------ | ------------------------------- | --------------------------------- |
+| `text-hero`, `lg:text-hero-lg` | 60 / 80                         | the one number of a screen        |
+| `text-display`                 | 40 to 48                        | big number on a detail view       |
+| `text-title`                   | 28 (36 on desktop page headers) | page title                        |
+| `text-stat`, `text-stat-sm`    | 32 / 20                         | KPI numbers                       |
+| `text-heading`                 | 18                              | section heading                   |
+| `text-headline`                | 16 semibold                     | row title                         |
+| `text-body`, `text-body-sm`    | 16 / 14                         | text                              |
+| `text-caption`                 | 12                              | units, axis labels, field context |
+| `text-overline`                | 13 semibold                     | quiet group label, sentence case  |
 
 Numbers that change or are compared get `tabular` (or `numeric` for big ones). Custom sizes must be
 registered in `src/lib/utils.ts`, otherwise `cn()` drops them next to a text colour.
@@ -55,17 +55,17 @@ meters), `band-mark` (target line), `protein-deep` / `carbs-deep` / `fat-deep` (
 
 ## Primitives (`src/components/ui`)
 
-| Component | Notes |
-|---|---|
-| `Button` | `primary` once per view. `soft` / `secondary` are neutral surfaces (soft has a mint label). |
-| `PageHeader` | Title, then `eyebrow` as a context line below it, optional `back`, `actions`. |
-| `Section` | Heading row plus content on the page surface. Separate sections with `gap-section`. |
-| `ListGroup` | `variant="plain"` for content lists (between hairlines), `card` for settings groups. |
-| `ListItemIcon` | Bare icon, muted unless a data tone means something. No tinted wells. |
-| `Stat` | Label and number without a box. Prefer it over `StatTile`. |
-| `SegmentedControl` | Neutral; 2 to 5 short options. |
-| `Input`, `Select`, `NumberInput` | 44 px, `rounded-control`; `inset` variant for search. |
-| `EmptyState` | Plain icon or Milo, one sentence, one action. |
+| Component                        | Notes                                                                                       |
+| -------------------------------- | ------------------------------------------------------------------------------------------- |
+| `Button`                         | `primary` once per view. `soft` / `secondary` are neutral surfaces (soft has a mint label). |
+| `PageHeader`                     | Title, then `eyebrow` as a context line below it, optional `back`, `actions`.               |
+| `Section`                        | Heading row plus content on the page surface. Separate sections with `gap-section`.         |
+| `ListGroup`                      | `variant="plain"` for content lists (between hairlines), `card` for settings groups.        |
+| `ListItemIcon`                   | Bare icon, muted unless a data tone means something. No tinted wells.                       |
+| `Stat`                           | Label and number without a box. Prefer it over `StatTile`.                                  |
+| `SegmentedControl`               | Neutral; 2 to 5 short options.                                                              |
+| `Input`, `Select`, `NumberInput` | 44 px, `rounded-control`; `inset` variant for search.                                       |
+| `EmptyState`                     | Plain icon or Milo, one sentence, one action.                                               |
 
 ## Tagesband (`src/components/day-band`, `src/domain/day-band`)
 

@@ -3,10 +3,7 @@
  * Single keys without modifiers (like Gmail/Linear), ignored while typing in a field.
  */
 
-export type ShortcutAction =
-  | { type: "navigate"; href: string }
-  | { type: "search" }
-  | { type: "help" };
+export type ShortcutAction = { type: "navigate"; href: string } | { type: "search" } | { type: "help" };
 
 export interface ShortcutDef {
   keys: readonly string[];

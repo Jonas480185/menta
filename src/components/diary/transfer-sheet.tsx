@@ -51,7 +51,9 @@ function TransferForm({
   const id = useId();
   const [date, setDate] = useState<string>(initial.date);
   // An archived meal cannot receive entries, so fall back to the first one that can.
-  const [mealId, setMealId] = useState(meals.some((m) => m.id === initial.mealId) ? initial.mealId : (meals[0]?.id ?? ""));
+  const [mealId, setMealId] = useState(
+    meals.some((m) => m.id === initial.mealId) ? initial.mealId : (meals[0]?.id ?? ""),
+  );
   const valid = isIsoDate(date) && mealId !== "";
   const unchanged = date === initial.date && mealId === initial.mealId;
   const quick = [

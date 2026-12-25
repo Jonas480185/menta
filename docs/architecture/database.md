@@ -48,37 +48,37 @@ erDiagram
 
 ## 2. Tables: rationale
 
-| Spec entity | Table | Key decisions |
-|---|---|---|
-| User | `user`, `session`, `account`, `verification` | better-auth shape, text ids. Everything user-owned cascades from `user.id`. |
-| UserProfile | `user_profiles` (PK = user_id) | 1:1, body data + preferences. Current weight is **not** stored here: it's the latest `weight_entries` row. |
-| NutritionGoal | `goal_profiles` | Day profiles (`kind`: default/training/rest/high_carb/low_carb/refeed/custom). `weekdays smallint[]` (ISO 1-7) schedules a profile automatically. Exactly one active default per user (partial unique index). Archive via `archived_at` instead of deleting. |
-| DailyNutrition | `daily_nutrition` (PK user_id+date) | Per-date **target snapshot** + optional per-date override (`goal_profile_id`, `profile_overridden`). No consumed totals (see §3). |
-| Food / FoodNutrients | `foods` | One table for every food: database foods (`usda`/`off`/`curated`, `owner_user_id` null), user foods (`source='user'`) and recipe foods (`source='recipe'`). Nutrients are columns per 100 g/ml + `micronutrients jsonb` for the long tail. |
-| FoodBrand | `food_brands` + denormalized `foods.brand_name/brand_normalized` | Brand rows for dedup/filters; the denormalized copy keeps search a single-table query. |
-| FoodServing | `food_servings` | `grams` = base units (g or ml) of one serving. Every food has a 100 g/ml serving. |
-| UserFood | `foods` with `source='user'`, `visibility='private'`, owner | Same code paths as any food (search, favorites, logging). |
-| Recipe / RecipeIngredient | `recipes`, `recipe_ingredients` | Each recipe owns a private `foods` row (`recipes.food_id`, unique) so a recipe is searchable/loggable like a food. |
-| Meal | `meals` | User-configurable slots; archived, not deleted. |
-| MealEntry | `meal_entries` | Nutrient **snapshot** at log time (see §3). `food_id`/`serving_id`/`recipe_id` are soft links (set null). |
-| FavoriteFood | `favorite_foods` (PK user+food) | |
-| RecentFood | `food_usage` (PK user+food) | Recent (`last_used_at`), frequent (`use_count`) and the last portion/meal for one-tap re-logging. Upserted on every log. |
-| WeightEntry | `weight_entries` | Unique per user+date. |
-| Activity | `activities` | `source` + `external_id` (unique per user) for idempotent wearable sync. |
-| WaterEntry | `water_entries` | Many per day, summed on read. |
-| – | `user_achievements`, `mascot_interactions`, `external_lookup_cache` | Gamification, Milo message history, provider cache (§7 ARCHITECTURE). |
+| Spec entity               | Table                                                               | Key decisions                                                                                                                                                                                                                                                |
+| ------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| User                      | `user`, `session`, `account`, `verification`                        | better-auth shape, text ids. Everything user-owned cascades from `user.id`.                                                                                                                                                                                  |
+| UserProfile               | `user_profiles` (PK = user_id)                                      | 1:1, body data + preferences. Current weight is **not** stored here: it's the latest `weight_entries` row.                                                                                                                                                   |
+| NutritionGoal             | `goal_profiles`                                                     | Day profiles (`kind`: default/training/rest/high_carb/low_carb/refeed/custom). `weekdays smallint[]` (ISO 1-7) schedules a profile automatically. Exactly one active default per user (partial unique index). Archive via `archived_at` instead of deleting. |
+| DailyNutrition            | `daily_nutrition` (PK user_id+date)                                 | Per-date **target snapshot** + optional per-date override (`goal_profile_id`, `profile_overridden`). No consumed totals (see §3).                                                                                                                            |
+| Food / FoodNutrients      | `foods`                                                             | One table for every food: database foods (`usda`/`off`/`curated`, `owner_user_id` null), user foods (`source='user'`) and recipe foods (`source='recipe'`). Nutrients are columns per 100 g/ml + `micronutrients jsonb` for the long tail.                   |
+| FoodBrand                 | `food_brands` + denormalized `foods.brand_name/brand_normalized`    | Brand rows for dedup/filters; the denormalized copy keeps search a single-table query.                                                                                                                                                                       |
+| FoodServing               | `food_servings`                                                     | `grams` = base units (g or ml) of one serving. Every food has a 100 g/ml serving.                                                                                                                                                                            |
+| UserFood                  | `foods` with `source='user'`, `visibility='private'`, owner         | Same code paths as any food (search, favorites, logging).                                                                                                                                                                                                    |
+| Recipe / RecipeIngredient | `recipes`, `recipe_ingredients`                                     | Each recipe owns a private `foods` row (`recipes.food_id`, unique) so a recipe is searchable/loggable like a food.                                                                                                                                           |
+| Meal                      | `meals`                                                             | User-configurable slots; archived, not deleted.                                                                                                                                                                                                              |
+| MealEntry                 | `meal_entries`                                                      | Nutrient **snapshot** at log time (see §3). `food_id`/`serving_id`/`recipe_id` are soft links (set null).                                                                                                                                                    |
+| FavoriteFood              | `favorite_foods` (PK user+food)                                     |                                                                                                                                                                                                                                                              |
+| RecentFood                | `food_usage` (PK user+food)                                         | Recent (`last_used_at`), frequent (`use_count`) and the last portion/meal for one-tap re-logging. Upserted on every log.                                                                                                                                     |
+| WeightEntry               | `weight_entries`                                                    | Unique per user+date.                                                                                                                                                                                                                                        |
+| Activity                  | `activities`                                                        | `source` + `external_id` (unique per user) for idempotent wearable sync.                                                                                                                                                                                     |
+| WaterEntry                | `water_entries`                                                     | Many per day, summed on read.                                                                                                                                                                                                                                |
+| –                         | `user_achievements`, `mascot_interactions`, `external_lookup_cache` | Gamification, Milo message history, provider cache (§7 ARCHITECTURE).                                                                                                                                                                                        |
 
 ## 3. Snapshot vs. computed
 
-| Data | Decision | Why |
-|---|---|---|
-| Entry nutrients (`meal_entries.kcal…`) | **Snapshot** at log time, recomputed only when the entry itself changes | Provider foods get refreshed and user foods edited: a past diary must never silently change. Also makes day totals a single-table `SUM`. |
-| Entry display data (`food_name`, `brand_name`, `serving_label`, `serving_grams`) | **Snapshot** | The entry stays readable after the food is deleted (FK → set null). |
-| Daily consumed totals | **Computed** on read: `SUM(...) FROM meal_entries WHERE user_id=? AND date=?` (index `meal_entries_user_date_idx`) | Nothing to invalidate; < 5 ms even for heavy users. Ranges (analytics) use the same index with `date BETWEEN`. |
-| Daily targets | **Frozen** in `daily_nutrition` | Changing goals must not rewrite past adherence. Today/future rows are refreshed from the resolved profile, past rows are kept. If the referenced profile is deleted, `goal_profile_id` becomes null and the frozen targets stay. |
-| Recipe nutrients per 100 g | **Stored** on the recipe's `foods` row, recomputed by the Recipes service on ingredient change | Search/logging treat recipes like foods. |
-| Streaks, trends, current weight | **Computed** | Cheap with the `(user_id, date)` indexes. |
-| Popularity (`foods.popularity`) | **Stored** counter (upstream scans + our log counts) | Needed inside the search index path. |
+| Data                                                                             | Decision                                                                                                           | Why                                                                                                                                                                                                                              |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Entry nutrients (`meal_entries.kcal…`)                                           | **Snapshot** at log time, recomputed only when the entry itself changes                                            | Provider foods get refreshed and user foods edited: a past diary must never silently change. Also makes day totals a single-table `SUM`.                                                                                         |
+| Entry display data (`food_name`, `brand_name`, `serving_label`, `serving_grams`) | **Snapshot**                                                                                                       | The entry stays readable after the food is deleted (FK → set null).                                                                                                                                                              |
+| Daily consumed totals                                                            | **Computed** on read: `SUM(...) FROM meal_entries WHERE user_id=? AND date=?` (index `meal_entries_user_date_idx`) | Nothing to invalidate; < 5 ms even for heavy users. Ranges (analytics) use the same index with `date BETWEEN`.                                                                                                                   |
+| Daily targets                                                                    | **Frozen** in `daily_nutrition`                                                                                    | Changing goals must not rewrite past adherence. Today/future rows are refreshed from the resolved profile, past rows are kept. If the referenced profile is deleted, `goal_profile_id` becomes null and the frozen targets stay. |
+| Recipe nutrients per 100 g                                                       | **Stored** on the recipe's `foods` row, recomputed by the Recipes service on ingredient change                     | Search/logging treat recipes like foods.                                                                                                                                                                                         |
+| Streaks, trends, current weight                                                  | **Computed**                                                                                                       | Cheap with the `(user_id, date)` indexes.                                                                                                                                                                                        |
+| Popularity (`foods.popularity`)                                                  | **Stored** counter (upstream scans + our log counts)                                                               | Needed inside the search index path.                                                                                                                                                                                             |
 
 ## 4. Units & conventions
 
@@ -95,13 +95,13 @@ erDiagram
 
 ### Delete behaviour
 
-| Deleting … | Effect |
-|---|---|
-| a user | Everything user-owned cascades (profile, goals, daily rows, meals, entries, own foods + recipes, favorites, usage, weight, water, activities, achievements, mascot log, sessions). Public foods are untouched. |
-| a meal slot with entries | **Rejected** (23503). Slots are archived (`is_archived`). |
-| a food | `meal_entries.food_id/serving_id` → null (snapshot kept); favorites, usage, servings cascade; `recipes.food_id` → null. **Rejected** if the food is an ingredient of any recipe: archive it (`is_archived`) instead. |
-| a serving | Entries/ingredients/usage keep working (`serving_id` → null, label + grams are snapshotted). |
-| a goal profile | `daily_nutrition.goal_profile_id` → null, frozen targets remain. Prefer archiving. |
+| Deleting …               | Effect                                                                                                                                                                                                               |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| a user                   | Everything user-owned cascades (profile, goals, daily rows, meals, entries, own foods + recipes, favorites, usage, weight, water, activities, achievements, mascot log, sessions). Public foods are untouched.       |
+| a meal slot with entries | **Rejected** (23503). Slots are archived (`is_archived`).                                                                                                                                                            |
+| a food                   | `meal_entries.food_id/serving_id` → null (snapshot kept); favorites, usage, servings cascade; `recipes.food_id` → null. **Rejected** if the food is an ingredient of any recipe: archive it (`is_archived`) instead. |
+| a serving                | Entries/ingredients/usage keep working (`serving_id` → null, label + grams are snapshotted).                                                                                                                         |
+| a goal profile           | `daily_nutrition.goal_profile_id` → null, frozen targets remain. Prefer archiving.                                                                                                                                   |
 
 The two "rejected" FKs (`recipe_ingredients.food_id`, `meal_entries (meal_id, user_id)`) are
 `NO ACTION DEFERRABLE INITIALLY DEFERRED` (custom migration `0002_deferred_fks.sql`). Reason: Postgres checks
@@ -115,23 +115,23 @@ slot of the **same user** (defence in depth on top of `ctx.userId` scoping).
 
 ### CHECK constraints (decisions)
 
-| Rule | Constraint |
-|---|---|
-| Food nutrients ≥ 0 (kcal, macros, fiber, sugar, sat. fat, salt, minerals) | `foods_nutrients_non_negative` |
-| Plausibility per 100 g: each macro ≤ 100 g, P+C+F ≤ 105 g (5 g rounding tolerance), kcal ≤ 1000. Per 100 ml the limits double (dense liquids: honey ≈ 115 g sugar/100 ml). | `foods_nutrients_plausible` |
-| Stricter checks (kcal vs. 4/4/9, sugar ≤ carbs, …) are **not** constraints, providers disagree on definitions (US carbs include fiber). The importer sets `data_quality`/`quality_flags` instead. |, |
-| User/recipe foods have an owner, database foods never do; private foods need an owner | `foods_owner_matches_source`, `foods_private_has_owner` |
-| Names not blank | `foods_name_not_blank`, `recipes_name_not_blank`, `goal_profiles_name_not_blank`, `meal_entries_food_name_not_blank`, `activities_name_not_blank` |
-| Serving `grams > 0`, `amount > 0` | `food_servings_*` |
-| Entry `quantity > 0`, `grams ≥ 0`, `serving_grams ≥ 0` (0 allowed for quick-add calories), nutrients ≥ 0 | `meal_entries_*` |
-| Weight 20-400 kg, body fat 0-100 % | `weight_entries_*`, `user_profiles_weight_range` |
-| Height 50-300 cm | `user_profiles_height_range` |
-| Water `amount_ml > 0` | `water_entries_amount_positive` |
-| Goal `calorie_target > 0`; macro grams ≥ 0 (a zero-carb profile is legitimate); percents 0-100; optional targets > 0; weekdays ⊆ {1..7}; an archived profile can't be default | `goal_profiles_*` |
-| Daily targets: kcal > 0, macros ≥ 0 | `daily_nutrition_*` |
-| Recipe servings > 0, total weight > 0; ingredient quantity/grams > 0 | `recipes_*`, `recipe_ingredients_*` |
-| Activity values ≥ 0 | `activities_values_non_negative` |
-| `meals.default_time` is `HH:MM` | `meals_default_time_format` |
+| Rule                                                                                                                                                                                              | Constraint                                                                                                                                        |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Food nutrients ≥ 0 (kcal, macros, fiber, sugar, sat. fat, salt, minerals)                                                                                                                         | `foods_nutrients_non_negative`                                                                                                                    |
+| Plausibility per 100 g: each macro ≤ 100 g, P+C+F ≤ 105 g (5 g rounding tolerance), kcal ≤ 1000. Per 100 ml the limits double (dense liquids: honey ≈ 115 g sugar/100 ml).                        | `foods_nutrients_plausible`                                                                                                                       |
+| Stricter checks (kcal vs. 4/4/9, sugar ≤ carbs, …) are **not** constraints, providers disagree on definitions (US carbs include fiber). The importer sets `data_quality`/`quality_flags` instead. | ,                                                                                                                                                 |
+| User/recipe foods have an owner, database foods never do; private foods need an owner                                                                                                             | `foods_owner_matches_source`, `foods_private_has_owner`                                                                                           |
+| Names not blank                                                                                                                                                                                   | `foods_name_not_blank`, `recipes_name_not_blank`, `goal_profiles_name_not_blank`, `meal_entries_food_name_not_blank`, `activities_name_not_blank` |
+| Serving `grams > 0`, `amount > 0`                                                                                                                                                                 | `food_servings_*`                                                                                                                                 |
+| Entry `quantity > 0`, `grams ≥ 0`, `serving_grams ≥ 0` (0 allowed for quick-add calories), nutrients ≥ 0                                                                                          | `meal_entries_*`                                                                                                                                  |
+| Weight 20-400 kg, body fat 0-100 %                                                                                                                                                                | `weight_entries_*`, `user_profiles_weight_range`                                                                                                  |
+| Height 50-300 cm                                                                                                                                                                                  | `user_profiles_height_range`                                                                                                                      |
+| Water `amount_ml > 0`                                                                                                                                                                             | `water_entries_amount_positive`                                                                                                                   |
+| Goal `calorie_target > 0`; macro grams ≥ 0 (a zero-carb profile is legitimate); percents 0-100; optional targets > 0; weekdays ⊆ {1..7}; an archived profile can't be default                     | `goal_profiles_*`                                                                                                                                 |
+| Daily targets: kcal > 0, macros ≥ 0                                                                                                                                                               | `daily_nutrition_*`                                                                                                                               |
+| Recipe servings > 0, total weight > 0; ingredient quantity/grams > 0                                                                                                                              | `recipes_*`, `recipe_ingredients_*`                                                                                                               |
+| Activity values ≥ 0                                                                                                                                                                               | `activities_values_non_negative`                                                                                                                  |
+| `meals.default_time` is `HH:MM`                                                                                                                                                                   | `meals_default_time_format`                                                                                                                       |
 
 Uniqueness: one active default goal profile per user (`goal_profiles_one_default_per_user`, partial:
 `is_default AND archived_at IS NULL`: switch defaults by demoting then promoting inside one transaction);
@@ -156,14 +156,14 @@ favorites, provider fallback): keep the WHERE clauses index-shaped.
 
 ### Access paths (all partial on `visibility = 'public' AND NOT is_archived`)
 
-| Query shape | Index |
-|---|---|
-| `name_normalized = q`, `name_normalized LIKE 'q%'` | `foods_name_prefix_idx` (btree `text_pattern_ops`: works under any collation) |
-| word-prefix full text `search_vector @@ to_tsquery('simple','hafer:* & flo:*')` | `foods_search_vector_idx` (GIN) |
-| typo / compound words `q <% name_normalized` (word_similarity ≥ 0.6), also `%`, `LIKE '%x%'` | `foods_name_trgm_idx` (GIN `gin_trgm_ops`) |
-| fuzzy brand `q <% brand_normalized` | `foods_brand_trgm_idx` |
-| top-N by popularity | `foods_popularity_idx` (ASC btree, scanned backwards: see note) |
-| the user's own foods + recipes | `foods_owner_idx (owner_user_id, name_normalized) WHERE owner_user_id IS NOT NULL` |
+| Query shape                                                                                  | Index                                                                              |
+| -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `name_normalized = q`, `name_normalized LIKE 'q%'`                                           | `foods_name_prefix_idx` (btree `text_pattern_ops`: works under any collation)      |
+| word-prefix full text `search_vector @@ to_tsquery('simple','hafer:* & flo:*')`              | `foods_search_vector_idx` (GIN)                                                    |
+| typo / compound words `q <% name_normalized` (word_similarity ≥ 0.6), also `%`, `LIKE '%x%'` | `foods_name_trgm_idx` (GIN `gin_trgm_ops`)                                         |
+| fuzzy brand `q <% brand_normalized`                                                          | `foods_brand_trgm_idx`                                                             |
+| top-N by popularity                                                                          | `foods_popularity_idx` (ASC btree, scanned backwards: see note)                    |
+| the user's own foods + recipes                                                               | `foods_owner_idx (owner_user_id, name_normalized) WHERE owner_user_id IS NOT NULL` |
 
 **The public-foods predicate must be literal SQL** (`visibility = 'public' AND NOT is_archived`, exported as
 `PUBLIC_FOODS_PREDICATE` from the schema): with bound parameters the planner can't prove the partial-index
@@ -271,23 +271,23 @@ expect it to be faster, but re-run the benchmark against a staging server before
 
 ### 200 000 foods (53 MB table; search indexes: name trigram 13 MB, brand trigram 9.3 MB, FTS 6.4 MB, prefix 3.7 MB, popularity 1.8 MB), load 18 s
 
-| Query | p50 ms | p95 ms | Indexes used |
-|---|---:|---:|---|
-| ref `haferflocken` (exact word) | 23.0 | 26.9 | popularity, name_trgm, brand_trgm, owner, pkey |
-| ref `milch` (very common token, ~20 % of rows) | 5.9 | 7.1 | popularity, name_trgm (skipped at runtime), brand_trgm, owner, pkey |
-| ref `joghurt erdbeere` (2 words) | 27.3 | 29.4 | search_vector, name_prefix, name_trgm, brand_trgm, owner, pkey |
-| ref `hähnchenbr` (typing, umlaut) | 26.4 | 29.1 | popularity, name_prefix, name_trgm, brand_trgm, owner, pkey |
-| ref `haferflokcen` (typo) | 31.6 | 34.6 | search_vector, name_prefix, name_trgm, brand_trgm, owner, pkey |
-| ref `müller joghurt` (brand + product) | 15.9 | 17.6 | search_vector, name_prefix, name_trgm, brand_trgm, owner, pkey |
-| ref `pastinake` (rare) | 12.1 | 14.5 | search_vector, name_prefix, name_trgm, brand_trgm, owner, pkey |
-| ref `ha` (short → prefix path) | 6.0 | 7.6 | popularity, owner |
-| exact name only | 0.3 | 0.4 | name_prefix |
-| FTS only, `count(hafer:*)` (all matches) | 5.6 | 6.7 | search_vector |
-| trigram only, `count('haferflokcen' <% name)` | 22.8 | 25.2 | name_trgm |
-| brand trigram only | 2.3 | 3.3 | brand_trgm |
-| barcode lookup | 0.1 | 0.2 | barcode |
-| own foods list | 0.2 | 0.4 | owner |
-| **baseline anti-pattern** `lower(name) LIKE '%haferflocken%'` | 78.0 | 85.2 | **Seq Scan** |
+| Query                                                         | p50 ms | p95 ms | Indexes used                                                        |
+| ------------------------------------------------------------- | -----: | -----: | ------------------------------------------------------------------- |
+| ref `haferflocken` (exact word)                               |   23.0 |   26.9 | popularity, name_trgm, brand_trgm, owner, pkey                      |
+| ref `milch` (very common token, ~20 % of rows)                |    5.9 |    7.1 | popularity, name_trgm (skipped at runtime), brand_trgm, owner, pkey |
+| ref `joghurt erdbeere` (2 words)                              |   27.3 |   29.4 | search_vector, name_prefix, name_trgm, brand_trgm, owner, pkey      |
+| ref `hähnchenbr` (typing, umlaut)                             |   26.4 |   29.1 | popularity, name_prefix, name_trgm, brand_trgm, owner, pkey         |
+| ref `haferflokcen` (typo)                                     |   31.6 |   34.6 | search_vector, name_prefix, name_trgm, brand_trgm, owner, pkey      |
+| ref `müller joghurt` (brand + product)                        |   15.9 |   17.6 | search_vector, name_prefix, name_trgm, brand_trgm, owner, pkey      |
+| ref `pastinake` (rare)                                        |   12.1 |   14.5 | search_vector, name_prefix, name_trgm, brand_trgm, owner, pkey      |
+| ref `ha` (short → prefix path)                                |    6.0 |    7.6 | popularity, owner                                                   |
+| exact name only                                               |    0.3 |    0.4 | name_prefix                                                         |
+| FTS only, `count(hafer:*)` (all matches)                      |    5.6 |    6.7 | search_vector                                                       |
+| trigram only, `count('haferflokcen' <% name)`                 |   22.8 |   25.2 | name_trgm                                                           |
+| brand trigram only                                            |    2.3 |    3.3 | brand_trgm                                                          |
+| barcode lookup                                                |    0.1 |    0.2 | barcode                                                             |
+| own foods list                                                |    0.2 |    0.4 | owner                                                               |
+| **baseline anti-pattern** `lower(name) LIKE '%haferflocken%'` |   78.0 |   85.2 | **Seq Scan**                                                        |
 
 Evolution during design (200k rows, same machine): single-stage OR query, `milch` **709 ms** (seq scan +
 scoring 40k rows) → two-stage with popularity-ordered branches: `milch` 9.6 ms but `haferflocken` 64 ms
@@ -298,22 +298,22 @@ scoring 40k rows) → two-stage with popularity-ordered branches: `milch` 9.6 ms
 263 MB table; name trigram 42 MB, brand trigram 26 MB, FTS 16 MB, prefix 14 MB, popularity 8 MB. Load 108 s
 (1000-row batches with all indexes present).
 
-| Query | p50 ms | p95 ms | Indexes used |
-|---|---:|---:|---|
-| ref `haferflocken` | 17.5 | 19.6 | popularity, name_trgm, brand_trgm, owner, pkey |
-| ref `milch` | 6.4 | 7.2 | popularity, brand_trgm, owner, pkey (trigram branch skipped) |
-| ref `joghurt erdbeere` | 20.1 | 20.6 | search_vector, name_prefix, name_trgm, brand_trgm, owner, pkey |
-| ref `hähnchenbr` | 40.1 | 42.5 | popularity, name_prefix, name_trgm, brand_trgm, owner, pkey |
-| ref `haferflokcen` (typo) | 60.9 | 62.7 | search_vector, name_prefix, name_trgm, brand_trgm, owner, pkey |
-| ref `müller joghurt` | 25.7 | 32.3 | search_vector, name_prefix, name_trgm, brand_trgm, owner, pkey |
-| ref `pastinake` (mid-frequency, ~0.6 %) | 96.9 | 109.8 | popularity, brand_trgm, owner, pkey |
-| ref `ha` (short) | 2.7 | 2.7 | popularity, owner |
-| exact name only | 0.2 | 0.2 | name_prefix |
-| FTS only, count all matches | 12.1 | 14.0 | search_vector |
-| trigram only, count all matches | 49.2 | 50.2 | name_trgm |
-| barcode lookup | 0.1 | 0.1 | barcode |
-| own foods list | 0.2 | 0.2 | owner |
-| **baseline** `lower(name) LIKE '%…%'` | 311.2 | 312.2 | **Seq Scan** |
+| Query                                   | p50 ms | p95 ms | Indexes used                                                   |
+| --------------------------------------- | -----: | -----: | -------------------------------------------------------------- |
+| ref `haferflocken`                      |   17.5 |   19.6 | popularity, name_trgm, brand_trgm, owner, pkey                 |
+| ref `milch`                             |    6.4 |    7.2 | popularity, brand_trgm, owner, pkey (trigram branch skipped)   |
+| ref `joghurt erdbeere`                  |   20.1 |   20.6 | search_vector, name_prefix, name_trgm, brand_trgm, owner, pkey |
+| ref `hähnchenbr`                        |   40.1 |   42.5 | popularity, name_prefix, name_trgm, brand_trgm, owner, pkey    |
+| ref `haferflokcen` (typo)               |   60.9 |   62.7 | search_vector, name_prefix, name_trgm, brand_trgm, owner, pkey |
+| ref `müller joghurt`                    |   25.7 |   32.3 | search_vector, name_prefix, name_trgm, brand_trgm, owner, pkey |
+| ref `pastinake` (mid-frequency, ~0.6 %) |   96.9 |  109.8 | popularity, brand_trgm, owner, pkey                            |
+| ref `ha` (short)                        |    2.7 |    2.7 | popularity, owner                                              |
+| exact name only                         |    0.2 |    0.2 | name_prefix                                                    |
+| FTS only, count all matches             |   12.1 |   14.0 | search_vector                                                  |
+| trigram only, count all matches         |   49.2 |   50.2 | name_trgm                                                      |
+| barcode lookup                          |    0.1 |    0.1 | barcode                                                        |
+| own foods list                          |    0.2 |    0.2 | owner                                                          |
+| **baseline** `lower(name) LIKE '%…%'`   |  311.2 |  312.2 | **Seq Scan**                                                   |
 
 5× more rows → the seq-scan baseline grows 4× (78 → 311 ms), the reference queries stay flat except
 mid-frequency tokens. **Known weak spot:** for a token matching ~0.5-5 % of rows (`pastinake`), the planner
@@ -324,40 +324,40 @@ popularity walk + gated bitmap branch, or the `rum` extension (ordered GIN) on a
 
 ## 8. Index catalogue
 
-| Index | Serves |
-|---|---|
-| `foods_name_trgm_idx` GIN trgm (partial public) | fuzzy / typo / compound name search (`<%`, `%`, `LIKE '%x%'`) |
-| `foods_brand_trgm_idx` GIN trgm (partial public) | fuzzy brand search |
-| `foods_search_vector_idx` GIN (partial public) | full text + word-prefix search |
-| `foods_name_prefix_idx` btree text_pattern_ops (partial public) | exact name, `LIKE 'q%'`, short queries |
-| `foods_popularity_idx` btree ASC (partial public) | top-N popular (search branches, "beliebt" lists) |
-| `foods_owner_idx` (owner_user_id, name_normalized) partial | own foods/recipes: search branch + "Meine Lebensmittel" list sorted by name |
-| `foods_barcode_idx` partial | barcode scan lookup |
-| `foods_brand_idx` partial | brand detail/filter, FK support |
-| `foods_source_source_id_uq` partial unique | idempotent imports (upsert key) |
-| `food_brands_name_trgm_idx` GIN trgm | brand autocomplete |
-| `food_servings_food_idx` | servings of a food |
-| `favorite_foods` PK (user_id, food_id) | "is favorite?", toggle |
-| `favorite_foods_user_created_idx` | favorites list newest first |
-| `favorite_foods_food_idx`, `food_usage_food_idx`, `meal_entries_food_idx`, `recipe_ingredients_food_idx` | FK support when deleting/deduplicating foods (no full scans) |
-| `meal_entries_serving_idx`, `recipe_ingredients_serving_idx`, `food_usage_last_serving_idx` | FK support when servings are replaced on re-import |
-| `meal_entries_recipe_idx`, `daily_nutrition_goal_profile_idx` | FK support (set null) |
-| `food_usage` PK (user_id, food_id) | upsert on log |
-| `food_usage_recent_idx` (user_id, last_used_at) | "Zuletzt verwendet" |
-| `food_usage_frequent_idx` (user_id, use_count) | "Häufig verwendet" |
-| `meal_entries_user_date_idx` (user_id, date) | diary of a day, daily totals, analytics ranges, streaks |
-| `meal_entries_user_food_idx` (user_id, food_id) | "wann/wie oft habe ich X gegessen", usage backfill |
-| `meal_entries_meal_idx` | FK support for meal slot delete check |
-| `meals_user_idx` (user_id, sort_order) | ordered meal slots |
-| `meals_id_user_uq` unique (id, user_id) | target of the composite entry → meal FK |
-| `daily_nutrition` PK (user_id, date) | day row lookup + target history ranges |
-| `goal_profiles_user_idx`, `goal_profiles_one_default_per_user` | profile list; single default |
-| `weight_entries_user_date_uq` | one per day + weight trend range scans |
-| `activities_user_date_idx`, `activities_source_external_uq` | day/range; wearable sync dedup |
-| `water_entries_user_date_idx`, `mascot_interactions_user_date_idx` | day/range sums |
-| `recipes_user_idx`, `recipes_food_uq`, `recipe_ingredients_recipe_idx` (recipe_id, sort_order) | recipe list, recipe ↔ food 1:1, ordered ingredients |
-| `external_lookup_cache_expires_idx` | cache eviction |
-| `session_user_id_idx`, `account_user_id_idx`, `verification_identifier_idx` | better-auth |
+| Index                                                                                                    | Serves                                                                      |
+| -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `foods_name_trgm_idx` GIN trgm (partial public)                                                          | fuzzy / typo / compound name search (`<%`, `%`, `LIKE '%x%'`)               |
+| `foods_brand_trgm_idx` GIN trgm (partial public)                                                         | fuzzy brand search                                                          |
+| `foods_search_vector_idx` GIN (partial public)                                                           | full text + word-prefix search                                              |
+| `foods_name_prefix_idx` btree text_pattern_ops (partial public)                                          | exact name, `LIKE 'q%'`, short queries                                      |
+| `foods_popularity_idx` btree ASC (partial public)                                                        | top-N popular (search branches, "beliebt" lists)                            |
+| `foods_owner_idx` (owner_user_id, name_normalized) partial                                               | own foods/recipes: search branch + "Meine Lebensmittel" list sorted by name |
+| `foods_barcode_idx` partial                                                                              | barcode scan lookup                                                         |
+| `foods_brand_idx` partial                                                                                | brand detail/filter, FK support                                             |
+| `foods_source_source_id_uq` partial unique                                                               | idempotent imports (upsert key)                                             |
+| `food_brands_name_trgm_idx` GIN trgm                                                                     | brand autocomplete                                                          |
+| `food_servings_food_idx`                                                                                 | servings of a food                                                          |
+| `favorite_foods` PK (user_id, food_id)                                                                   | "is favorite?", toggle                                                      |
+| `favorite_foods_user_created_idx`                                                                        | favorites list newest first                                                 |
+| `favorite_foods_food_idx`, `food_usage_food_idx`, `meal_entries_food_idx`, `recipe_ingredients_food_idx` | FK support when deleting/deduplicating foods (no full scans)                |
+| `meal_entries_serving_idx`, `recipe_ingredients_serving_idx`, `food_usage_last_serving_idx`              | FK support when servings are replaced on re-import                          |
+| `meal_entries_recipe_idx`, `daily_nutrition_goal_profile_idx`                                            | FK support (set null)                                                       |
+| `food_usage` PK (user_id, food_id)                                                                       | upsert on log                                                               |
+| `food_usage_recent_idx` (user_id, last_used_at)                                                          | "Zuletzt verwendet"                                                         |
+| `food_usage_frequent_idx` (user_id, use_count)                                                           | "Häufig verwendet"                                                          |
+| `meal_entries_user_date_idx` (user_id, date)                                                             | diary of a day, daily totals, analytics ranges, streaks                     |
+| `meal_entries_user_food_idx` (user_id, food_id)                                                          | "wann/wie oft habe ich X gegessen", usage backfill                          |
+| `meal_entries_meal_idx`                                                                                  | FK support for meal slot delete check                                       |
+| `meals_user_idx` (user_id, sort_order)                                                                   | ordered meal slots                                                          |
+| `meals_id_user_uq` unique (id, user_id)                                                                  | target of the composite entry → meal FK                                     |
+| `daily_nutrition` PK (user_id, date)                                                                     | day row lookup + target history ranges                                      |
+| `goal_profiles_user_idx`, `goal_profiles_one_default_per_user`                                           | profile list; single default                                                |
+| `weight_entries_user_date_uq`                                                                            | one per day + weight trend range scans                                      |
+| `activities_user_date_idx`, `activities_source_external_uq`                                              | day/range; wearable sync dedup                                              |
+| `water_entries_user_date_idx`, `mascot_interactions_user_date_idx`                                       | day/range sums                                                              |
+| `recipes_user_idx`, `recipes_food_uq`, `recipe_ingredients_recipe_idx` (recipe_id, sort_order)           | recipe list, recipe ↔ food 1:1, ordered ingredients                         |
+| `external_lookup_cache_expires_idx`                                                                      | cache eviction                                                              |
+| `session_user_id_idx`, `account_user_id_idx`, `verification_identifier_idx`                              | better-auth                                                                 |
 
 Deliberately **not** added: covering (`INCLUDE`) index for daily sums (drizzle can't express it; a user's day
 has < 50 rows), GiST trigram (slower filtering than GIN; KNN ordering isn't needed with the two-stage design),
@@ -373,7 +373,7 @@ Rules:
 
 1. **Schema lives in TypeScript.** Edit `src/server/db/schema/*.ts`, then `pnpm db:generate --name=<slug>`.
    Never hand-edit generated SQL or snapshots.
-2. **Feature branches avoid schema changes.** If unavoidable, generate a migration on the branch *and* say so in
+2. **Feature branches avoid schema changes.** If unavoidable, generate a migration on the branch _and_ say so in
    the report. Branch migrations are **throw-away**: at merge, the branch's generated
    migration(s) + snapshot(s), merges the schema `.ts` files (normal code merge), and regenerates one migration
    on `main` (`pnpm db:generate --name=<feature>`). Two branches both creating `0002_*` never have to be
@@ -414,8 +414,8 @@ Rules:
 - `src/test/db.ts`: `createTestDb()` (in-memory PGlite, all migrations), `createTestUser(db, profileOverrides)`.
 - `src/test/factories.ts`: `createTestFood(db, overrides)` (public food + 100 g and "1 Portion" servings,
   normalized columns derived via `normalizeFoodText`), `createTestUserFood(ctx, …)`, `createTestGoalProfile(ctx,
-  …)` (default profile unless `kind` given), `createTestEntry(ctx, { mealId, date, food?, servingId?, quantity?,
-  overrides? })` (correct nutrient snapshot), `createTestWeightEntry`, `createTestWaterEntry`,
+…)` (default profile unless `kind` given), `createTestEntry(ctx, { mealId, date, food?, servingId?, quantity?,
+overrides? })` (correct nutrient snapshot), `createTestWeightEntry`, `createTestWaterEntry`,
   `createTestRecipe(ctx, { ingredients })` (recipe + linked food + ingredients), `contextFor(db, userId)`.
 - DB integration tests: `src/server/db/constraints.test.ts` (CHECKs, uniqueness, cascades, deferred FKs),
   `src/server/db/search.test.ts` (generated tsvector, FTS/trigram, umlaut/ß folding, visibility, index usage).

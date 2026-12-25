@@ -63,7 +63,12 @@ export async function deleteEntryAction(id: string) {
 
 export async function restoreEntryAction(row: Awaited<ReturnType<typeof deleteEntry>>) {
   return runAction(async () => {
-    await restoreEntry(await getServiceContext(), { ...row, loggedAt: new Date(row.loggedAt), createdAt: new Date(row.createdAt), updatedAt: new Date() });
+    await restoreEntry(await getServiceContext(), {
+      ...row,
+      loggedAt: new Date(row.loggedAt),
+      createdAt: new Date(row.createdAt),
+      updatedAt: new Date(),
+    });
     refresh();
   });
 }

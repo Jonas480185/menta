@@ -41,7 +41,7 @@ export default async function RecipeDetailPage({ params }: PageProps<"/recipes/[
       <div className="flex items-center justify-between gap-4">
         <Link
           href="/recipes"
-          className="focus-ring -ml-2 inline-flex h-11 items-center gap-0.5 rounded-control pr-3 pl-1 text-body-sm font-medium text-muted-foreground hover:text-foreground"
+          className="-ml-2 inline-flex h-11 items-center gap-0.5 rounded-control pr-3 pl-1 text-body-sm font-medium text-muted-foreground focus-ring hover:text-foreground"
         >
           <ChevronLeft className="size-5" aria-hidden="true" />
           Rezepte
@@ -64,7 +64,11 @@ export default async function RecipeDetailPage({ params }: PageProps<"/recipes/[
             today={
               day.targets && {
                 day: previewDay(day, true),
-                targets: { proteinG: day.targets.proteinG, carbsG: day.targets.carbsG, fatG: day.targets.fatG },
+                targets: {
+                  proteinG: day.targets.proteinG,
+                  carbsG: day.targets.carbsG,
+                  fatG: day.targets.fatG,
+                },
               }
             }
           />
@@ -89,12 +93,12 @@ export default async function RecipeDetailPage({ params }: PageProps<"/recipes/[
                 <li key={ing.id} className="flex min-h-14 items-center gap-4 py-2.5">
                   <div className="min-w-0 flex-1">
                     <p className="text-body font-medium break-words">{ing.food.name}</p>
-                    <p className="tabular text-body-sm text-muted-foreground">{ing.amountLabel}</p>
+                    <p className="text-body-sm text-muted-foreground tabular">{ing.amountLabel}</p>
                   </div>
                   <div className="shrink-0 text-right">
-                    <p className="tabular text-body-sm font-semibold">{formatKcal(ing.kcal)}</p>
+                    <p className="text-body-sm font-semibold tabular">{formatKcal(ing.kcal)}</p>
                     {totalKcal > 0 && (
-                      <p className="tabular text-caption text-muted-foreground">
+                      <p className="text-caption text-muted-foreground tabular">
                         {formatNumber((ing.kcal / totalKcal) * 100)}
                         {NBSP}%
                       </p>

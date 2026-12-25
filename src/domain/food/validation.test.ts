@@ -2,7 +2,16 @@ import { describe, expect, it } from "vitest";
 import { isEnergyMismatch, qualityFor, validateNormalizedFood, validateNutrients } from "./validation";
 import { kcalFromKj, kcalFromMacros, saltGFromSodiumMg, sodiumMgFromSaltG } from "./nutrients";
 
-const oats = { kcal: 372, proteinG: 13.5, carbsG: 58.7, fatG: 7, fiberG: 10, sugarG: 0.7, saturatedFatG: 1.3, saltG: 0.03 };
+const oats = {
+  kcal: 372,
+  proteinG: 13.5,
+  carbsG: 58.7,
+  fatG: 7,
+  fiberG: 10,
+  sugarG: 0.7,
+  saturatedFatG: 1.3,
+  saltG: 0.03,
+};
 
 describe("nutrient helpers", () => {
   it("converts salt, sodium and energy", () => {
@@ -42,9 +51,9 @@ describe("validateNutrients: valid data", () => {
 
   it("accepts USDA-style carbs that include fibre", () => {
     // Almonds (SR Legacy): 579 kcal, P 21.15, C 21.55 (incl. 12.5 fibre), F 49.93
-    expect(validateNutrients({ kcal: 579, proteinG: 21.15, carbsG: 21.55, fatG: 49.93, fiberG: 12.5 }).flags).not.toContain(
-      "energy_mismatch",
-    );
+    expect(
+      validateNutrients({ kcal: 579, proteinG: 21.15, carbsG: 21.55, fatG: 49.93, fiberG: 12.5 }).flags,
+    ).not.toContain("energy_mismatch");
   });
 
   it("allows > 100 g macros per 100 ml for dense liquids", () => {
@@ -101,9 +110,9 @@ describe("validateNutrients: soft flags", () => {
   });
 
   it("does not flag sugar == carbs (e.g. table sugar)", () => {
-    expect(validateNutrients({ kcal: 400, proteinG: 0, carbsG: 100, fatG: 0, sugarG: 100 }).flags).not.toContain(
-      "sugar_exceeds_carbs",
-    );
+    expect(
+      validateNutrients({ kcal: 400, proteinG: 0, carbsG: 100, fatG: 0, sugarG: 100 }).flags,
+    ).not.toContain("sugar_exceeds_carbs");
   });
 
   it("derives salt from sodium and vice versa", () => {
@@ -134,7 +143,10 @@ describe("validateNutrients: soft flags", () => {
   });
 
   it("respects provider missing_* flags on placeholder zeros", () => {
-    const r = validateNutrients({ kcal: 250, proteinG: 0, carbsG: 30, fatG: 10 }, { existingFlags: ["missing_protein"] });
+    const r = validateNutrients(
+      { kcal: 250, proteinG: 0, carbsG: 30, fatG: 10 },
+      { existingFlags: ["missing_protein"] },
+    );
     expect(r.quality).toBe("partial");
   });
 
@@ -143,7 +155,10 @@ describe("validateNutrients: soft flags", () => {
     expect(r.nutrients.kcal).toBe(165);
     expect(r.flags).toContain("energy_derived");
     expect(r.quality).toBe("complete");
-    const placeholder = validateNutrients({ kcal: 0, proteinG: 10, carbsG: 20, fatG: 5 }, { existingFlags: ["missing_kcal"] });
+    const placeholder = validateNutrients(
+      { kcal: 0, proteinG: 10, carbsG: 20, fatG: 5 },
+      { existingFlags: ["missing_kcal"] },
+    );
     expect(placeholder.nutrients.kcal).toBe(165);
     expect(placeholder.flags).not.toContain("missing_kcal");
   });
@@ -191,7 +206,11 @@ describe("validateNormalizedFood", () => {
   });
 
   it("rejects missing names and servings with grams <= 0", () => {
-    const r = validateNormalizedFood({ ...food, name: " ", servings: [{ label: "1 Stück", amount: 1, grams: 0 }] });
+    const r = validateNormalizedFood({
+      ...food,
+      name: " ",
+      servings: [{ label: "1 Stück", amount: 1, grams: 0 }],
+    });
     expect(r.valid).toBe(false);
     expect(r.errors.map((e) => e.code)).toEqual(["missing_name", "invalid_serving"]);
     expect(r.quality).toBe("suspect");

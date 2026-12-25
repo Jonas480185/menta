@@ -13,10 +13,18 @@ describe("displayName", () => {
 });
 
 describe("mergeAlike", () => {
-  const row = (name: string, brandName: string | null, kcal: number) => ({ name, brandName, per100: { kcal } });
+  const row = (name: string, brandName: string | null, kcal: number) => ({
+    name,
+    brandName,
+    per100: { kcal },
+  });
 
   it("keeps the first of rows that read the same", () => {
-    const rows = [row("Milch", "Weihenstephan", 64.2), row("milch", "weihenstephan", 63.8), row("Milch", null, 64)];
+    const rows = [
+      row("Milch", "Weihenstephan", 64.2),
+      row("milch", "weihenstephan", 63.8),
+      row("Milch", null, 64),
+    ];
     expect(mergeAlike(rows)).toEqual([rows[0], rows[2]]);
   });
 });

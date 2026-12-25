@@ -45,7 +45,9 @@ describe("Tagesband", () => {
   });
 
   it("splits activity from the base target under the band", () => {
-    const { container } = render(<Tagesband geometry={computeDayBand({ meals, targetKcal: 2200, activityKcal: 488 })} />);
+    const { container } = render(
+      <Tagesband geometry={computeDayBand({ meals, targetKcal: 2200, activityKcal: 488 })} />,
+    );
     expect(text(container)).toContain("Ziel 2.200 + 488 Aktivität");
   });
 
@@ -65,10 +67,17 @@ describe("Tagesband", () => {
   });
 
   it("names all meals in one legend as soon as one name does not fit", () => {
-    const geometry = computeDayBand({ meals: [...meals, { id: "s", label: "Snacks", kcal: 2 }], targetKcal: 2200 });
+    const geometry = computeDayBand({
+      meals: [...meals, { id: "s", label: "Snacks", kcal: 2 }],
+      targetKcal: 2200,
+    });
     const { container } = render(<Tagesband geometry={geometry} />);
     const legend = container.querySelector('[data-slot="tagesband-legend"]')!;
-    expect([...legend.querySelectorAll("li")].map(text)).toEqual(["Frühstück490", "Mittagessen689", "Snacks2"]);
+    expect([...legend.querySelectorAll("li")].map(text)).toEqual([
+      "Frühstück490",
+      "Mittagessen689",
+      "Snacks2",
+    ]);
     // Never a name in one segment and a bare number in the next.
     const names = [...container.querySelectorAll('[data-slot="tagesband-name"]')];
     expect(new Set(names.map((n) => n.className)).size).toBeLessThanOrEqual(1);
@@ -84,7 +93,9 @@ describe("Tagesband", () => {
   });
 
   it("states the balance, and the overshoot once past the target", () => {
-    const { container, rerender } = render(<BandBalance geometry={computeDayBand({ meals, targetKcal: 2200 })} />);
+    const { container, rerender } = render(
+      <BandBalance geometry={computeDayBand({ meals, targetKcal: 2200 })} />,
+    );
     expect(text(container)).toBe("1.021kcal übrig");
     rerender(<BandBalance geometry={computeDayBand({ meals, targetKcal: 1000 })} />);
     expect(text(container)).toBe("179kcal über dem Ziel");
@@ -95,7 +106,9 @@ describe("MacroMeters", () => {
   const targets = { proteinG: 140, carbsG: 253, fatG: 70 };
 
   it("marks the target and says by how much only when a macro is over", () => {
-    const { container } = render(<MacroMeters values={{ proteinG: 140, carbsG: 100, fatG: 121 }} targets={targets} />);
+    const { container } = render(
+      <MacroMeters values={{ proteinG: 140, carbsG: 100, fatG: 121 }} targets={targets} />,
+    );
     expect(container.querySelectorAll('[data-slot="macro-target"]')).toHaveLength(1);
     expect(text(container)).toContain("+51 g");
     expect(text(container)).not.toContain("+0 g");

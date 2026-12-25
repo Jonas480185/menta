@@ -41,7 +41,15 @@ import {
   BottomSheetTrigger,
 } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
-import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
@@ -62,7 +70,15 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -76,7 +92,15 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Section } from "@/components/ui/section";
 import { SegmentedControl } from "@/components/ui/segmented-control";
-import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Sheet,
   SheetBody,
@@ -101,7 +125,15 @@ import { TagesbandDemo } from "../_components/tagesband-demo";
 import { cn } from "@/lib/utils";
 import { z } from "@/lib/zod";
 
-function Demo({ title, children, className }: { title: string; children: React.ReactNode; className?: string }) {
+function Demo({
+  title,
+  children,
+  className,
+}: {
+  title: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
   return (
     <Card>
       <CardHeader>
@@ -139,7 +171,10 @@ export function ComponentGallery() {
 
 function NutritionSection() {
   return (
-    <Section title="Ernährung" description="Chips und Kennzahlen (Beispielwerte). Das Tagesband steht auf /design.">
+    <Section
+      title="Ernährung"
+      description="Chips und Kennzahlen (Beispielwerte). Das Tagesband steht auf /design."
+    >
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader>
@@ -157,10 +192,39 @@ function NutritionSection() {
         </Card>
       </div>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <StatTile label="Gewicht" value={72.4} decimals={1} unit="kg" icon={<Scale />} tone="weight" delta={{ value: -0.6, unit: "kg", goodDirection: "down", label: "vs. Vorwoche" }} />
-        <StatTile label="Schritte" value={8432} icon={<Footprints />} tone="activity" delta={{ value: 1200, decimals: 0, label: "vs. gestern" }} />
-        <StatTile label="Streak" value={12} unit="Tage" icon={<Flame />} tone="kcal" hint="Bestwert 21 Tage" />
-        <StatTile label="Ø Protein" value={null} unit="g" icon={<Target />} tone="protein" hint="Noch keine Daten" size="sm" />
+        <StatTile
+          label="Gewicht"
+          value={72.4}
+          decimals={1}
+          unit="kg"
+          icon={<Scale />}
+          tone="weight"
+          delta={{ value: -0.6, unit: "kg", goodDirection: "down", label: "vs. Vorwoche" }}
+        />
+        <StatTile
+          label="Schritte"
+          value={8432}
+          icon={<Footprints />}
+          tone="activity"
+          delta={{ value: 1200, decimals: 0, label: "vs. gestern" }}
+        />
+        <StatTile
+          label="Streak"
+          value={12}
+          unit="Tage"
+          icon={<Flame />}
+          tone="kcal"
+          hint="Bestwert 21 Tage"
+        />
+        <StatTile
+          label="Ø Protein"
+          value={null}
+          unit="g"
+          icon={<Target />}
+          tone="protein"
+          hint="Noch keine Daten"
+          size="sm"
+        />
       </div>
     </Section>
   );
@@ -233,8 +297,19 @@ function FieldSection() {
             <Label htmlFor="g-name">Name</Label>
             <Input id="g-name" placeholder="z. B. Haferflocken" />
           </div>
-          <Input aria-label="Lebensmittel suchen" variant="inset" leadingIcon={<Search />} placeholder="Lebensmittel suchen" type="search" />
-          <Input aria-label="Suche mit Rahmen" leadingIcon={<Search />} placeholder="Mit Rahmen" type="search" />
+          <Input
+            aria-label="Lebensmittel suchen"
+            variant="inset"
+            leadingIcon={<Search />}
+            placeholder="Lebensmittel suchen"
+            type="search"
+          />
+          <Input
+            aria-label="Suche mit Rahmen"
+            leadingIcon={<Search />}
+            placeholder="Mit Rahmen"
+            type="search"
+          />
           <Input aria-label="Menge" suffix="g" defaultValue="150" inputMode="decimal" />
           <Input aria-label="Ungültig" aria-invalid defaultValue="abc" />
           <Input aria-label="Deaktiviert" disabled defaultValue="Deaktiviert" />
@@ -243,13 +318,29 @@ function FieldSection() {
         <Demo title="NumberInput & QuantityStepper" className="flex-col items-stretch">
           <div className="grid gap-2">
             <Label htmlFor="g-amount">Menge („1,5“ oder „1.5“)</Label>
-            <NumberInput id="g-amount" value={grams} onValueChange={setGrams} unit="g" min={0} max={5000} step={0.5} />
+            <NumberInput
+              id="g-amount"
+              value={grams}
+              onValueChange={setGrams}
+              unit="g"
+              min={0}
+              max={5000}
+              step={0.5}
+            />
             <p className="text-xs text-muted-foreground tabular-nums">
               Wert: {grams === null ? "leer" : formatNumber(grams, { maxFractionDigits: 2 })}
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <QuantityStepper label="Portionen" unit="Portionen" value={servings} onValueChange={setServings} step={0.25} min={0.25} max={20} />
+            <QuantityStepper
+              label="Portionen"
+              unit="Portionen"
+              value={servings}
+              onValueChange={setServings}
+              step={0.25}
+              min={0.25}
+              max={20}
+            />
             <QuantityStepper label="Stück" defaultValue={2} max={50} size="lg" />
             <QuantityStepper label="Gesperrt" defaultValue={1} disabled />
           </div>
@@ -453,9 +544,28 @@ function OverlaySection() {
               <BottomSheetDescription>Beispiel · 1 Portion = 40 g</BottomSheetDescription>
             </BottomSheetHeader>
             <BottomSheetBody className="flex flex-col items-center gap-5">
-              <QuantityStepper label="Portionen" unit="Portionen" value={servings} onValueChange={setServings} step={0.25} min={0.25} size="lg" />
-              <MacroChips kcal={150 * servings} protein={5.4 * servings} carbs={23.6 * servings} fat={2.8 * servings} variant="soft" />
-              <NumberInput aria-label="Menge in Gramm" unit="g" value={40 * servings} onValueChange={(v) => v !== null && setServings(v / 40)} />
+              <QuantityStepper
+                label="Portionen"
+                unit="Portionen"
+                value={servings}
+                onValueChange={setServings}
+                step={0.25}
+                min={0.25}
+                size="lg"
+              />
+              <MacroChips
+                kcal={150 * servings}
+                protein={5.4 * servings}
+                carbs={23.6 * servings}
+                fat={2.8 * servings}
+                variant="soft"
+              />
+              <NumberInput
+                aria-label="Menge in Gramm"
+                unit="g"
+                value={40 * servings}
+                onValueChange={(v) => v !== null && setServings(v / 40)}
+              />
             </BottomSheetBody>
             <BottomSheetFooter>
               <Button block size="lg">
@@ -472,7 +582,14 @@ function OverlaySection() {
           footer={<Button block>Hinzufügen</Button>}
         >
           <div className="flex justify-center py-2">
-            <QuantityStepper label="Portionen" unit="Portionen" defaultValue={1} step={0.5} min={0.5} size="lg" />
+            <QuantityStepper
+              label="Portionen"
+              unit="Portionen"
+              defaultValue={1}
+              step={0.5}
+              min={0.5}
+              size="lg"
+            />
           </div>
         </AdaptiveSheet>
 
@@ -572,11 +689,50 @@ function LayoutSection() {
         </Card>
       </div>
       <div className="grid gap-6 md:grid-cols-2">
-        <ListGroup title="Einstellungen" footer="Gruppierte Liste im iOS-Stil mit führenden Icons und Chevron.">
-          <ListItem href="#profil" leading={<ListItemIcon><User /></ListItemIcon>} title="Profil" description="Name, Größe, Geburtsdatum" />
-          <ListItem href="#ziele" leading={<ListItemIcon tone="kcal"><Target /></ListItemIcon>} title="Ziele" trailing="2.000 kcal" />
-          <ListItem leading={<ListItemIcon tone="water"><Bell /></ListItemIcon>} title="Erinnerungen" trailing={<Switch aria-label="Erinnerungen" defaultChecked />} />
-          <ListItem onClick={() => undefined} leading={<ListItemIcon tone="muted"><Settings /></ListItemIcon>} title="Konto löschen" destructive chevron={false} />
+        <ListGroup
+          title="Einstellungen"
+          footer="Gruppierte Liste im iOS-Stil mit führenden Icons und Chevron."
+        >
+          <ListItem
+            href="#profil"
+            leading={
+              <ListItemIcon>
+                <User />
+              </ListItemIcon>
+            }
+            title="Profil"
+            description="Name, Größe, Geburtsdatum"
+          />
+          <ListItem
+            href="#ziele"
+            leading={
+              <ListItemIcon tone="kcal">
+                <Target />
+              </ListItemIcon>
+            }
+            title="Ziele"
+            trailing="2.000 kcal"
+          />
+          <ListItem
+            leading={
+              <ListItemIcon tone="water">
+                <Bell />
+              </ListItemIcon>
+            }
+            title="Erinnerungen"
+            trailing={<Switch aria-label="Erinnerungen" defaultChecked />}
+          />
+          <ListItem
+            onClick={() => undefined}
+            leading={
+              <ListItemIcon tone="muted">
+                <Settings />
+              </ListItemIcon>
+            }
+            title="Konto löschen"
+            destructive
+            chevron={false}
+          />
         </ListGroup>
         <ListGroup title="Suchergebnisse">
           {[
@@ -588,7 +744,11 @@ function LayoutSection() {
               key={food.name}
               href={`#${food.name}`}
               chevron={false}
-              leading={<ListItemIcon tone="fiber"><Salad /></ListItemIcon>}
+              leading={
+                <ListItemIcon tone="fiber">
+                  <Salad />
+                </ListItemIcon>
+              }
               title={food.name}
               description={<MacroChips kcal={food.kcal} protein={food.p} carbs={food.c} fat={food.f} />}
               action={
@@ -708,7 +868,13 @@ function FormSection() {
                   <FormItem>
                     <FormLabel>Gewicht</FormLabel>
                     <FormControl>
-                      <NumberInput unit="kg" decimals={1} step={0.1} placeholder="z. B. 72,5" {...numberFieldProps(field)} />
+                      <NumberInput
+                        unit="kg"
+                        decimals={1}
+                        step={0.1}
+                        placeholder="z. B. 72,5"
+                        {...numberFieldProps(field)}
+                      />
                     </FormControl>
                     <FormDescription>Am besten morgens, vor dem Frühstück.</FormDescription>
                     <FormMessage />

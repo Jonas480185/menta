@@ -132,12 +132,9 @@ describe("design tokens · contract", () => {
     expect(() => tokens.dark(name)).not.toThrow();
   });
 
-  it.each(CONTRACT.filter((n) => n !== "--radius"))(
-    "%s is exposed to Tailwind as --color-*",
-    (name) => {
-      expect(css).toContain(`--color-${name.slice(2)}: var(${name});`);
-    },
-  );
+  it.each(CONTRACT.filter((n) => n !== "--radius"))("%s is exposed to Tailwind as --color-*", (name) => {
+    expect(css).toContain(`--color-${name.slice(2)}: var(${name});`);
+  });
 
   it("every nutrient has fill, soft and strong shades in both themes", () => {
     for (const k of NUTRIENT_KEYS) {

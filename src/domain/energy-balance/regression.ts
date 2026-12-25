@@ -123,8 +123,21 @@ export function robustLine(points: readonly Point[]): RobustFit | null {
 /** Two-sided 90 % quantile of Student's t (t₀.₉₅), rounded up between the tabulated points. */
 export function tQuantile90(df: number): number {
   const table: [number, number][] = [
-    [1, 6.31], [2, 2.92], [3, 2.35], [4, 2.13], [5, 2.02], [6, 1.94], [7, 1.89], [8, 1.86],
-    [9, 1.83], [10, 1.81], [12, 1.78], [15, 1.75], [20, 1.72], [30, 1.7], [60, 1.67],
+    [1, 6.31],
+    [2, 2.92],
+    [3, 2.35],
+    [4, 2.13],
+    [5, 2.02],
+    [6, 1.94],
+    [7, 1.89],
+    [8, 1.86],
+    [9, 1.83],
+    [10, 1.81],
+    [12, 1.78],
+    [15, 1.75],
+    [20, 1.72],
+    [30, 1.7],
+    [60, 1.67],
   ];
   let value = table[0][1];
   for (const [d, t] of table) if (df >= d) value = t;

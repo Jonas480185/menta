@@ -25,11 +25,29 @@ const DATE = "2026-03-02";
 describe("meal logging", () => {
   it("adds, edits, deletes, restores and copies entries with correct nutrition", async () => {
     const ctx = await createTestUser(db);
-    await createTestGoalProfile(ctx, { isDefault: true, calorieTarget: 2000, proteinG: 150, carbsG: 200, fatG: 67 });
-    const oats = await createTestFood(db, { name: "Haferflocken", kcal: 372, proteinG: 13.5, carbsG: 58.7, fatG: 7 });
+    await createTestGoalProfile(ctx, {
+      isDefault: true,
+      calorieTarget: 2000,
+      proteinG: 150,
+      carbsG: 200,
+      fatG: 67,
+    });
+    const oats = await createTestFood(db, {
+      name: "Haferflocken",
+      kcal: 372,
+      proteinG: 13.5,
+      carbsG: 58.7,
+      fatG: 7,
+    });
     const portion = oats.servings.find((s) => s.grams === 30)!;
 
-    const e = await addEntry(ctx, { date: DATE, mealId: ctx.mealIds.breakfast, foodId: oats.id, servingId: portion.id, quantity: 2 });
+    const e = await addEntry(ctx, {
+      date: DATE,
+      mealId: ctx.mealIds.breakfast,
+      foodId: oats.id,
+      servingId: portion.id,
+      quantity: 2,
+    });
     expect(e.grams).toBe(60);
     expect(e.kcal).toBeCloseTo(223.2, 5);
 
@@ -54,7 +72,13 @@ describe("meal logging", () => {
     const ctx = await createTestUser(db);
     const a = await createTestFood(db, { name: "Skyr Natur", kcal: 63, proteinG: 11, carbsG: 4, fatG: 0.2 });
     await createTestFood(db, { name: "Skyr Vanille", kcal: 80, proteinG: 10, carbsG: 9, fatG: 0.2 });
-    await addEntry(ctx, { date: DATE, mealId: ctx.mealIds.snacks, foodId: a.id, servingId: null, quantity: 1.5 });
+    await addEntry(ctx, {
+      date: DATE,
+      mealId: ctx.mealIds.snacks,
+      foodId: a.id,
+      servingId: null,
+      quantity: 1.5,
+    });
 
     const picks = await getQuickPicks(ctx);
     expect(picks[0]).toMatchObject({ id: a.id, section: "recent" });
@@ -78,7 +102,9 @@ describe("meal logging", () => {
     expect(ids).toHaveLength(1);
     expect((await getDaySummary(ctx, "2026-03-05")).entryCount).toBe(1);
 
-    expect(await copyEntriesReturningIds(other, { date: DATE, entryId: first.id }, { date: DATE })).toEqual([]);
+    expect(await copyEntriesReturningIds(other, { date: DATE, entryId: first.id }, { date: DATE })).toEqual(
+      [],
+    );
     expect(await deleteEntries(other, ids)).toBe(0);
     expect(await deleteEntries(ctx, ids)).toBe(1);
     expect((await getDaySummary(ctx, DATE)).entryCount).toBe(2);

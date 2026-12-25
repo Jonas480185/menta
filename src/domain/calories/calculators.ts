@@ -38,7 +38,12 @@ export function defineCalculator(def: CalculatorDefinition): CalorieCalculator {
       return calculator.calculateBMR(profile) * ACTIVITY_MULTIPLIERS[profile.activityLevel];
     },
     calculateTarget(profile, goal) {
-      return computeCalorieTarget({ calculatorId: def.id, bmr: calculator.calculateBMR(profile), profile, goal });
+      return computeCalorieTarget({
+        calculatorId: def.id,
+        bmr: calculator.calculateBMR(profile),
+        profile,
+        goal,
+      });
     },
   };
   return Object.freeze(calculator);
@@ -81,7 +86,12 @@ export const harrisBenedictRevised = defineCalculator({
 
 function hasValidBodyFat(p: BodyProfile): p is BodyProfile & { bodyFatPct: number } {
   const { min, max } = BODY_LIMITS.bodyFatPct;
-  return typeof p.bodyFatPct === "number" && Number.isFinite(p.bodyFatPct) && p.bodyFatPct >= min && p.bodyFatPct <= max;
+  return (
+    typeof p.bodyFatPct === "number" &&
+    Number.isFinite(p.bodyFatPct) &&
+    p.bodyFatPct >= min &&
+    p.bodyFatPct <= max
+  );
 }
 
 /**

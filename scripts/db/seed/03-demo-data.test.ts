@@ -52,8 +52,11 @@ describe("demo data", () => {
   it("finds every food it plans with", async () => {
     const lines: string[] = [];
     await demoDataStep.run({ db, log: (m) => lines.push(m) });
-    const names = new Set((await db.selectDistinct({ name: mealEntries.foodName }).from(mealEntries)).map((r) => r.name));
-    for (const name of ["Overnight Oats mit Beeren", "Linsen-Bolognese", "Hähnchen-Reis-Pfanne"]) expect(names).toContain(name);
+    const names = new Set(
+      (await db.selectDistinct({ name: mealEntries.foodName }).from(mealEntries)).map((r) => r.name),
+    );
+    for (const name of ["Overnight Oats mit Beeren", "Linsen-Bolognese", "Hähnchen-Reis-Pfanne"])
+      expect(names).toContain(name);
     expect(lines.join()).toContain(`${PANTRY_SIZE} foods and recipes`);
   });
 

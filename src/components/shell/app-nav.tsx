@@ -39,7 +39,10 @@ export function AppNav({ userName }: { userName?: string | null }) {
     <>
       <nav
         aria-label="Hauptnavigation"
-        className={cn("fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background pb-safe lg:hidden", focus && "hidden")}
+        className={cn(
+          "fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background pb-safe lg:hidden",
+          focus && "hidden",
+        )}
       >
         <ul className="mx-auto grid h-bottom-nav max-w-content grid-cols-5 items-stretch px-2">
           {ITEMS.map(({ href, label, icon: Icon, ...rest }) => {
@@ -50,7 +53,7 @@ export function AppNav({ userName }: { userName?: string | null }) {
                   <Link
                     href={href}
                     aria-label="Essen loggen"
-                    className="focus-ring flex h-12 w-14 items-center justify-center rounded-card bg-primary text-primary-foreground transition-[scale] duration-150 active:scale-95"
+                    className="flex h-12 w-14 items-center justify-center rounded-card bg-primary text-primary-foreground focus-ring transition-[scale] duration-150 active:scale-95"
                   >
                     <Icon className="size-7" strokeWidth={2.25} />
                   </Link>
@@ -63,7 +66,7 @@ export function AppNav({ userName }: { userName?: string | null }) {
                   href={href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "focus-ring flex flex-1 flex-col items-center justify-center gap-1 rounded-control text-caption transition-colors",
+                    "flex flex-1 flex-col items-center justify-center gap-1 rounded-control text-caption focus-ring transition-colors",
                     active ? "font-semibold text-foreground" : "text-muted-foreground",
                   )}
                 >
@@ -77,13 +80,17 @@ export function AppNav({ userName }: { userName?: string | null }) {
       </nav>
 
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r border-border bg-background px-3 py-6 lg:flex">
-        <Link href="/today" aria-label="Menta, Heute" className="focus-ring mb-6 flex w-fit items-center rounded-control px-3 py-1">
+        <Link
+          href="/today"
+          aria-label="Menta, Heute"
+          className="mb-6 flex w-fit items-center rounded-control px-3 py-1 focus-ring"
+        >
           <Logo size={28} />
         </Link>
 
         <Link
           href="/log"
-          className="focus-ring mb-6 flex h-11 items-center gap-2.5 rounded-control bg-primary px-3 font-semibold text-primary-foreground transition-[filter,scale] duration-150 hover:brightness-105 active:scale-[0.98]"
+          className="mb-6 flex h-11 items-center gap-2.5 rounded-control bg-primary px-3 font-semibold text-primary-foreground focus-ring transition-[filter,scale] duration-150 hover:brightness-105 active:scale-[0.98]"
         >
           <Plus className="size-5" strokeWidth={2.5} />
           Essen loggen
@@ -94,7 +101,13 @@ export function AppNav({ userName }: { userName?: string | null }) {
           <ul className="flex flex-col gap-0.5">
             {ITEMS.filter((i) => !("primary" in i)).map(({ href, label, icon }) => (
               <li key={href}>
-                <SideLink href={href} label={label} icon={icon} active={isActive(pathname, href)} shortcut={shortcutFor(href)} />
+                <SideLink
+                  href={href}
+                  label={label}
+                  icon={icon}
+                  active={isActive(pathname, href)}
+                  shortcut={shortcutFor(href)}
+                />
               </li>
             ))}
           </ul>
@@ -110,16 +123,19 @@ export function AppNav({ userName }: { userName?: string | null }) {
         <button
           type="button"
           onClick={openShortcutHelp}
-          className="focus-ring mt-4 flex h-10 items-center justify-between rounded-control px-3 text-body-sm text-muted-foreground hover:bg-accent hover:text-foreground"
+          className="mt-4 flex h-10 items-center justify-between rounded-control px-3 text-body-sm text-muted-foreground focus-ring hover:bg-accent hover:text-foreground"
         >
           Tastenkürzel
           <Kbd>?</Kbd>
         </button>
         <Link
           href="/settings/account"
-          className="focus-ring flex h-12 items-center gap-3 rounded-control px-3 text-body-sm text-muted-foreground hover:bg-accent hover:text-foreground"
+          className="flex h-12 items-center gap-3 rounded-control px-3 text-body-sm text-muted-foreground focus-ring hover:bg-accent hover:text-foreground"
         >
-          <span aria-hidden className="flex size-7 items-center justify-center rounded-full bg-secondary text-caption font-semibold text-foreground">
+          <span
+            aria-hidden
+            className="flex size-7 items-center justify-center rounded-full bg-secondary text-caption font-semibold text-foreground"
+          >
             {(userName ?? "?").trim().charAt(0).toUpperCase() || "?"}
           </span>
           <span className="min-w-0 flex-1 truncate">{userName ?? "Konto"}</span>
@@ -148,14 +164,18 @@ function SideLink({
       aria-current={active ? "page" : undefined}
       aria-keyshortcuts={shortcut}
       className={cn(
-        "focus-ring group flex h-10 items-center gap-3 rounded-control px-3 text-body-sm transition-colors",
-        active ? "bg-accent font-semibold text-foreground" : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
+        "group flex h-10 items-center gap-3 rounded-control px-3 text-body-sm focus-ring transition-colors",
+        active
+          ? "bg-accent font-semibold text-foreground"
+          : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
       )}
     >
       <Icon className="size-4.5" strokeWidth={active ? 2.25 : 1.75} />
       <span className="flex-1">{label}</span>
       {shortcut && (
-        <Kbd className="opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">{shortcut}</Kbd>
+        <Kbd className="opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+          {shortcut}
+        </Kbd>
       )}
     </Link>
   );

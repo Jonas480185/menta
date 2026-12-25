@@ -180,10 +180,22 @@ export const STATES: ScreenState[] = [
   state("today", "focus", "/today", { user: "partial", act: tabs(4) }),
   state("diary", "past-day", `/diary/${addDays(today, -2)}`, { user: "many" }),
   state("diary", "future-day", `/diary/${addDays(today, 2)}`, { user: "partial" }),
-  state("diary", "meal-menu", `/diary/${today}`, { user: "partial", act: button("Optionen für Mittagessen") }),
-  state("diary", "entry-menu", `/diary/${today}`, { user: "partial", act: button("Aktionen für Skyr natur") }),
-  state("diary", "move-sheet", `/diary/${today}`, { user: "partial", act: entryAction("Skyr natur", "Verschieben") }),
-  state("diary", "copy-sheet", `/diary/${today}`, { user: "many", act: entryAction("Skyr natur", "Kopieren") }),
+  state("diary", "meal-menu", `/diary/${today}`, {
+    user: "partial",
+    act: button("Optionen für Mittagessen"),
+  }),
+  state("diary", "entry-menu", `/diary/${today}`, {
+    user: "partial",
+    act: button("Aktionen für Skyr natur"),
+  }),
+  state("diary", "move-sheet", `/diary/${today}`, {
+    user: "partial",
+    act: entryAction("Skyr natur", "Verschieben"),
+  }),
+  state("diary", "copy-sheet", `/diary/${today}`, {
+    user: "many",
+    act: entryAction("Skyr natur", "Kopieren"),
+  }),
   state("diary", "deleted", `/diary/${today}`, {
     user: "scratch",
     act: oneAtATime(async (page) => {
@@ -446,7 +458,10 @@ export const STATES: ScreenState[] = [
       await page.getByRole("button", { name: "Zutat hinzufügen" }).click();
       const dialog = page.getByRole("dialog");
       await dialog.getByRole("searchbox").fill("haferflocken");
-      await dialog.getByRole("button", { name: /^Haferflocken/ }).first().click();
+      await dialog
+        .getByRole("button", { name: /^Haferflocken/ })
+        .first()
+        .click();
       await dialog.getByRole("button", { name: "Übernehmen" }).waitFor();
     },
   }),

@@ -65,10 +65,7 @@ export function ThemeToggle({ iconOnly = false, className }: ThemeToggleProps) {
     <div
       role="radiogroup"
       aria-label="Farbschema"
-      className={cn(
-        "bg-surface-inset inline-flex gap-1 rounded-[calc(var(--radius-md)+4px)] p-1",
-        className,
-      )}
+      className={cn("inline-flex gap-1 rounded-[calc(var(--radius-md)+4px)] bg-surface-inset p-1", className)}
     >
       {THEMES.map((value, index) => {
         const { label, icon: Icon } = OPTIONS[value];
@@ -90,7 +87,7 @@ export function ThemeToggle({ iconOnly = false, className }: ThemeToggleProps) {
             onClick={() => setTheme(value)}
             onKeyDown={(e) => onKeyDown(e, index)}
             className={cn(
-              "text-muted-foreground inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3",
+              "inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-muted-foreground",
               "text-body-sm font-medium transition-[background-color,color,box-shadow] duration-150",
               "hover:text-foreground",
               "aria-checked:bg-card aria-checked:text-foreground aria-checked:shadow-sm",

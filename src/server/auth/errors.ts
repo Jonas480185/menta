@@ -7,7 +7,10 @@ import { authErrorMessage } from "./messages";
  * German message (optionally attached to a form field), so server actions can return a
  * normal ActionResult via runAction().
  */
-export async function callAuthApi<T>(fn: () => Promise<T>, fieldForCode: Record<string, string> = {}): Promise<T> {
+export async function callAuthApi<T>(
+  fn: () => Promise<T>,
+  fieldForCode: Record<string, string> = {},
+): Promise<T> {
   try {
     return await fn();
   } catch (err) {

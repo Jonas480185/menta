@@ -6,16 +6,16 @@
 
 ## 1. Geschwindigkeit
 
-| Regel | Konkret |
-|---|---|
-| **Optimistische UI** | Hinzufügen, Löschen, Menge ändern, Favorit, Wasser, Gewicht: UI aktualisiert sofort (≤ 100 ms), Server bestätigt im Hintergrund. Bei Fehler: Zustand zurückrollen + Toast „Konnte nicht gespeichert werden. **Erneut versuchen**“. |
-| **Rückgängig statt Bestätigen** | Keine „Wirklich löschen?“-Dialoge für Einträge. Toast mit „Rückgängig“ für 5 s. Bestätigungsdialoge nur für Konto löschen und Rezept/Food löschen, das in Rezepten verwendet wird. |
-| **Letzte Portion merken** | Quick-Add und Food-Detail verwenden `food_usage.last_serving_id` + `last_quantity`; sonst die Portion mit `is_default`, sonst 100 g/ml. |
-| **Mahlzeit vorauswählen** | Reihenfolge: 1. `meal`-Parameter aus URL. 2. `food_usage.last_meal_id`, wenn dieses Food ≥ 3× in derselben Mahlzeit geloggt wurde. 3. Uhrzeit: aktive Mahlzeit, deren `default_time` am nächsten an „jetzt“ liegt, max. ±2 h. 4. Sonst „Snacks“ (bzw. letzte Mahlzeit in Sortierung). Standardzeiten: Frühstück 07:30, Mittagessen 12:30, Abendessen 18:30, Snacks ohne Zeit. |
-| **Datum bleibt Kontext** | Wer aus einem vergangenen Tag loggt, loggt in diesen Tag. Der Kontext-Chip „Frühstück · Do., 24. Sept.“ macht das sichtbar. |
-| **Mehrfach-Loggen** | Nach „Hinzufügen“ bleibt `/log` offen (Suche geleert), Sammel-Leiste zeigt Anzahl + kcal; „Fertig“ kehrt zurück. |
-| **Wahrgenommene Performance** | Server Components rendern Daten sofort; Skeletons erst nach 150 ms; kein Layout-Sprung (CLS < 0,1); Suche debounced 150 ms, Ergebnisse ≤ 300 ms lokal. |
-| **Tastatur passend** | `inputmode="decimal"` für Mengen/Gewicht, `numeric` für Barcodes; Enter im Suchfeld öffnet ersten Treffer. |
+| Regel                           | Konkret                                                                                                                                                                                                                                                                                                                                                                       |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Optimistische UI**            | Hinzufügen, Löschen, Menge ändern, Favorit, Wasser, Gewicht: UI aktualisiert sofort (≤ 100 ms), Server bestätigt im Hintergrund. Bei Fehler: Zustand zurückrollen + Toast „Konnte nicht gespeichert werden. **Erneut versuchen**“.                                                                                                                                            |
+| **Rückgängig statt Bestätigen** | Keine „Wirklich löschen?“-Dialoge für Einträge. Toast mit „Rückgängig“ für 5 s. Bestätigungsdialoge nur für Konto löschen und Rezept/Food löschen, das in Rezepten verwendet wird.                                                                                                                                                                                            |
+| **Letzte Portion merken**       | Quick-Add und Food-Detail verwenden `food_usage.last_serving_id` + `last_quantity`; sonst die Portion mit `is_default`, sonst 100 g/ml.                                                                                                                                                                                                                                       |
+| **Mahlzeit vorauswählen**       | Reihenfolge: 1. `meal`-Parameter aus URL. 2. `food_usage.last_meal_id`, wenn dieses Food ≥ 3× in derselben Mahlzeit geloggt wurde. 3. Uhrzeit: aktive Mahlzeit, deren `default_time` am nächsten an „jetzt“ liegt, max. ±2 h. 4. Sonst „Snacks“ (bzw. letzte Mahlzeit in Sortierung). Standardzeiten: Frühstück 07:30, Mittagessen 12:30, Abendessen 18:30, Snacks ohne Zeit. |
+| **Datum bleibt Kontext**        | Wer aus einem vergangenen Tag loggt, loggt in diesen Tag. Der Kontext-Chip „Frühstück · Do., 24. Sept.“ macht das sichtbar.                                                                                                                                                                                                                                                   |
+| **Mehrfach-Loggen**             | Nach „Hinzufügen“ bleibt `/log` offen (Suche geleert), Sammel-Leiste zeigt Anzahl + kcal; „Fertig“ kehrt zurück.                                                                                                                                                                                                                                                              |
+| **Wahrgenommene Performance**   | Server Components rendern Daten sofort; Skeletons erst nach 150 ms; kein Layout-Sprung (CLS < 0,1); Suche debounced 150 ms, Ergebnisse ≤ 300 ms lokal.                                                                                                                                                                                                                        |
+| **Tastatur passend**            | `inputmode="decimal"` für Mengen/Gewicht, `numeric` für Barcodes; Enter im Suchfeld öffnet ersten Treffer.                                                                                                                                                                                                                                                                    |
 
 ## 2. Klarheit
 
@@ -36,19 +36,19 @@
 Grundhaltung: Milo und die App sind ein ruhiger, kompetenter Begleiter. Wir beschreiben, wir bewerten nicht.
 Essen ist nie „gut“ oder „schlecht“, der Nutzer auch nicht. Anrede: **du**. Kurze Sätze. Keine Ausrufezeichen-Ketten, keine Emojis in UI-Texten.
 
-| Verboten | Stattdessen |
-|---|---|
-| „Du warst heute schlecht.“ | „Heute war etwas mehr: kein Problem. Morgen ist ein neuer Tag.“ |
-| „Du hast dein Ziel verfehlt.“ | „310 kcal über Ziel. Über die Woche gleicht sich das oft aus.“ |
-| „Zu viel gegessen!“ / „Achtung: Limit überschritten!“ | „Über deinem Tagesziel“ |
-| „Du hast versagt / aufgegeben.“ | „Schön, dass du wieder da bist. Weiter geht’s.“ |
-| „Deine Serie ist verloren!“ | „Neue Serie, neuer Start. Deine Bestmarke: 12 Tage.“ |
-| „Sündigen“, „Cheat Day“, „Schummeln“, „böse Lebensmittel“ | Neutral benennen: „Pizza“, „freier Tag“ |
-| „Das musst du wieder abtrainieren.“ / „Verbrenne X kcal, um das auszugleichen.“ | Kein Zusammenhang zwischen Essen und Sport als Strafe: nie formulieren. |
-| „Du musst mehr Protein essen.“ | „Protein ist heute noch ausbaufähig. Skyr oder Linsen passen gut.“ |
-| „Nur noch 200 kcal!“ (Knappheit) | „Noch 200 kcal übrig.“ |
-| „Keine Einträge. Du hast nichts getrackt.“ | „Für diesen Tag ist noch nichts eingetragen.“ |
-| „Fehler 500“ / „Ungültige Eingabe“ | „Das hat nicht geklappt. Deine Daten sind sicher: versuch es gleich noch mal.“ / „Bitte eine Zahl zwischen 35 und 300 eingeben.“ |
+| Verboten                                                                        | Stattdessen                                                                                                                      |
+| ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| „Du warst heute schlecht.“                                                      | „Heute war etwas mehr: kein Problem. Morgen ist ein neuer Tag.“                                                                  |
+| „Du hast dein Ziel verfehlt.“                                                   | „310 kcal über Ziel. Über die Woche gleicht sich das oft aus.“                                                                   |
+| „Zu viel gegessen!“ / „Achtung: Limit überschritten!“                           | „Über deinem Tagesziel“                                                                                                          |
+| „Du hast versagt / aufgegeben.“                                                 | „Schön, dass du wieder da bist. Weiter geht’s.“                                                                                  |
+| „Deine Serie ist verloren!“                                                     | „Neue Serie, neuer Start. Deine Bestmarke: 12 Tage.“                                                                             |
+| „Sündigen“, „Cheat Day“, „Schummeln“, „böse Lebensmittel“                       | Neutral benennen: „Pizza“, „freier Tag“                                                                                          |
+| „Das musst du wieder abtrainieren.“ / „Verbrenne X kcal, um das auszugleichen.“ | Kein Zusammenhang zwischen Essen und Sport als Strafe: nie formulieren.                                                          |
+| „Du musst mehr Protein essen.“                                                  | „Protein ist heute noch ausbaufähig. Skyr oder Linsen passen gut.“                                                               |
+| „Nur noch 200 kcal!“ (Knappheit)                                                | „Noch 200 kcal übrig.“                                                                                                           |
+| „Keine Einträge. Du hast nichts getrackt.“                                      | „Für diesen Tag ist noch nichts eingetragen.“                                                                                    |
+| „Fehler 500“ / „Ungültige Eingabe“                                              | „Das hat nicht geklappt. Deine Daten sind sicher: versuch es gleich noch mal.“ / „Bitte eine Zahl zwischen 35 und 300 eingeben.“ |
 
 Zusatzregeln: Keine Körperbewertungen („zu dick“, „Problemzonen“). BMI wird nicht prominent gezeigt. Gewichtszunahme
 bei Ziel „Abnehmen“ wird sachlich als Trend beschrieben („Trend +0,3 kg in 7 Tagen: Tagesschwankungen sind normal“).
@@ -107,11 +107,11 @@ bei Ziel „Abnehmen“ wird sachlich als Trend beschrieben („Trend +0,3 kg in
 
 ## 9. Zustände: jede Ansicht hat vier
 
-| Zustand | Regel |
-|---|---|
-| **Daten** | Echte Daten, nie Mock-Werte. |
-| **Leer** | Erklärt in einem Satz, warum leer, und bietet genau eine Hauptaktion (oft mit Milo). Keine leeren Charts mit Achsen. |
-| **Laden** | Skeleton in der Geometrie des Inhalts, erscheint nach 150 ms. Kein Vollbild-Spinner. |
+| Zustand    | Regel                                                                                                                 |
+| ---------- | --------------------------------------------------------------------------------------------------------------------- |
+| **Daten**  | Echte Daten, nie Mock-Werte.                                                                                          |
+| **Leer**   | Erklärt in einem Satz, warum leer, und bietet genau eine Hauptaktion (oft mit Milo). Keine leeren Charts mit Achsen.  |
+| **Laden**  | Skeleton in der Geometrie des Inhalts, erscheint nach 150 ms. Kein Vollbild-Spinner.                                  |
 | **Fehler** | Freundlich, konkret, mit „Erneut versuchen“. Teilfehler bleiben lokal auf der Karte, der Rest der Seite funktioniert. |
 
 ## 10. Checkliste für jeden UI-PR

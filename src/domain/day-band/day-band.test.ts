@@ -28,7 +28,14 @@ describe("distribute", () => {
 describe("computeDayBand", () => {
   it("is empty without meals and puts the mark at the end", () => {
     const g = computeDayBand({ meals: [], targetKcal: 2200 });
-    expect(g).toMatchObject({ status: "empty", segments: [], mark: 1, freeKcal: 2200, overKcal: 0, activityStart: null });
+    expect(g).toMatchObject({
+      status: "empty",
+      segments: [],
+      mark: 1,
+      freeKcal: 2200,
+      overKcal: 0,
+      activityStart: null,
+    });
   });
 
   it("lays meals out in order and leaves the rest free", () => {
@@ -77,7 +84,11 @@ describe("computeDayBand", () => {
   });
 
   it("shows proportions without a mark when there is no target", () => {
-    const g = computeDayBand({ meals: [meal("a", 100), meal("b", 300)], targetKcal: null, activityKcal: 200 });
+    const g = computeDayBand({
+      meals: [meal("a", 100), meal("b", 300)],
+      targetKcal: null,
+      activityKcal: 200,
+    });
     expect(g).toMatchObject({ mark: null, activityStart: null, budgetKcal: 0, overKcal: 0, status: "under" });
     expect(g.segments[1]!.width).toBeCloseTo(0.75);
   });

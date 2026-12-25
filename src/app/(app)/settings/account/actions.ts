@@ -50,7 +50,11 @@ export async function changePasswordAction(input: ChangePasswordInput): Promise<
           body: { currentPassword, newPassword, revokeOtherSessions: true },
           headers: requestHeaders,
         }),
-      { INVALID_PASSWORD: "currentPassword", PASSWORD_TOO_SHORT: "newPassword", PASSWORD_TOO_LONG: "newPassword" },
+      {
+        INVALID_PASSWORD: "currentPassword",
+        PASSWORD_TOO_SHORT: "newPassword",
+        PASSWORD_TOO_LONG: "newPassword",
+      },
     );
     revalidatePath(ACCOUNT_PATH);
   });

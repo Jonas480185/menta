@@ -10,5 +10,12 @@ export {
   targetsFromProfile,
   targetsFromSnapshot,
 } from "./targets";
-export { getCountedActivityByDate, getDaySummary, type DayEntry, type DayMeal, type DayMealGroup, type DaySummary } from "./summary";
+export {
+  getCountedActivityByDate,
+  getDaySummary,
+  type DayEntry,
+  type DayMeal,
+  type DayMealGroup,
+  type DaySummary,
+} from "./summary";
 export { getDailyTotals, getLoggedDates, type DailyTotalsRow } from "./range";

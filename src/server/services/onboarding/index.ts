@@ -63,7 +63,10 @@ export async function completeOnboarding(ctx: ServiceContext, raw: OnboardingInp
       grams: input.macroMode === "grams" ? input.grams : undefined,
     });
     await refreshTargetsFrom(tx, today);
-    await tx.db.update(userProfiles).set({ onboardingCompletedAt: new Date() }).where(eq(userProfiles.userId, tx.userId));
+    await tx.db
+      .update(userProfiles)
+      .set({ onboardingCompletedAt: new Date() })
+      .where(eq(userProfiles.userId, tx.userId));
   });
 }
 

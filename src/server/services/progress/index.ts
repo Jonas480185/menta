@@ -15,7 +15,11 @@ export interface IntakeHistory {
   meals: { id: string; name: string; kcal: number }[];
 }
 
-async function countedActivity(ctx: ServiceContext, from: IsoDate, to: IsoDate): Promise<Map<IsoDate, number>> {
+async function countedActivity(
+  ctx: ServiceContext,
+  from: IsoDate,
+  to: IsoDate,
+): Promise<Map<IsoDate, number>> {
   const profile = await getProfile(ctx);
   if (!profile.addActivityCalories) return new Map();
   const rows = await ctx.db
@@ -29,7 +33,11 @@ async function countedActivity(ctx: ServiceContext, from: IsoDate, to: IsoDate):
   return new Map(rows.map((r) => [r.date, r.kcal]));
 }
 
-export async function getIntakeHistory(ctx: ServiceContext, from: IsoDate, to: IsoDate): Promise<IntakeHistory> {
+export async function getIntakeHistory(
+  ctx: ServiceContext,
+  from: IsoDate,
+  to: IsoDate,
+): Promise<IntakeHistory> {
   const [rows, activity, perMeal] = await Promise.all([
     getDailyTotals(ctx, from, to),
     countedActivity(ctx, from, to),

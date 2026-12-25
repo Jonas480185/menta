@@ -16,7 +16,13 @@ import { formatKcal, formatRelativeDay, formatWeightKg, NBSP } from "@/lib/forma
 export interface BodyListProps {
   today: IsoDate;
   water: { totalMl: number; goalMl: number };
-  activity: { activeKcal: number; minutes: number; count: number; weightKg: number; weightIsFallback: boolean };
+  activity: {
+    activeKcal: number;
+    minutes: number;
+    count: number;
+    weightKg: number;
+    weightIsFallback: boolean;
+  };
   weight: {
     current: { date: IsoDate; weightKg: number } | null;
     trendCurrent: number | null;
@@ -28,7 +34,8 @@ export interface BodyListProps {
 /** Water, activity and weight as one grouped list: value on the left, the one action on the right. */
 export function BodyList({ today, water, activity, weight }: BodyListProps) {
   const [waterMl, addOptimistic] = useOptimistic(water.totalMl, (total: number, ml: number) => total + ml);
-  const hasTrend = Object.keys(weight.entries).length >= MIN_ENTRIES_FOR_TREND && weight.trendCurrent !== null;
+  const hasTrend =
+    Object.keys(weight.entries).length >= MIN_ENTRIES_FOR_TREND && weight.trendCurrent !== null;
   const kg = hasTrend ? weight.trendCurrent : (weight.current?.weightKg ?? null);
   const change = hasTrend && weight.change7d !== null ? changeLabel(weight.change7d, 7) : null;
 
@@ -119,15 +126,21 @@ function Row({
 }) {
   return (
     <li className="flex items-center gap-3">
-      <Link href={href} className="focus-ring group flex min-h-16 min-w-0 flex-1 flex-col justify-center rounded-sm py-3">
+      <Link
+        href={href}
+        className="group flex min-h-16 min-w-0 flex-1 flex-col justify-center rounded-sm py-3 focus-ring"
+      >
         <span className="text-caption text-muted-foreground group-hover:underline">{label}</span>
-        <span className="tabular flex flex-wrap items-baseline gap-x-2" aria-live="polite">
+        <span className="flex flex-wrap items-baseline gap-x-2 tabular" aria-live="polite">
           <span className="text-headline">{value}</span>
           {detail && <span className="text-body-sm text-muted-foreground">{detail}</span>}
         </span>
         {progress !== undefined && (
           <span aria-hidden className="mt-1.5 block h-1 max-w-48 overflow-hidden rounded-full bg-band-free">
-            <span className="block h-full rounded-full bg-water transition-[width] duration-300" style={{ width: `${progress * 100}%` }} />
+            <span
+              className="block h-full rounded-full bg-water transition-[width] duration-300"
+              style={{ width: `${progress * 100}%` }}
+            />
           </span>
         )}
       </Link>

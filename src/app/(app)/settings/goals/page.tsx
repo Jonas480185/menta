@@ -55,7 +55,15 @@ export default async function GoalsPage() {
         }
         dayProfiles={all
           .filter((p) => !p.isDefault && !p.archivedAt)
-          .map((p) => ({ id: p.id, name: p.name, calorieTarget: p.calorieTarget, proteinG: p.proteinG, carbsG: p.carbsG, fatG: p.fatG, weekdays: p.weekdays }))}
+          .map((p) => ({
+            id: p.id,
+            name: p.name,
+            calorieTarget: p.calorieTarget,
+            proteinG: p.proteinG,
+            carbsG: p.carbsG,
+            fatG: p.fatG,
+            weekdays: p.weekdays,
+          }))}
       />
     </Page>
   );

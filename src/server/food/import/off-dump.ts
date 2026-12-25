@@ -32,7 +32,10 @@ export async function* readCachedOffPages(cacheDir: string): AsyncGenerator<unkn
   }
   const seen = new Set<string>();
   for (const f of files) {
-    const data = JSON.parse(await readFile(path.join(cacheDir, f), "utf8")) as { products?: unknown[]; hits?: unknown[] };
+    const data = JSON.parse(await readFile(path.join(cacheDir, f), "utf8")) as {
+      products?: unknown[];
+      hits?: unknown[];
+    };
     for (const p of data.products ?? data.hits ?? []) {
       const code = productCode(p);
       if (!code || seen.has(code)) continue;

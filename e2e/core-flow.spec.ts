@@ -22,11 +22,16 @@ test("signup → onboarding → log food → change portion → persists after r
 
   await page.goto("/log");
   await page.getByRole("searchbox").fill("haferflocken");
-  await page.getByRole("link", { name: /^Haferflocken/ }).first().click();
+  await page
+    .getByRole("link", { name: /^Haferflocken/ })
+    .first()
+    .click();
   await page.getByRole("button", { name: /Hinzufügen/ }).click();
   await page.waitForURL("**/today");
 
-  const today = await page.evaluate(() => new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Berlin" }));
+  const today = await page.evaluate(() =>
+    new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Berlin" }),
+  );
   await page.goto(`/diary/${today}`);
   await page.getByRole("link", { name: /Haferflocken/ }).click();
   await page.getByLabel("Menge").fill("300");

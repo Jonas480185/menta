@@ -42,7 +42,13 @@ describe("updateProfile", () => {
       goalPace: "slow",
       targetWeightKg: 60,
     });
-    expect(row).toMatchObject({ sex: "female", heightCm: 168.5, goalType: "lose", goalPace: "slow", targetWeightKg: 60 });
+    expect(row).toMatchObject({
+      sex: "female",
+      heightCm: 168.5,
+      goalType: "lose",
+      goalPace: "slow",
+      targetWeightKg: 60,
+    });
     expect((await getProfile(other)).heightCm).toBe(160);
   });
 
@@ -74,7 +80,9 @@ describe("updateProfile", () => {
       code: "VALIDATION",
       fieldErrors: { birthDate: [expect.stringContaining("zwischen 14 und 120")] },
     });
-    await expect(updateProfile(ctx, { birthDate: addDays(today, 1) })).rejects.toMatchObject({ code: "VALIDATION" });
+    await expect(updateProfile(ctx, { birthDate: addDays(today, 1) })).rejects.toMatchObject({
+      code: "VALIDATION",
+    });
   });
 
   it("rejects unknown calculators and invalid time zones", async () => {
@@ -130,7 +138,12 @@ describe("getCurrentWeight", () => {
 
   it("falls back to the start weight, then null", async () => {
     const withStart = await createTestUser(db, { startWeightKg: 72 });
-    expect(await getCurrentWeight(withStart)).toEqual({ weightKg: 72, source: "start", date: null, bodyFatPct: null });
+    expect(await getCurrentWeight(withStart)).toEqual({
+      weightKg: 72,
+      source: "start",
+      date: null,
+      bodyFatPct: null,
+    });
     const empty = await createTestUser(db);
     expect(await getCurrentWeightKg(empty)).toBeNull();
   });

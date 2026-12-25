@@ -39,7 +39,12 @@ export default async function SettingsPage() {
             title="Kalorien und Makros"
             description={goal ? `${formatKcal(goal.calorieTarget)} am Tag` : "Noch kein Ziel"}
           />
-          <ListItem href="/settings/profile" leading={<Icon icon={User} />} title="Körperdaten und Aktivität" description={body} />
+          <ListItem
+            href="/settings/profile"
+            leading={<Icon icon={User} />}
+            title="Körperdaten und Aktivität"
+            description={body}
+          />
           <ListItem
             href="/settings/meals"
             leading={<Icon icon={UtensilsCrossed} />}
@@ -54,7 +59,12 @@ export default async function SettingsPage() {
           <ListItem href="/achievements" leading={<Icon icon={Trophy} />} title="Erfolge" />
         </ListGroup>
         <ListGroup variant="plain" title="App">
-          <ListItem href="/settings/account" leading={<Icon icon={Settings} />} title="Konto" description={user?.email} />
+          <ListItem
+            href="/settings/account"
+            leading={<Icon icon={Settings} />}
+            title="Konto"
+            description={user?.email}
+          />
         </ListGroup>
         <section className="flex flex-col items-start gap-2">
           <h2 className="text-overline text-muted-foreground">Darstellung</h2>

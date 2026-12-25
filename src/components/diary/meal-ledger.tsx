@@ -37,7 +37,9 @@ export interface MealLedgerProps {
 
 /** The day as one list: meals in order, their entries with portion, macros and calories. */
 export function MealLedger({ meals, date, today, action }: MealLedgerProps) {
-  const options: MealOption[] = meals.filter((m) => !m.meal.isArchived).map(({ meal }) => ({ id: meal.id, name: meal.name }));
+  const options: MealOption[] = meals
+    .filter((m) => !m.meal.isArchived)
+    .map(({ meal }) => ({ id: meal.id, name: meal.name }));
   const hasEntries = meals.some((m) => m.entries.length > 0);
 
   return (
@@ -59,7 +61,10 @@ export function MealLedger({ meals, date, today, action }: MealLedgerProps) {
             {m.short}
           </span>
         ))}
-        <span aria-hidden className="col-start-2 text-right text-caption text-muted-foreground @[38rem]/ledger:col-start-5">
+        <span
+          aria-hidden
+          className="col-start-2 text-right text-caption text-muted-foreground @[38rem]/ledger:col-start-5"
+        >
           {hasEntries ? "kcal" : ""}
         </span>
       </div>
@@ -98,7 +103,12 @@ function Meal({
         )}
       >
         <div className="flex min-w-0 items-center gap-1">
-          <h3 id={headingId} data-meal-heading tabIndex={-1} className="focus-ring min-w-0 rounded-sm text-heading wrap-anywhere">
+          <h3
+            id={headingId}
+            data-meal-heading
+            tabIndex={-1}
+            className="min-w-0 rounded-sm text-heading wrap-anywhere focus-ring"
+          >
             {meal.name}
           </h3>
           <MealMenu
@@ -121,7 +131,7 @@ function Meal({
             )}
           </span>
         ))}
-        <span className="tabular text-right text-headline">
+        <span className="text-right text-headline tabular">
           {filled && (
             <>
               {formatNumber(totals.kcal)}
@@ -165,13 +175,16 @@ function Entry({
 }) {
   const href = entry.foodId ? `/log/food/${entry.foodId}?entry=${entry.id}` : null;
   const { proteinG, carbsG, fatG, kcal } = entry.totals;
-  const rowClass = "col-span-2 grid min-h-16 min-w-0 grid-cols-subgrid items-center rounded-sm py-2.5 @[38rem]/ledger:col-span-5";
+  const rowClass =
+    "col-span-2 grid min-h-16 min-w-0 grid-cols-subgrid items-center rounded-sm py-2.5 @[38rem]/ledger:col-span-5";
   const content = (
     <>
       <span className="min-w-0">
-        <span className="block text-body wrap-anywhere hyphens-auto group-hover/entry:underline">{entry.foodName}</span>
+        <span className="block text-body wrap-anywhere hyphens-auto group-hover/entry:underline">
+          {entry.foodName}
+        </span>
         <span className="flex flex-wrap items-center gap-x-3 text-body-sm text-muted-foreground">
-          <span className="tabular wrap-anywhere">{portionText(entry)}</span>
+          <span className="wrap-anywhere tabular">{portionText(entry)}</span>
           <MacroChips protein={proteinG} carbs={carbsG} fat={fatG} className="@[38rem]/ledger:hidden" />
         </span>
       </span>
@@ -182,7 +195,7 @@ function Entry({
           {NBSP}g
         </span>
       ))}
-      <span className="tabular text-right text-body font-semibold">
+      <span className="text-right text-body font-semibold tabular">
         {formatNumber(kcal)}
         <span className="sr-only"> kcal</span>
       </span>

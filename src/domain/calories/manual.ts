@@ -28,7 +28,12 @@ export interface ManualTargetCheck {
  */
 export function checkManualTarget(calc: CalorieCalculation, manualKcal: number): ManualTargetCheck {
   const { min, max } = MANUAL_TARGET_LIMITS;
-  if (typeof manualKcal !== "number" || !Number.isFinite(manualKcal) || manualKcal < min || manualKcal > max) {
+  if (
+    typeof manualKcal !== "number" ||
+    !Number.isFinite(manualKcal) ||
+    manualKcal < min ||
+    manualKcal > max
+  ) {
     throw new CalorieInputError(
       "target",
       `Bitte eine Zahl zwischen ${formatNumber(min)} und ${formatNumber(max)} kcal eingeben.`,

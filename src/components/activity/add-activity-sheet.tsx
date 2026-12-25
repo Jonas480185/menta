@@ -75,7 +75,13 @@ export function AddActivitySheet({
       trigger={trigger}
       open={open}
       onOpenChange={setOpen}
-      title={selection ? (selection.kind === "met" ? selection.met.name : "Eigene Aktivität") : "Aktivität hinzufügen"}
+      title={
+        selection
+          ? selection.kind === "met"
+            ? selection.met.name
+            : "Eigene Aktivität"
+          : "Aktivität hinzufügen"
+      }
       snapPoints={[0.85]}
     >
       {open &&
@@ -149,7 +155,9 @@ function PickStep({ onPick }: { onPick: (selection: Selection) => void }) {
                 >
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span className="truncate text-body font-medium text-foreground">{met.name}</span>
-                    <span className="truncate text-body-sm text-muted-foreground">{TYPE_LABEL[met.type]}</span>
+                    <span className="truncate text-body-sm text-muted-foreground">
+                      {TYPE_LABEL[met.type]}
+                    </span>
                   </span>
                   <span className="shrink-0 text-caption text-muted-foreground tabular">
                     {formatNumber(met.met, { maxFractionDigits: 1 })} MET
@@ -184,12 +192,21 @@ function DetailStep({
   const [name, setName] = useState("");
   const [durationMin, setDurationMin] = useState<number | null>(30);
   const [kcalTouched, setKcalTouched] = useState(false);
-  const estimate = isMet && durationMin != null ? estimateActivityKcal({ met: selection.met.met, weightKg, durationMin }) : null;
-  const [caloriesBurned, setCaloriesBurned] = useState<number | null>(estimate !== null ? Math.round(estimate) : null);
+  const estimate =
+    isMet && durationMin != null
+      ? estimateActivityKcal({ met: selection.met.met, weightKg, durationMin })
+      : null;
+  const [caloriesBurned, setCaloriesBurned] = useState<number | null>(
+    estimate !== null ? Math.round(estimate) : null,
+  );
   const [note, setNote] = useState("");
   const [clientErrors, setClientErrors] = useState<FieldErrors>({});
 
-  const { execute, isPending, fieldErrors: serverErrors } = useAction(addActivityAction, {
+  const {
+    execute,
+    isPending,
+    fieldErrors: serverErrors,
+  } = useAction(addActivityAction, {
     successMessage: (entry) => `${entry.name} hinzugefügt.`,
     onSuccess: (entry) => onAdded(entry),
   });
@@ -199,7 +216,9 @@ function DetailStep({
   const setDuration = (value: number | null) => {
     setDurationMin(value);
     if (isMet && !kcalTouched && value != null) {
-      setCaloriesBurned(Math.round(estimateActivityKcal({ met: selection.met.met, weightKg, durationMin: value })));
+      setCaloriesBurned(
+        Math.round(estimateActivityKcal({ met: selection.met.met, weightKg, durationMin: value })),
+      );
     }
   };
 
@@ -271,7 +290,8 @@ function DetailStep({
 
       <div className="flex flex-col gap-2">
         <Label htmlFor={`${id}-kcal`}>
-          Kalorien {isMet && !kcalTouched && <span className="font-normal text-muted-foreground">(geschätzt)</span>}
+          Kalorien{" "}
+          {isMet && !kcalTouched && <span className="font-normal text-muted-foreground">(geschätzt)</span>}
         </Label>
         <NumberInput
           id={`${id}-kcal`}
@@ -301,7 +321,9 @@ function DetailStep({
           )
         )}
         {isMet && estimate !== null && (
-          <p className="text-caption text-muted-foreground">Automatisch: {formatKcal(Math.round(estimate))}</p>
+          <p className="text-caption text-muted-foreground">
+            Automatisch: {formatKcal(Math.round(estimate))}
+          </p>
         )}
       </div>
 

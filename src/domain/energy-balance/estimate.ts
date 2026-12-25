@@ -57,10 +57,14 @@ export type ExpenditureEstimate =
  * Splits logged days into usable and clearly unfinished ones. A day is unfinished when it has
  * less than 600 kcal, or less than half of the person's median logged day.
  */
-export function splitIncompleteDays(days: readonly IntakeDay[]): { usable: IntakeDay[]; incomplete: IntakeDay[] } {
+export function splitIncompleteDays(days: readonly IntakeDay[]): {
+  usable: IntakeDay[];
+  incomplete: IntakeDay[];
+} {
   const sorted = days.map((d) => d.kcal).sort((a, b) => a - b);
   const mid = sorted.length >> 1;
-  const median = sorted.length === 0 ? 0 : sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+  const median =
+    sorted.length === 0 ? 0 : sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
   const threshold = Math.max(
     ENERGY_BALANCE.incompleteDayAbsoluteKcal,
     median * ENERGY_BALANCE.incompleteDayShareOfMedian,
@@ -95,13 +99,17 @@ export function estimateExpenditure(input: EnergyInput): ExpenditureEstimate {
   const start =
     usable.find((d, i) => {
       const count = usable.length - i;
-      return count >= ENERGY_BALANCE.minUsableDays && coverageFrom(d.date, count) >= ENERGY_BALANCE.minCoverage;
+      return (
+        count >= ENERGY_BALANCE.minUsableDays && coverageFrom(d.date, count) >= ENERGY_BALANCE.minCoverage
+      );
     })?.date ??
     usable[0]?.date ??
     null;
 
   const days = start ? usable.filter((d) => d.date >= start) : [];
-  const weights = normalizeSamples(input.weights).filter((w) => w.date >= (start ?? earliest) && w.date <= today);
+  const weights = normalizeSamples(input.weights).filter(
+    (w) => w.date >= (start ?? earliest) && w.date <= today,
+  );
   const observed: ObservedData = {
     from: start,
     to: yesterday,
@@ -143,7 +151,10 @@ export function estimateExpenditure(input: EnergyInput): ExpenditureEstimate {
   const meanIntakeKcal = mean(kcal);
   const storedKcal = fit.slope * KCAL_PER_KG_BODY_WEIGHT;
   const expenditureKcal = meanIntakeKcal - storedKcal;
-  if (expenditureKcal < ENERGY_BALANCE.plausibleKcal.min || expenditureKcal > ENERGY_BALANCE.plausibleKcal.max) {
+  if (
+    expenditureKcal < ENERGY_BALANCE.plausibleKcal.min ||
+    expenditureKcal > ENERGY_BALANCE.plausibleKcal.max
+  ) {
     return { ...observed, status: "implausible", expenditureKcal };
   }
 

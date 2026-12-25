@@ -37,16 +37,16 @@ Die Auswertungen zeigen die Entwicklung über mehrere Wochen oder Monate. Ein ge
 
 ## Funktionen
 
-| Bereich | Funktionen |
-| --- | --- |
-| **Konto und Einrichtung** | Registrierung, Anmeldung und schrittweise Einrichtung von Körperdaten und Zielen |
-| **Ernährungstagebuch** | Lebensmittel suchen, Mengen und Portionen erfassen, Mahlzeiten oder Tage kopieren und Einträge bearbeiten |
-| **Lebensmittel und Rezepte** | Eigene Lebensmittel anlegen, Favoriten speichern und Nährwerte pro Rezeptportion berechnen |
-| **Barcode** | Produkte per Kamera suchen; unbekannte Produkte manuell anlegen |
-| **Ziele** | Kalorienziele berechnen oder manuell festlegen; Makros in Gramm oder Prozent einstellen und Ziele nach Wochentag wählen |
-| **Gewicht und Aktivität** | Gewicht, Schritte, Aktivitäten und Wasser erfassen; den Gewichtstrend anzeigen |
-| **Auswertungen** | Kalorien, Protein, erfasste Tage und Zielerreichung über Zeiträume von sieben Tagen bis zu einem Jahr anzeigen |
-| **Milo** | Hinweise zu den erfassten Werten, Serien von erfassten Tagen und freigeschaltete Erfolge anzeigen |
+| Bereich                      | Funktionen                                                                                                              |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| **Konto und Einrichtung**    | Registrierung, Anmeldung und schrittweise Einrichtung von Körperdaten und Zielen                                        |
+| **Ernährungstagebuch**       | Lebensmittel suchen, Mengen und Portionen erfassen, Mahlzeiten oder Tage kopieren und Einträge bearbeiten               |
+| **Lebensmittel und Rezepte** | Eigene Lebensmittel anlegen, Favoriten speichern und Nährwerte pro Rezeptportion berechnen                              |
+| **Barcode**                  | Produkte per Kamera suchen; unbekannte Produkte manuell anlegen                                                         |
+| **Ziele**                    | Kalorienziele berechnen oder manuell festlegen; Makros in Gramm oder Prozent einstellen und Ziele nach Wochentag wählen |
+| **Gewicht und Aktivität**    | Gewicht, Schritte, Aktivitäten und Wasser erfassen; den Gewichtstrend anzeigen                                          |
+| **Auswertungen**             | Kalorien, Protein, erfasste Tage und Zielerreichung über Zeiträume von sieben Tagen bis zu einem Jahr anzeigen          |
+| **Milo**                     | Hinweise zu den erfassten Werten, Serien von erfassten Tagen und freigeschaltete Erfolge anzeigen                       |
 
 Die lokale Lebensmitteldatenbank enthält rund 18.000 Einträge. Ergänzende Produktdaten und Barcodes können über Open Food Facts abgerufen werden. Zuletzt verwendete Lebensmittel, häufige Einträge und Favoriten erleichtern die erneute Auswahl.
 
@@ -92,52 +92,52 @@ pnpm dev
 
 Die App ist unter [localhost:3000](http://localhost:3000) erreichbar. `pnpm db:seed` führt die Migrationen aus und legt Lebensmittel sowie ein Demokonto mit drei Wochen Beispiel-Tagebuch an.
 
-| Demo-Zugang | Wert |
-| --- | --- |
-| E-Mail | `demo@menta.app` |
-| Passwort | `menta-demo-2026` |
+| Demo-Zugang | Wert              |
+| ----------- | ----------------- |
+| E-Mail      | `demo@menta.app`  |
+| Passwort    | `menta-demo-2026` |
 
 Die Beispielkonfiguration reicht für den lokalen Start. PGlite speichert die Daten in `.data/pglite`; Einträge bleiben nach einem Neustart erhalten. Für eine gehostete Instanz wird PostgreSQL ab Version 14 mit den Erweiterungen `pg_trgm` und `unaccent` benötigt. Die Verbindung wird über `DATABASE_URL` oder den Fallback `POSTGRES_URL` eingerichtet.
 
-| Befehl | Zweck |
-| --- | --- |
-| `pnpm dev` | Entwicklungsserver starten |
-| `pnpm build` · `pnpm start` | Anwendung bauen und starten |
-| `pnpm check` | Typprüfung, Lint, Vitest-Tests und Build ausführen |
-| `pnpm test:e2e` | Playwright-Test mit eigenem Server und temporärer Datenbank ausführen |
-| `pnpm screens` | Alle Ansichten in Hell und Dunkel, mobil und am Desktop nach `.shots/` rendern (`--only today`, `--list`) |
-| `pnpm db:migrate` | Datenbankschema aktualisieren |
-| `pnpm db:seed` | Lebensmittel und Beispieldaten anlegen |
-| `pnpm db:reset` | Lokale PGlite-Daten löschen und die Datenbank neu anlegen |
+| Befehl                      | Zweck                                                                                                     |
+| --------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`                  | Entwicklungsserver starten                                                                                |
+| `pnpm build` · `pnpm start` | Anwendung bauen und starten                                                                               |
+| `pnpm check`                | Typprüfung, Lint, Vitest-Tests und Build ausführen                                                        |
+| `pnpm test:e2e`             | Playwright-Test mit eigenem Server und temporärer Datenbank ausführen                                     |
+| `pnpm screens`              | Alle Ansichten in Hell und Dunkel, mobil und am Desktop nach `.shots/` rendern (`--only today`, `--list`) |
+| `pnpm db:migrate`           | Datenbankschema aktualisieren                                                                             |
+| `pnpm db:seed`              | Lebensmittel und Beispieldaten anlegen                                                                    |
+| `pnpm db:reset`             | Lokale PGlite-Daten löschen und die Datenbank neu anlegen                                                 |
 
 <details>
 <summary><b>Umgebungsvariablen</b></summary>
 
-| Variable | Standardwert | Beschreibung |
-|---|---|---|
-| `DATABASE_URL` | leer | `postgres://…` für echtes PostgreSQL, leer = PGlite |
-| `POSTGRES_URL` | leer | Fallback für `DATABASE_URL` (setzt die Supabase-Integration auf Vercel) |
-| `DATABASE_SSL_CA` | leer | Root-Zertifikat des Postgres-Anbieters (PEM), aktiviert volle Zertifikatsprüfung, z. B. für Supabase |
-| `PGLITE_DATA_DIR` | `./.data/pglite` | Datenverzeichnis für PGlite |
-| `BETTER_AUTH_SECRET` | Dev-Fallback | **In Produktion Pflicht**, ≥ 32 Zeichen (`openssl rand -base64 32`) |
-| `BETTER_AUTH_URL` | leer | Öffentliche URL der App |
-| `USDA_API_KEY` | `DEMO_KEY` | USDA FoodData Central |
-| `OFF_USER_AGENT` | App-Name | User-Agent für Open Food Facts |
-| `FOOD_EXTERNAL_PROVIDERS_ENABLED` | `true` | `false` deaktiviert externe Lebensmittelabfragen; die Suche nutzt dann nur die lokale Datenbank |
-| `DEMO_MODE` | `false` | `true` öffnet die App ohne Anmeldung im gemeinsamen Demo-Konto; Name, Passwort, Abmelden und Löschen sind gesperrt |
+| Variable                          | Standardwert     | Beschreibung                                                                                                       |
+| --------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `DATABASE_URL`                    | leer             | `postgres://…` für echtes PostgreSQL, leer = PGlite                                                                |
+| `POSTGRES_URL`                    | leer             | Fallback für `DATABASE_URL` (setzt die Supabase-Integration auf Vercel)                                            |
+| `DATABASE_SSL_CA`                 | leer             | Root-Zertifikat des Postgres-Anbieters (PEM), aktiviert volle Zertifikatsprüfung, z. B. für Supabase               |
+| `PGLITE_DATA_DIR`                 | `./.data/pglite` | Datenverzeichnis für PGlite                                                                                        |
+| `BETTER_AUTH_SECRET`              | Dev-Fallback     | **In Produktion Pflicht**, ≥ 32 Zeichen (`openssl rand -base64 32`)                                                |
+| `BETTER_AUTH_URL`                 | leer             | Öffentliche URL der App                                                                                            |
+| `USDA_API_KEY`                    | `DEMO_KEY`       | USDA FoodData Central                                                                                              |
+| `OFF_USER_AGENT`                  | App-Name         | User-Agent für Open Food Facts                                                                                     |
+| `FOOD_EXTERNAL_PROVIDERS_ENABLED` | `true`           | `false` deaktiviert externe Lebensmittelabfragen; die Suche nutzt dann nur die lokale Datenbank                    |
+| `DEMO_MODE`                       | `false`          | `true` öffnet die App ohne Anmeldung im gemeinsamen Demo-Konto; Name, Passwort, Abmelden und Löschen sind gesperrt |
 
 </details>
 
 ## Technischer Aufbau
 
-| Bereich | Umsetzung |
-| --- | --- |
-| **Framework** | Next.js 16 App Router, React 19, TypeScript im Strict-Modus |
-| **Datenbank** | PostgreSQL und Drizzle ORM; lokal PGlite |
-| **Anmeldung** | better-auth mit E-Mail und Passwort |
-| **Oberfläche** | Tailwind CSS 4, Radix, Motion, Recharts und Lucide |
-| **Validierung** | Zod und Prüfbedingungen in der Datenbank |
-| **Tests** | Vitest, Testing Library und Playwright |
+| Bereich         | Umsetzung                                                   |
+| --------------- | ----------------------------------------------------------- |
+| **Framework**   | Next.js 16 App Router, React 19, TypeScript im Strict-Modus |
+| **Datenbank**   | PostgreSQL und Drizzle ORM; lokal PGlite                    |
+| **Anmeldung**   | better-auth mit E-Mail und Passwort                         |
+| **Oberfläche**  | Tailwind CSS 4, Radix, Motion, Recharts und Lucide          |
+| **Validierung** | Zod und Prüfbedingungen in der Datenbank                    |
+| **Tests**       | Vitest, Testing Library und Playwright                      |
 
 ### Architektur
 

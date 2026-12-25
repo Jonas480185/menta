@@ -427,10 +427,8 @@
   --shadow-xl: var(--elevation-xl);
 
   /* Fonts (variables set by next/font in src/app/layout.tsx) */
-  --font-sans:
-    var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display:
-    var(--font-nunito), var(--font-inter), ui-rounded, ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-nunito), var(--font-inter), ui-rounded, ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
 
   /* Layout component tokens → p-gutter, gap-section, pb-bottom-nav, h-header … */
@@ -778,15 +776,79 @@
 }
 
 /* Milo idle animation (static mascot). Disabled for reduced motion. */
-@keyframes milo-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.025, 0.975); } }
-@keyframes milo-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
-@keyframes milo-pop { 0% { transform: scale(0.6); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
-@keyframes milo-sway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(7deg); } }
-@keyframes milo-flicker { 0%, 100% { transform: scale(1, 1); } 30% { transform: scale(0.94, 1.08); } 60% { transform: scale(1.05, 0.95); } }
+@keyframes milo-breathe {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(1.025, 0.975);
+  }
+}
+@keyframes milo-blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes milo-pop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes milo-sway {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+@keyframes milo-flicker {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  30% {
+    transform: scale(0.94, 1.08);
+  }
+  60% {
+    transform: scale(1.05, 0.95);
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
-  .milo-animated .milo-body { animation: milo-breathe 3.6s ease-in-out infinite; }
-  .milo-animated .milo-eyes { transform-box: fill-box; transform-origin: center; animation: milo-blink 4.8s infinite; }
-  .milo-animated .milo-sprout { animation: milo-sway 2.8s ease-in-out infinite; }
-  .milo-animated .milo-spark { transform-box: fill-box; transform-origin: center; animation: milo-pop 600ms var(--ease-spring, ease-out) both; }
-  .milo-animated .milo-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: milo-flicker 900ms ease-in-out infinite; }
+  .milo-animated .milo-body {
+    animation: milo-breathe 3.6s ease-in-out infinite;
+  }
+  .milo-animated .milo-eyes {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: milo-blink 4.8s infinite;
+  }
+  .milo-animated .milo-sprout {
+    animation: milo-sway 2.8s ease-in-out infinite;
+  }
+  .milo-animated .milo-spark {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: milo-pop 600ms var(--ease-spring, ease-out) both;
+  }
+  .milo-animated .milo-flame {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: milo-flicker 900ms ease-in-out infinite;
+  }
 }

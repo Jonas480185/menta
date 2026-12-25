@@ -38,7 +38,12 @@ describe("calculateCaloriesForUser", () => {
   });
 
   it("uses the latest weight entry and applies the goal", async () => {
-    const ctx = await createTestUser(db, { ...jonas(), goalType: "lose", goalPace: "moderate", targetWeightKg: 75 });
+    const ctx = await createTestUser(db, {
+      ...jonas(),
+      goalType: "lose",
+      goalPace: "moderate",
+      targetWeightKg: 75,
+    });
     await createTestWeightEntry(ctx, { date: addDays(todayInTimezone(ctx.timezone), -1), weightKg: 84 });
     const calc = await calculateCaloriesForUser(ctx);
     // 10·84 + 6.25·180 − 5·30 + 5 = 1820; × 1.55 = 2821; − 500 = 2321 → 2320
@@ -95,7 +100,11 @@ describe("calculateCaloriesForUser", () => {
     expect(fallback.calculatorId).toBe("mifflin_st_jeor");
     expect(fallback.warningDetails.map((w) => w.code)).toContain("calculator_fallback");
 
-    await createTestWeightEntry(ctx, { date: addDays(todayInTimezone(ctx.timezone), -1), weightKg: 80, bodyFatPct: 20 });
+    await createTestWeightEntry(ctx, {
+      date: addDays(todayInTimezone(ctx.timezone), -1),
+      weightKg: 80,
+      bodyFatPct: 20,
+    });
     const katch = await calculateCaloriesForUser(ctx);
     expect(katch.calculatorId).toBe("katch_mcardle");
     expect(katch.bmr).toBeCloseTo(370 + 21.6 * 64, 6); // lean mass 64 kg

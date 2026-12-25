@@ -209,27 +209,27 @@ export function LogSearch({
                 <h2 className="pb-1.5 text-overline text-muted-foreground">{SECTION_LABEL[group.section]}</h2>
                 <ul className={ruledList}>
                   {group.items.map((item) => (
-                      <FoodRow
-                        key={item.id}
-                        href={detailHref(item.id)}
-                        name={item.name}
-                        meta={facts(item)}
-                        action={
-                          ADDABLE.has(item.section) && (
-                            <AddButton
-                              aria-label={`${item.name} erneut loggen`}
-                              disabled={quickAdd.pendingId !== null}
-                              onClick={() => quickAdd.add(item.id)}
-                            >
-                              {quickAdd.pendingId === item.id ? (
-                                <Spinner />
-                              ) : (
-                                <Plus aria-hidden className="size-5" strokeWidth={2.25} />
-                              )}
-                            </AddButton>
-                          )
-                        }
-                      />
+                    <FoodRow
+                      key={item.id}
+                      href={detailHref(item.id)}
+                      name={item.name}
+                      meta={facts(item)}
+                      action={
+                        ADDABLE.has(item.section) && (
+                          <AddButton
+                            aria-label={`${item.name} erneut loggen`}
+                            disabled={quickAdd.pendingId !== null}
+                            onClick={() => quickAdd.add(item.id)}
+                          >
+                            {quickAdd.pendingId === item.id ? (
+                              <Spinner />
+                            ) : (
+                              <Plus aria-hidden className="size-5" strokeWidth={2.25} />
+                            )}
+                          </AddButton>
+                        )
+                      }
+                    />
                   ))}
                 </ul>
               </section>

@@ -1,33 +1,33 @@
 # Brand: Menta
 
-**Menta** · *Klarheit auf dem Teller.* (EN: *Clarity on your plate.*) · Coach & Mascot: **Milo**
+**Menta** · _Klarheit auf dem Teller._ (EN: _Clarity on your plate._) · Coach & Mascot: **Milo**
 
 Sachlich und freundlich: Zahlen stehen im Mittelpunkt, Essen wird nie bewertet, und Tage über dem Ziel sind eine Information, kein Vorwurf.
 
 ## Dokumente
 
-| Dokument | Inhalt | Modul |
-|---|---|---|
-| [identity.md](./identity.md) | Name & Begründung, Logo (Konstruktion, Schutzzone, Mindestgrößen, Don'ts), Markenfarben & Rollen, Typografie-Haltung, Bildsprache, **Mascot-Briefing für Milo**, Do & Don't | Brand Identity |
-| [voice-and-tone.md](./voice-and-tone.md) | Persönlichkeit, Sprachregeln, Glossar, Umgang mit Essen & Körper, Tonalität je Situation, **Microcopy-Bibliothek**, verbotene Formulierungen | Brand Identity |
-| `mascot.md` | Milos finale Gestaltung, Zustände, Animation | Mascot Design |
+| Dokument                                 | Inhalt                                                                                                                                                                      | Modul          |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| [identity.md](./identity.md)             | Name & Begründung, Logo (Konstruktion, Schutzzone, Mindestgrößen, Don'ts), Markenfarben & Rollen, Typografie-Haltung, Bildsprache, **Mascot-Briefing für Milo**, Do & Don't | Brand Identity |
+| [voice-and-tone.md](./voice-and-tone.md) | Persönlichkeit, Sprachregeln, Glossar, Umgang mit Essen & Körper, Tonalität je Situation, **Microcopy-Bibliothek**, verbotene Formulierungen                                | Brand Identity |
+| `mascot.md`                              | Milos finale Gestaltung, Zustände, Animation                                                                                                                                | Mascot Design  |
 
 ## Code & Assets
 
-| Pfad | Inhalt |
-|---|---|
-| `src/content/brand.ts` | `BRAND` (Name, Taglines, Beschreibung, Locale, Markenfarben, `mascotName`), `BRAND_ASSETS` (Asset-URLs), `BRAND_ASSET_RATIOS` |
-| `public/brand/` | Bildmarke, Wortmarke, Lockups (light/dark/currentColor), App-Icons (SVG + PNG 192/512/maskable), `favicon.ico` |
-| `src/app/icon.svg` | Favicon (Next.js-Dateikonvention) |
-| `src/app/apple-icon.png` | Apple Touch Icon 180 × 180 |
-| `src/app/manifest.ts` | PWA-Manifest (`start_url: /today`, standalone) |
+| Pfad                     | Inhalt                                                                                                                        |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| `src/content/brand.ts`   | `BRAND` (Name, Taglines, Beschreibung, Locale, Markenfarben, `mascotName`), `BRAND_ASSETS` (Asset-URLs), `BRAND_ASSET_RATIOS` |
+| `public/brand/`          | Bildmarke, Wortmarke, Lockups (light/dark/currentColor), App-Icons (SVG + PNG 192/512/maskable), `favicon.ico`                |
+| `src/app/icon.svg`       | Favicon (Next.js-Dateikonvention)                                                                                             |
+| `src/app/apple-icon.png` | Apple Touch Icon 180 × 180                                                                                                    |
+| `src/app/manifest.ts`    | PWA-Manifest (`start_url: /today`, standalone)                                                                                |
 
 ```ts
 import { BRAND, BRAND_ASSETS } from "@/content/brand";
 
-BRAND.name;         // "Menta"
-BRAND.tagline;      // "Klarheit auf dem Teller."
-BRAND.mascotName;   // "Milo"
+BRAND.name; // "Menta"
+BRAND.tagline; // "Klarheit auf dem Teller."
+BRAND.mascotName; // "Milo"
 BRAND_ASSETS.lockupLight; // "/brand/menta-lockup-light.svg"
 ```
 

@@ -30,12 +30,19 @@ describe("entry snapshots", () => {
     const ctx = await createTestUser(db);
     const food = await createTestFood(db, { kcal: 100 });
     const entry = await addEntry(ctx, {
-      date: DATE, mealId: ctx.mealIds.breakfast, foodId: food.id, servingId: null, quantity: 2,
+      date: DATE,
+      mealId: ctx.mealIds.breakfast,
+      foodId: food.id,
+      servingId: null,
+      quantity: 2,
     });
     await db.update(foods).set({ kcal: 500 }).where(eq(foods.id, food.id));
 
     const moved = await updateEntry(ctx, entry.id, {
-      mealId: ctx.mealIds.lunch, servingId: null, quantity: 2, date: DATE,
+      mealId: ctx.mealIds.lunch,
+      servingId: null,
+      quantity: 2,
+      date: DATE,
     });
     expect(moved.mealId).toBe(ctx.mealIds.lunch);
     expect(moved.kcal).toBe(200);
@@ -46,7 +53,11 @@ describe("entry snapshots", () => {
     const food = await createUserFood(ctx, customFood);
     const portion = (await getFoodForUser(ctx, food.id)).servings.find((s) => s.isDefault)!;
     const entry = await addEntry(ctx, {
-      date: DATE, mealId: ctx.mealIds.breakfast, foodId: food.id, servingId: portion.id, quantity: 2,
+      date: DATE,
+      mealId: ctx.mealIds.breakfast,
+      foodId: food.id,
+      servingId: portion.id,
+      quantity: 2,
     });
 
     await updateUserFood(ctx, food.id, { ...customFood, name: "Hausmüsli neu" });
@@ -60,8 +71,11 @@ describe("entry snapshots", () => {
     const ctx = await createTestUser(db);
     const food = await createTestFood(db, { kcal: 100 });
     const entry = await addEntry(ctx, {
-      date: DATE, mealId: ctx.mealIds.breakfast, foodId: food.id,
-      servingId: food.servings.find((s) => s.isDefault)!.id, quantity: 2,
+      date: DATE,
+      mealId: ctx.mealIds.breakfast,
+      foodId: food.id,
+      servingId: food.servings.find((s) => s.isDefault)!.id,
+      quantity: 2,
     });
     await db.update(mealEntries).set({ servingId: null }).where(eq(mealEntries.id, entry.id));
 
@@ -98,13 +112,20 @@ describe("saving without changing the amount", () => {
     const food = await createTestFood(db, { kcal: 100 });
     const base = food.servings.find((s) => s.grams === 100)!;
     const entry = await addEntry(ctx, {
-      date: DATE, mealId: ctx.mealIds.breakfast, foodId: food.id, servingId: base.id, quantity: 1.5,
+      date: DATE,
+      mealId: ctx.mealIds.breakfast,
+      foodId: food.id,
+      servingId: base.id,
+      quantity: 1.5,
     });
     await db.update(foods).set({ kcal: 500 }).where(eq(foods.id, food.id));
 
     // The form shows a "100 g" portion as plain grams and sends it back that way.
     const moved = await updateEntry(ctx, entry.id, {
-      mealId: ctx.mealIds.lunch, servingId: null, quantity: 1.5, date: DATE,
+      mealId: ctx.mealIds.lunch,
+      servingId: null,
+      quantity: 1.5,
+      date: DATE,
     });
     expect(moved.kcal).toBe(150);
     expect(moved.grams).toBe(150);
@@ -116,7 +137,11 @@ describe("repeating the last portion", () => {
     const ctx = await createTestUser(db);
     const food = await createTestFood(db);
     await addEntry(ctx, {
-      date: DATE, mealId: ctx.mealIds.breakfast, foodId: food.id, servingId: null, quantity: 2.5,
+      date: DATE,
+      mealId: ctx.mealIds.breakfast,
+      foodId: food.id,
+      servingId: null,
+      quantity: 2.5,
     });
     expect(quickPortion(await getFoodForUser(ctx, food.id))).toEqual({ servingId: null, quantity: 2.5 });
   });
@@ -127,7 +152,13 @@ describe("input the client controls", () => {
     const ctx = await createTestUser(db);
     const food = await createTestFood(db);
     await expect(
-      addEntry(ctx, { date: "2026-02-31", mealId: ctx.mealIds.breakfast, foodId: food.id, servingId: null, quantity: 1 }),
+      addEntry(ctx, {
+        date: "2026-02-31",
+        mealId: ctx.mealIds.breakfast,
+        foodId: food.id,
+        servingId: null,
+        quantity: 1,
+      }),
     ).rejects.toMatchObject({ name: "ZodError" });
   });
 
@@ -137,18 +168,28 @@ describe("input the client controls", () => {
     const secret = await createUserFood(owner, customFood);
     const food = await createTestFood(db);
     const entry = await addEntry(other, {
-      date: DATE, mealId: other.mealIds.breakfast, foodId: food.id, servingId: null, quantity: 1,
+      date: DATE,
+      mealId: other.mealIds.breakfast,
+      foodId: food.id,
+      servingId: null,
+      quantity: 1,
     });
     await deleteEntry(other, entry.id);
 
-    await expect(restoreEntry(other, { ...entry, foodId: secret.id })).rejects.toMatchObject({ code: "NOT_FOUND" });
+    await expect(restoreEntry(other, { ...entry, foodId: secret.id })).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
   });
 
   it("restore rejects impossible amounts and still restores a real row", async () => {
     const ctx = await createTestUser(db);
     const food = await createTestFood(db);
     const entry = await addEntry(ctx, {
-      date: DATE, mealId: ctx.mealIds.breakfast, foodId: food.id, servingId: null, quantity: 1,
+      date: DATE,
+      mealId: ctx.mealIds.breakfast,
+      foodId: food.id,
+      servingId: null,
+      quantity: 1,
     });
     await deleteEntry(ctx, entry.id);
 

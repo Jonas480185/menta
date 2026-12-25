@@ -42,7 +42,9 @@ beforeEach(() => {
     unobserve() {}
     disconnect() {}
   };
-  window.matchMedia = vi.fn().mockReturnValue({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() });
+  window.matchMedia = vi
+    .fn()
+    .mockReturnValue({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() });
   for (const mock of Object.values(actions)) mock.mockReset();
   toast.mockReset();
   toast.error.mockReset();
@@ -91,10 +93,14 @@ describe("EntryMenu", () => {
     await user.click(screen.getByRole("radio", { name: "Abendessen" }));
     await user.click(submit);
 
-    await vi.waitFor(() => expect(toast).toHaveBeenCalledWith("Skyr verschoben: Abendessen, heute", expect.anything()));
+    await vi.waitFor(() =>
+      expect(toast).toHaveBeenCalledWith("Skyr verschoben: Abendessen, heute", expect.anything()),
+    );
     expect(actions.updateEntryAction).toHaveBeenLastCalledWith("e1", { date: DATE, mealId: "m2" });
     undo();
-    await vi.waitFor(() => expect(actions.updateEntryAction).toHaveBeenLastCalledWith("e1", { date: DATE, mealId: "m1" }));
+    await vi.waitFor(() =>
+      expect(actions.updateEntryAction).toHaveBeenLastCalledWith("e1", { date: DATE, mealId: "m1" }),
+    );
   });
 
   it("duplicates in place and removes the copy on undo", async () => {
@@ -113,7 +119,9 @@ describe("EntryMenu", () => {
   });
 
   it("says why when the action fails", async () => {
-    actions.deleteEntryAction.mockReturnValue(Promise.resolve({ ok: false, error: { message: "Eintrag nicht gefunden." } }));
+    actions.deleteEntryAction.mockReturnValue(
+      Promise.resolve({ ok: false, error: { message: "Eintrag nicht gefunden." } }),
+    );
     renderEntry();
 
     await choose("Aktionen für Skyr", "Löschen");
@@ -128,7 +136,9 @@ describe("MealMenu", () => {
     render(<MealMenu date={DATE} today={DATE} meal={meals[0]!} meals={meals} hasEntries canReceive />);
 
     await choose("Optionen für Frühstück", "Auf morgen kopieren");
-    await vi.waitFor(() => expect(toast).toHaveBeenCalledWith("2 Einträge kopiert: morgen", expect.anything()));
+    await vi.waitFor(() =>
+      expect(toast).toHaveBeenCalledWith("2 Einträge kopiert: morgen", expect.anything()),
+    );
     expect(actions.copyDiaryEntriesAction).toHaveBeenCalledWith({
       from: { date: DATE, mealId: "m1" },
       to: { date: "2026-03-19", mealId: "m1" },
@@ -137,7 +147,9 @@ describe("MealMenu", () => {
 
   it("says so when the day before holds nothing", async () => {
     actions.copyDiaryEntriesAction.mockReturnValue(ok({ ids: [] }));
-    render(<MealMenu date={DATE} today={DATE} meal={meals[0]!} meals={meals} hasEntries={false} canReceive />);
+    render(
+      <MealMenu date={DATE} today={DATE} meal={meals[0]!} meals={meals} hasEntries={false} canReceive />,
+    );
 
     await choose("Optionen für Frühstück", "Von gestern übernehmen");
     await vi.waitFor(() => expect(toast).toHaveBeenCalledWith("Nichts zum Kopieren gefunden"));
@@ -146,7 +158,10 @@ describe("MealMenu", () => {
 
 describe("DiaryBand", () => {
   it("leads from a segment to its meal and puts focus there", async () => {
-    const geometry = computeDayBand({ meals: [{ id: "m1", label: "Frühstück", kcal: 500 }], targetKcal: 2000 });
+    const geometry = computeDayBand({
+      meals: [{ id: "m1", label: "Frühstück", kcal: 500 }],
+      targetKcal: 2000,
+    });
     render(
       <>
         <DiaryBand geometry={geometry} />

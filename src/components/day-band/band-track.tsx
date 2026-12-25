@@ -27,11 +27,15 @@ export function BandTrack({ geometry, highlightId, orientation = "horizontal", c
   // above a full bar, so the part past the target keeps a visible height.
   const over = status === "over";
   const mark =
-    vertical && over && geometry.mark !== null ? Math.min(geometry.mark, 1 - MIN_VERTICAL_OVER) : geometry.mark;
+    vertical && over && geometry.mark !== null
+      ? Math.min(geometry.mark, 1 - MIN_VERTICAL_OVER)
+      : geometry.mark;
   const withinOf = (s: (typeof segments)[number]) =>
     vertical && over && mark !== null ? Math.min(1, Math.max(0, (mark - s.start) / s.width)) : s.within;
   const place = (start: number, width: number): React.CSSProperties =>
-    vertical ? { bottom: percent(start), height: percent(width) } : { left: percent(start), width: percent(width) };
+    vertical
+      ? { bottom: percent(start), height: percent(width) }
+      : { left: percent(start), width: percent(width) };
 
   return (
     <span aria-hidden data-slot="band-track" className={cn("relative block", className)}>
@@ -39,13 +43,21 @@ export function BandTrack({ geometry, highlightId, orientation = "horizontal", c
         {segments
           .filter((s) => highlightId === undefined || s.id === highlightId)
           .map((s) => (
-            <span key={s.id} className={cn("absolute", vertical ? "inset-x-0" : "inset-y-0")} style={place(s.start, s.width)}>
+            <span
+              key={s.id}
+              className={cn("absolute", vertical ? "inset-x-0" : "inset-y-0")}
+              style={place(s.start, s.width)}
+            >
               <span className="absolute inset-0 bg-band-1" />
               {withinOf(s) < 1 && (
                 <span
                   data-slot="band-track-over"
                   className="absolute bg-band-over-1"
-                  style={vertical ? { inset: 0, bottom: percent(withinOf(s)) } : { inset: 0, left: percent(withinOf(s)) }}
+                  style={
+                    vertical
+                      ? { inset: 0, bottom: percent(withinOf(s)) }
+                      : { inset: 0, left: percent(withinOf(s)) }
+                  }
                 />
               )}
             </span>

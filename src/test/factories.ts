@@ -27,9 +27,7 @@ export type TestFood = FoodRow & { servings: ServingRow[] };
 let seq = 0;
 const nextSeq = () => ++seq;
 
-export interface TestFoodOverrides extends Partial<
-  Omit<FoodInsert, "nameNormalized" | "brandNormalized">
-> {
+export interface TestFoodOverrides extends Partial<Omit<FoodInsert, "nameNormalized" | "brandNormalized">> {
   /**
    * Servings to create. Default: a "100 g"/"100 ml" base serving plus "1 Portion (30 g)".
    * Pass [] for a food without extra servings (the 100-unit serving is always created).
@@ -41,10 +39,7 @@ export interface TestFoodOverrides extends Partial<
  * Inserts a public food (source "curated") with servings. name_normalized/brand_normalized are
  * always derived via normalizeFoodText(): exactly like the real import pipeline.
  */
-export async function createTestFood(
-  db: DbOrTx,
-  overrides: TestFoodOverrides = {},
-): Promise<TestFood> {
+export async function createTestFood(db: DbOrTx, overrides: TestFoodOverrides = {}): Promise<TestFood> {
   const { servings, ...rest } = overrides;
   const name = rest.name ?? `Testlebensmittel ${nextSeq()}`;
   const brandName = rest.brandName ?? null;
@@ -109,9 +104,7 @@ export async function createTestGoalProfile(
   ctx: ServiceContext,
   overrides: Partial<Omit<typeof goalProfiles.$inferInsert, "userId">> = {},
 ): Promise<GoalProfileRow> {
-  const isDefault =
-    overrides.isDefault ??
-    (overrides.kind === undefined || overrides.kind === "default");
+  const isDefault = overrides.isDefault ?? (overrides.kind === undefined || overrides.kind === "default");
   const [row] = await ctx.db
     .insert(goalProfiles)
     .values({
@@ -149,10 +142,7 @@ export interface TestEntryInput {
  * Logs an entry with a correct nutrient SNAPSHOT computed from the food
  * (nutrients per 100 units × grams / 100), like the Meal Logging service will.
  */
-export async function createTestEntry(
-  ctx: ServiceContext,
-  input: TestEntryInput,
-): Promise<MealEntryRow> {
+export async function createTestEntry(ctx: ServiceContext, input: TestEntryInput): Promise<MealEntryRow> {
   const quantity = input.quantity ?? 1;
   const food = input.food;
   const serving = food
@@ -162,8 +152,7 @@ export async function createTestEntry(
     : undefined;
   const servingGrams = serving?.grams ?? 100;
   const grams = servingGrams * quantity;
-  const f = (per100: number | null | undefined) =>
-    per100 == null ? null : (per100 * grams) / 100;
+  const f = (per100: number | null | undefined) => (per100 == null ? null : (per100 * grams) / 100);
 
   const [row] = await ctx.db
     .insert(mealEntries)
@@ -209,10 +198,7 @@ export async function createTestWeightEntry(
   return row;
 }
 
-export async function createTestWaterEntry(
-  ctx: ServiceContext,
-  input: { date: string; amountMl?: number },
-) {
+export async function createTestWaterEntry(ctx: ServiceContext, input: { date: string; amountMl?: number }) {
   const [row] = await ctx.db
     .insert(waterEntries)
     .values({
@@ -242,11 +228,7 @@ export async function createTestRecipe(
   const totalG = input.ingredients.reduce((s, i) => s + i.grams, 0);
   const per100 = (pick: (f: TestFood) => number) =>
     totalG > 0
-      ? input.ingredients.reduce(
-          (s, i) => s + (pick(i.food) * i.grams) / 100,
-          0,
-        ) *
-        (100 / totalG)
+      ? input.ingredients.reduce((s, i) => s + (pick(i.food) * i.grams) / 100, 0) * (100 / totalG)
       : 0;
 
   const food = await createTestFood(ctx.db, {
@@ -289,10 +271,6 @@ export async function createTestRecipe(
 }
 
 /** Convenience for tests that only have a Db: wraps it into a ServiceContext. */
-export function contextFor(
-  db: Db,
-  userId: string,
-  timezone = "Europe/Berlin",
-): ServiceContext {
+export function contextFor(db: Db, userId: string, timezone = "Europe/Berlin"): ServiceContext {
   return { db, userId, timezone };
 }

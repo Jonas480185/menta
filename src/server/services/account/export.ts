@@ -91,8 +91,16 @@ export async function exportUserData(ctx: ServiceContext, now: Date = new Date()
     mascotRows,
   ] = await Promise.all([
     db.select().from(userProfiles).where(eq(userProfiles.userId, userId)),
-    db.select().from(goalProfiles).where(eq(goalProfiles.userId, userId)).orderBy(asc(goalProfiles.createdAt)),
-    db.select().from(dailyNutrition).where(eq(dailyNutrition.userId, userId)).orderBy(asc(dailyNutrition.date)),
+    db
+      .select()
+      .from(goalProfiles)
+      .where(eq(goalProfiles.userId, userId))
+      .orderBy(asc(goalProfiles.createdAt)),
+    db
+      .select()
+      .from(dailyNutrition)
+      .where(eq(dailyNutrition.userId, userId))
+      .orderBy(asc(dailyNutrition.date)),
     db.select().from(meals).where(eq(meals.userId, userId)).orderBy(asc(meals.sortOrder)),
     db
       .select()

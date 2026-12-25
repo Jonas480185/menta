@@ -13,11 +13,7 @@ describe("seed runner", () => {
     const logs: string[] = [];
     const first = await runSeed(db, SEED_STEPS, { log: (m) => logs.push(m) });
     const second = await runSeed(db, SEED_STEPS, { log: () => {} });
-    expect(first.map((r) => r.name)).toEqual([
-      "extensions",
-      "foods",
-      "demo-data",
-    ]);
+    expect(first.map((r) => r.name)).toEqual(["extensions", "foods", "demo-data"]);
     expect(first.every((r) => r.status !== "failed")).toBe(true);
     // The food snapshot is stored after the first run and is not rewritten.
     expect(second.map((r) => r.status)).toEqual(["done", "skipped", "done"]);
@@ -30,9 +26,9 @@ describe("seed runner", () => {
       log: () => {},
     });
     expect(report.map((r) => r.name)).toEqual(["extensions"]);
-    await expect(
-      runSeed(db, SEED_STEPS, { only: ["nope"], log: () => {} }),
-    ).rejects.toThrow(/Unknown seed step/);
+    await expect(runSeed(db, SEED_STEPS, { only: ["nope"], log: () => {} })).rejects.toThrow(
+      /Unknown seed step/,
+    );
   });
 
   it("stops at the first failing step", async () => {

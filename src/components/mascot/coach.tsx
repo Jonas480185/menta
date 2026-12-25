@@ -50,7 +50,7 @@ export function MascotCoach({ message, className }: { message: MascotMessage; cl
         type="button"
         aria-label="Hinweis ausblenden"
         // The negative margin puts the glyph, not the 44 px target, on the column edge.
-        className="focus-ring -mr-3.5 flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-accent"
+        className="-mr-3.5 flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground focus-ring hover:bg-accent"
         onClick={() => {
           setHidden(true);
           void dismissMascotAction(message.key);

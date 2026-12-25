@@ -20,25 +20,11 @@ import { user } from "./auth";
 import { meals } from "./meals";
 
 /** Where a food row came from. Recipes are exposed as foods (source = recipe). */
-export const foodSourceEnum = pgEnum("food_source", [
-  "usda",
-  "off",
-  "curated",
-  "user",
-  "recipe",
-]);
+export const foodSourceEnum = pgEnum("food_source", ["usda", "off", "curated", "user", "recipe"]);
 /** Nutrient values are stored per 100 g (solids) or per 100 ml (liquids). */
 export const nutrientBasisEnum = pgEnum("nutrient_basis", ["g", "ml"]);
-export const foodVisibilityEnum = pgEnum("food_visibility", [
-  "public",
-  "private",
-]);
-export const dataQualityEnum = pgEnum("data_quality", [
-  "verified",
-  "complete",
-  "partial",
-  "suspect",
-]);
+export const foodVisibilityEnum = pgEnum("food_visibility", ["public", "private"]);
+export const dataQualityEnum = pgEnum("data_quality", ["verified", "complete", "partial", "suspect"]);
 
 export const foodBrands = pgTable(
   "food_brands",
@@ -50,10 +36,7 @@ export const foodBrands = pgTable(
   },
   (t) => [
     /** Brand autocomplete / fuzzy brand filter. */
-    index("food_brands_name_trgm_idx").using(
-      "gin",
-      t.nameNormalized.op("gin_trgm_ops"),
-    ),
+    index("food_brands_name_trgm_idx").using("gin", t.nameNormalized.op("gin_trgm_ops")),
   ],
 );
 
@@ -66,9 +49,7 @@ export const foodBrands = pgTable(
  * (`visibility = 'public' AND NOT is_archived`, not as bound parameters), otherwise the
  * planner cannot prove it matches the partial index and falls back to a sequential scan.
  */
-export const PUBLIC_FOODS_PREDICATE = sql.raw(
-  `visibility = 'public' AND NOT is_archived`,
-);
+export const PUBLIC_FOODS_PREDICATE = sql.raw(`visibility = 'public' AND NOT is_archived`);
 
 /**
  * Normalized internal food model. The app never works with provider payloads directly:
@@ -164,9 +145,7 @@ export const foods = pgTable(
      * Deliberately ASC: a backward scan yields `ORDER BY popularity DESC` (NULLS FIRST);
      * a `DESC NULLS LAST` index (drizzle's `.desc()`) would NOT match that ordering.
      */
-    index("foods_popularity_idx")
-      .on(t.popularity)
-      .where(PUBLIC_FOODS_PREDICATE),
+    index("foods_popularity_idx").on(t.popularity).where(PUBLIC_FOODS_PREDICATE),
 
     // --- Search (public foods only, see PUBLIC_FOODS_PREDICATE) ---------------------------
     /** Fuzzy / typo-tolerant: `%`, `<%` (word_similarity), `ILIKE '%x%'` on names. */
@@ -178,29 +157,19 @@ export const foods = pgTable(
       .using("gin", t.brandNormalized.op("gin_trgm_ops"))
       .where(PUBLIC_FOODS_PREDICATE),
     /** Full-text incl. word-prefix queries (`hafer:*`), ranked with ts_rank_cd. */
-    index("foods_search_vector_idx")
-      .using("gin", t.searchVector)
-      .where(PUBLIC_FOODS_PREDICATE),
+    index("foods_search_vector_idx").using("gin", t.searchVector).where(PUBLIC_FOODS_PREDICATE),
     /** Exact match and short (1-2 char) prefix queries: `name_normalized LIKE 'ha%'`. */
-    index("foods_name_prefix_idx")
-      .on(t.nameNormalized.op("text_pattern_ops"))
-      .where(PUBLIC_FOODS_PREDICATE),
+    index("foods_name_prefix_idx").on(t.nameNormalized.op("text_pattern_ops")).where(PUBLIC_FOODS_PREDICATE),
 
     // --- Data validity ------------------------------------------------------------------
-    check(
-      "foods_name_not_blank",
-      sql`length(trim(${t.name})) > 0 and length(${t.nameNormalized}) > 0`,
-    ),
+    check("foods_name_not_blank", sql`length(trim(${t.name})) > 0 and length(${t.nameNormalized}) > 0`),
     /** User and recipe foods always have an owner; database foods never do. */
     check(
       "foods_owner_matches_source",
       sql`(${t.source} in ('user', 'recipe')) = (${t.ownerUserId} is not null)`,
     ),
     /** Private foods must belong to someone (otherwise nobody could ever see them). */
-    check(
-      "foods_private_has_owner",
-      sql`${t.visibility} = 'public' or ${t.ownerUserId} is not null`,
-    ),
+    check("foods_private_has_owner", sql`${t.visibility} = 'public' or ${t.ownerUserId} is not null`),
     check(
       "foods_nutrients_non_negative",
       sql`${t.kcal} >= 0 and ${t.proteinG} >= 0 and ${t.carbsG} >= 0 and ${t.fatG} >= 0
@@ -225,10 +194,7 @@ export const foods = pgTable(
         and (case when ${t.nutrientBasis} = 'ml' then 2 else 1 end) * 105 >= ${t.proteinG} + ${t.carbsG} + ${t.fatG}
         and (case when ${t.nutrientBasis} = 'ml' then 2 else 1 end) * 1000 >= ${t.kcal}`,
     ),
-    check(
-      "foods_density_positive",
-      sql`${t.densityGPerMl} is null or ${t.densityGPerMl} > 0`,
-    ),
+    check("foods_density_positive", sql`${t.densityGPerMl} is null or ${t.densityGPerMl} > 0`),
     check("foods_popularity_non_negative", sql`${t.popularity} >= 0`),
   ],
 );
@@ -272,9 +238,7 @@ export const favoriteFoods = pgTable(
     foodId: uuid("food_id")
       .notNull()
       .references(() => foods.id, { onDelete: "cascade" }),
-    createdAt: timestamp("created_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
     primaryKey({ columns: [t.userId, t.foodId] }),
@@ -300,9 +264,7 @@ export const foodUsage = pgTable(
       .notNull()
       .references(() => foods.id, { onDelete: "cascade" }),
     useCount: integer("use_count").notNull().default(0),
-    lastUsedAt: timestamp("last_used_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
+    lastUsedAt: timestamp("last_used_at", { withTimezone: true }).notNull().defaultNow(),
     lastServingId: uuid("last_serving_id").references(() => foodServings.id, {
       onDelete: "set null",
     }),
@@ -322,10 +284,7 @@ export const foodUsage = pgTable(
       .on(t.lastServingId)
       .where(sql`${t.lastServingId} is not null`),
     check("food_usage_count_non_negative", sql`${t.useCount} >= 0`),
-    check(
-      "food_usage_last_quantity_positive",
-      sql`${t.lastQuantity} is null or ${t.lastQuantity} > 0`,
-    ),
+    check("food_usage_last_quantity_positive", sql`${t.lastQuantity} is null or ${t.lastQuantity} > 0`),
   ],
 );
 
@@ -343,9 +302,7 @@ export const externalLookupCache = pgTable(
     found: boolean("found").notNull().default(true),
     /** Food ids (in our DB) produced by this lookup. */
     foodIds: uuid("food_ids").array(),
-    fetchedAt: timestamp("fetched_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
+    fetchedAt: timestamp("fetched_at", { withTimezone: true }).notNull().defaultNow(),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   },
   (t) => [index("external_lookup_cache_expires_idx").on(t.expiresAt)],

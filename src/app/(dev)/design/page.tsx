@@ -106,14 +106,9 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 function ColorPanel({ theme }: { theme: "light" | "dark" }) {
   return (
     <div
-      className={cn(
-        theme,
-        "bg-background text-foreground rounded-card border-border grid gap-6 border p-5",
-      )}
+      className={cn(theme, "grid gap-6 rounded-card border border-border bg-background p-5 text-foreground")}
     >
-      <p className="text-overline text-muted-foreground">
-        {theme === "light" ? "Hell" : "Dunkel"}
-      </p>
+      <p className="text-overline text-muted-foreground">{theme === "light" ? "Hell" : "Dunkel"}</p>
       {COLOR_GROUPS.map((group) => (
         <div key={group.title} className="grid gap-3">
           <h3 className="text-body-sm font-semibold">{group.title}</h3>
@@ -130,14 +125,14 @@ function ColorPanel({ theme }: { theme: "light" | "dark" }) {
 
 export default function DesignSystemPage() {
   return (
-    <main className="px-gutter pt-safe-offset-6 pb-safe-offset-16 mx-auto grid w-full max-w-wide gap-12">
+    <main className="mx-auto grid w-full max-w-wide gap-12 px-gutter pt-safe-offset-6 pb-safe-offset-16">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="grid gap-1">
           <p className="text-overline text-primary-strong">Menta · Dev</p>
           <h1 className="text-title">Design System</h1>
-          <p className="text-muted-foreground text-body-sm max-w-content">
-            Alle Tokens aus <code className="font-mono">src/app/globals.css</code> in Hell und
-            Dunkel. Doku: <code className="font-mono">docs/design/design-system.md</code>.
+          <p className="max-w-content text-body-sm text-muted-foreground">
+            Alle Tokens aus <code className="font-mono">src/app/globals.css</code> in Hell und Dunkel. Doku:{" "}
+            <code className="font-mono">docs/design/design-system.md</code>.
           </p>
         </div>
         <ThemeToggle />
@@ -155,10 +150,10 @@ export default function DesignSystemPage() {
       </Section>
 
       <Section title="Typografie · Inter">
-        <div className="bg-card rounded-card p-card grid gap-5 shadow-sm dark:border">
+        <div className="grid gap-5 rounded-card bg-card p-card shadow-sm dark:border">
           {TYPE_SCALE.map(([className, label, sample]) => (
             <div key={label} className="grid gap-1 sm:grid-cols-[10rem_1fr] sm:items-baseline">
-              <span className="text-muted-foreground font-mono text-caption">{label}</span>
+              <span className="font-mono text-caption text-muted-foreground">{label}</span>
               <span className={className}>{sample}</span>
             </div>
           ))}
@@ -166,34 +161,34 @@ export default function DesignSystemPage() {
       </Section>
 
       <Section title="Aktionen & Fokus">
-        <div className="bg-card rounded-card p-card flex flex-wrap items-center gap-3 shadow-sm dark:border">
+        <div className="flex flex-wrap items-center gap-3 rounded-card bg-card p-card shadow-sm dark:border">
           <button
             type="button"
-            className="bg-primary text-primary-foreground min-h-11 rounded-md px-5 text-body-sm font-semibold transition-[filter] hover:brightness-95"
+            className="min-h-11 rounded-md bg-primary px-5 text-body-sm font-semibold text-primary-foreground transition-[filter] hover:brightness-95"
           >
             Primär
           </button>
           <button
             type="button"
-            className="bg-secondary text-secondary-foreground hover:bg-accent min-h-11 rounded-md px-5 text-body-sm font-medium transition-colors"
+            className="min-h-11 rounded-md bg-secondary px-5 text-body-sm font-medium text-secondary-foreground transition-colors hover:bg-accent"
           >
             Sekundär
           </button>
           <button
             type="button"
-            className="text-primary-strong hover:bg-primary-soft min-h-11 rounded-md px-4 text-body-sm font-medium transition-colors"
+            className="min-h-11 rounded-md px-4 text-body-sm font-medium text-primary-strong transition-colors hover:bg-primary-soft"
           >
             Link-Stil
           </button>
           <button
             type="button"
-            className="bg-destructive text-destructive-foreground min-h-11 rounded-md px-5 text-body-sm font-semibold"
+            className="min-h-11 rounded-md bg-destructive px-5 text-body-sm font-semibold text-destructive-foreground"
           >
             Löschen
           </button>
-          <p className="text-muted-foreground text-body-sm w-full">
-            Mit Tab durchgehen: 2 px Fokusring in <code className="font-mono">--ring</code>, 2 px
-            Abstand. Alle Ziele ≥ 44 px hoch.
+          <p className="w-full text-body-sm text-muted-foreground">
+            Mit Tab durchgehen: 2 px Fokusring in <code className="font-mono">--ring</code>, 2 px Abstand.
+            Alle Ziele ≥ 44 px hoch.
           </p>
         </div>
       </Section>
@@ -202,8 +197,8 @@ export default function DesignSystemPage() {
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           {RADII.map(([className, label]) => (
             <div key={label} className="grid gap-2">
-              <div className={cn("bg-primary-soft border-primary h-16 border", className)} />
-              <span className="text-muted-foreground font-mono text-caption">{label}</span>
+              <div className={cn("h-16 border border-primary bg-primary-soft", className)} />
+              <span className="font-mono text-caption text-muted-foreground">{label}</span>
             </div>
           ))}
         </div>
@@ -215,13 +210,13 @@ export default function DesignSystemPage() {
             <div
               key={shadow}
               className={cn(
-                "bg-card rounded-card flex h-24 items-end p-3 dark:border",
+                "flex h-24 items-end rounded-card bg-card p-3 dark:border",
                 shadow,
                 i >= 2 && "dark:bg-surface-2",
                 i >= 4 && "dark:bg-surface-3",
               )}
             >
-              <span className="text-muted-foreground font-mono text-caption">{shadow}</span>
+              <span className="font-mono text-caption text-muted-foreground">{shadow}</span>
             </div>
           ))}
         </div>

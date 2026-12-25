@@ -18,14 +18,26 @@ const ranged = (range: { min: number; max: number }, message: string) =>
 
 const { ageYears, heightCm, weightKg } = BODY_LIMITS;
 
-export const HeightCmSchema = ranged(heightCm, `Bitte eine Größe zwischen ${heightCm.min} und ${heightCm.max} cm eingeben.`);
-export const WeightKgSchema = ranged(weightKg, `Bitte ein Gewicht zwischen ${weightKg.min} und ${weightKg.max} kg eingeben.`);
+export const HeightCmSchema = ranged(
+  heightCm,
+  `Bitte eine Größe zwischen ${heightCm.min} und ${heightCm.max} cm eingeben.`,
+);
+export const WeightKgSchema = ranged(
+  weightKg,
+  `Bitte ein Gewicht zwischen ${weightKg.min} und ${weightKg.max} kg eingeben.`,
+);
 export const TargetWeightKgSchema = ranged(
   weightKg,
   `Bitte ein Zielgewicht zwischen ${weightKg.min} und ${weightKg.max} kg eingeben.`,
 );
-export const AgeYearsSchema = ranged(ageYears, `Bitte ein Alter zwischen ${ageYears.min} und ${ageYears.max} Jahren angeben.`);
-export const BodyFatPctSchema = ranged({ min: 0, max: 100 }, "Bitte einen Körperfettanteil zwischen 0 und 100 % eingeben.");
+export const AgeYearsSchema = ranged(
+  ageYears,
+  `Bitte ein Alter zwischen ${ageYears.min} und ${ageYears.max} Jahren angeben.`,
+);
+export const BodyFatPctSchema = ranged(
+  { min: 0, max: 100 },
+  "Bitte einen Körperfettanteil zwischen 0 und 100 % eingeben.",
+);
 
 export const BodyProfileSchema = z.object({
   ageYears: AgeYearsSchema,

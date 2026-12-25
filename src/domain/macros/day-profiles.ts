@@ -78,8 +78,7 @@ export const DAY_PROFILE_KINDS: Readonly<Record<DayProfileKind, DayProfileKindMe
     kind: "refeed",
     label: "Refeed",
     defaultName: "Refeed-Tag",
-    description:
-      "Geplanter Tag mit mehr Kohlenhydraten (+500 kcal) und wenig Fett als Pause von der Diät.",
+    description: "Geplanter Tag mit mehr Kohlenhydraten (+500 kcal) und wenig Fett als Pause von der Diät.",
     kcalDelta: 500,
     fatShiftKcal: 200,
     derivable: true,

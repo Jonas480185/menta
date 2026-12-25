@@ -2,13 +2,7 @@ import { relations } from "drizzle-orm";
 import { user } from "./auth";
 import { userProfiles } from "./profile";
 import { goalProfiles, dailyNutrition } from "./goals";
-import {
-  foods,
-  foodBrands,
-  foodServings,
-  favoriteFoods,
-  foodUsage,
-} from "./foods";
+import { foods, foodBrands, foodServings, favoriteFoods, foodUsage } from "./foods";
 import { meals, mealEntries } from "./meals";
 import { recipes, recipeIngredients } from "./recipes";
 
@@ -74,20 +68,17 @@ export const recipesRelations = relations(recipes, ({ one, many }) => ({
   ingredients: many(recipeIngredients),
 }));
 
-export const recipeIngredientsRelations = relations(
-  recipeIngredients,
-  ({ one }) => ({
-    recipe: one(recipes, {
-      fields: [recipeIngredients.recipeId],
-      references: [recipes.id],
-    }),
-    food: one(foods, {
-      fields: [recipeIngredients.foodId],
-      references: [foods.id],
-    }),
-    serving: one(foodServings, {
-      fields: [recipeIngredients.servingId],
-      references: [foodServings.id],
-    }),
+export const recipeIngredientsRelations = relations(recipeIngredients, ({ one }) => ({
+  recipe: one(recipes, {
+    fields: [recipeIngredients.recipeId],
+    references: [recipes.id],
   }),
-);
+  food: one(foods, {
+    fields: [recipeIngredients.foodId],
+    references: [foods.id],
+  }),
+  serving: one(foodServings, {
+    fields: [recipeIngredients.servingId],
+    references: [foodServings.id],
+  }),
+}));

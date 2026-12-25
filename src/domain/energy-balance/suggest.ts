@@ -21,11 +21,7 @@ export interface SuggestionInput {
 }
 
 export type SuggestionBlocker =
-  | "no_estimate"
-  | "profile_incomplete"
-  | "no_current_target"
-  | "range_too_wide"
-  | "difference_too_small";
+  "no_estimate" | "profile_incomplete" | "no_current_target" | "range_too_wide" | "difference_too_small";
 
 export type TargetSuggestion =
   | { status: "none"; reason: SuggestionBlocker }

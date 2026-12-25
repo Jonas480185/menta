@@ -21,29 +21,29 @@ Barcodes für Markenprodukte, Mikronährstoffe für generische Lebensmittel, kei
 
 ## 2. Evaluierte Quellen
 
-| Quelle | Inhalt | Warum (nicht) |
-|---|---|---|
-| **Open Food Facts (OFF)** | Crowd-sourced Markenprodukte weltweit, stark in DE/FR; Barcode, Nährwerttabelle (EU-Label), Bilder, Nutri-Score | **Ja**: beste freie Barcode-Abdeckung für DE. Qualität schwankt → Validierung + Flags. |
-| **USDA Foundation Foods** | ~470 analytisch gemessene Grundnahrungsmittel, sehr detaillierte Nährstoffe, halbjährliche Releases | **Ja**: höchste Qualität. |
-| **USDA SR Legacy** | 7 793 generische Lebensmittel (Stand 2018, eingefroren), Mikronährstoffe, Portionsgrößen | **Ja**: breite generische Abdeckung, Basis für kuratierte DE-Liste. |
-| **USDA FNDDS** (Survey) | ~5 000 „wie gegessen“-Lebensmittel/Gerichte der US-Ernährungserhebung | Später: US-Gerichte, wenig DE-Relevanz; Rezepte decken Gerichte besser ab. |
-| **USDA Branded** | ~450 k US-Markenprodukte mit GTIN, Label-Daten | **Nein** im Seed: US-Marken, kaum DE-Treffer, groß (GBs). Über die USDA-API als Fallback erreichbar. |
-| **BLS** (Bundeslebensmittelschlüssel, Max Rubner-Institut) | Deutsche Referenzdatenbank für generische Lebensmittel und Gerichte | **Noch nicht**: fachlich ideal für DE; Lizenz war historisch kostenpflichtig/restriktiv für App-Weitergabe. Aktuellen Lizenzstatus (BLS 4.x) prüfen → siehe §11. |
-| **Kommerzielle APIs** (Nutritionix, Edamam, FatSecret, Spoonacular …) | Gepflegte Datenbanken, teils NLP-Parsing | **Nein**: laufende Kosten pro Request/Nutzer, ToS beschränken typischerweise dauerhaftes Speichern/Caching (widerspricht lokal-zuerst + Tagebuch-Snapshots), DE-Markenabdeckung nicht besser als OFF, Vendor-Lock-in. |
+| Quelle                                                                | Inhalt                                                                                                          | Warum (nicht)                                                                                                                                                                                                         |
+| --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Open Food Facts (OFF)**                                             | Crowd-sourced Markenprodukte weltweit, stark in DE/FR; Barcode, Nährwerttabelle (EU-Label), Bilder, Nutri-Score | **Ja**: beste freie Barcode-Abdeckung für DE. Qualität schwankt → Validierung + Flags.                                                                                                                                |
+| **USDA Foundation Foods**                                             | ~470 analytisch gemessene Grundnahrungsmittel, sehr detaillierte Nährstoffe, halbjährliche Releases             | **Ja**: höchste Qualität.                                                                                                                                                                                             |
+| **USDA SR Legacy**                                                    | 7 793 generische Lebensmittel (Stand 2018, eingefroren), Mikronährstoffe, Portionsgrößen                        | **Ja**: breite generische Abdeckung, Basis für kuratierte DE-Liste.                                                                                                                                                   |
+| **USDA FNDDS** (Survey)                                               | ~5 000 „wie gegessen“-Lebensmittel/Gerichte der US-Ernährungserhebung                                           | Später: US-Gerichte, wenig DE-Relevanz; Rezepte decken Gerichte besser ab.                                                                                                                                            |
+| **USDA Branded**                                                      | ~450 k US-Markenprodukte mit GTIN, Label-Daten                                                                  | **Nein** im Seed: US-Marken, kaum DE-Treffer, groß (GBs). Über die USDA-API als Fallback erreichbar.                                                                                                                  |
+| **BLS** (Bundeslebensmittelschlüssel, Max Rubner-Institut)            | Deutsche Referenzdatenbank für generische Lebensmittel und Gerichte                                             | **Noch nicht**: fachlich ideal für DE; Lizenz war historisch kostenpflichtig/restriktiv für App-Weitergabe. Aktuellen Lizenzstatus (BLS 4.x) prüfen → siehe §11.                                                      |
+| **Kommerzielle APIs** (Nutritionix, Edamam, FatSecret, Spoonacular …) | Gepflegte Datenbanken, teils NLP-Parsing                                                                        | **Nein**: laufende Kosten pro Request/Nutzer, ToS beschränken typischerweise dauerhaftes Speichern/Caching (widerspricht lokal-zuerst + Tagebuch-Snapshots), DE-Markenabdeckung nicht besser als OFF, Vendor-Lock-in. |
 
 ### Kriterien
 
-| Kriterium | OFF | USDA Foundation / SR Legacy | USDA Branded | BLS | Kommerziell |
-|---|---|---|---|---|---|
-| Datenqualität | mittel (crowd-sourced, ~2 % geflaggt in unserem Sample) | sehr hoch (Labor) | mittel (Label) | sehr hoch | hoch |
-| Abdeckung DE/EU | sehr gut (Hunderttausende DE-Produkte) | generisch, keine Marken | schwach (US) | sehr gut (generisch) | mittel |
-| Barcodes | Kernstärke (EAN-13/8) |, | UPC/GTIN (US) |, | teils |
-| Makros | ja (pro 100 g/ml) | ja | ja | ja | ja |
-| Mikronährstoffe | lückenhaft | sehr gut (Vitamine, Mineralstoffe) | wenige | sehr gut | teils |
-| Sprache | mehrsprachig (`product_name_de`) | Englisch | Englisch | Deutsch | meist Englisch |
-| Limits | API v2 Suche 10 req/min, **anonym nur Seiten 1-10 je Suche (Seite 11 → HTTP 401)**, `page_size=100` → häufig 503; Produkt ~100 req/min (wir: 15/min); search-a-licious ohne publiziertes Limit (wir: 30/min), max. 10 000 Treffer je Query; **Dumps frei** | Bulk-CSV frei; API 1 000 req/h je Key, `DEMO_KEY` real 10 req/h | wie USDA | Lizenz | bezahlte Kontingente |
-| Geschwindigkeit | Produkt-API ~0,2-1 s; v2-Suche langsam, am 2026-09-26 >2 h durchgehend 503; search-a-licious ~0,3 s | Bulk lokal: 8 262 Datensätze in ~0,7 s geladen |, |, | schnell |
-| Lizenz | **ODbL 1.0** (DB), DbCL (Inhalte), Bilder CC BY-SA 3.0 → Attribution + Share-Alike für abgeleitete DB | **CC0 / Public Domain** (Zitierung erbeten) | CC0 | historisch kostenpflichtig | proprietär |
+| Kriterium       | OFF                                                                                                                                                                                                                                                        | USDA Foundation / SR Legacy                                     | USDA Branded   | BLS                        | Kommerziell          |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | -------------- | -------------------------- | -------------------- |
+| Datenqualität   | mittel (crowd-sourced, ~2 % geflaggt in unserem Sample)                                                                                                                                                                                                    | sehr hoch (Labor)                                               | mittel (Label) | sehr hoch                  | hoch                 |
+| Abdeckung DE/EU | sehr gut (Hunderttausende DE-Produkte)                                                                                                                                                                                                                     | generisch, keine Marken                                         | schwach (US)   | sehr gut (generisch)       | mittel               |
+| Barcodes        | Kernstärke (EAN-13/8)                                                                                                                                                                                                                                      | ,                                                               | UPC/GTIN (US)  | ,                          | teils                |
+| Makros          | ja (pro 100 g/ml)                                                                                                                                                                                                                                          | ja                                                              | ja             | ja                         | ja                   |
+| Mikronährstoffe | lückenhaft                                                                                                                                                                                                                                                 | sehr gut (Vitamine, Mineralstoffe)                              | wenige         | sehr gut                   | teils                |
+| Sprache         | mehrsprachig (`product_name_de`)                                                                                                                                                                                                                           | Englisch                                                        | Englisch       | Deutsch                    | meist Englisch       |
+| Limits          | API v2 Suche 10 req/min, **anonym nur Seiten 1-10 je Suche (Seite 11 → HTTP 401)**, `page_size=100` → häufig 503; Produkt ~100 req/min (wir: 15/min); search-a-licious ohne publiziertes Limit (wir: 30/min), max. 10 000 Treffer je Query; **Dumps frei** | Bulk-CSV frei; API 1 000 req/h je Key, `DEMO_KEY` real 10 req/h | wie USDA       | Lizenz                     | bezahlte Kontingente |
+| Geschwindigkeit | Produkt-API ~0,2-1 s; v2-Suche langsam, am 2026-09-26 >2 h durchgehend 503; search-a-licious ~0,3 s                                                                                                                                                        | Bulk lokal: 8 262 Datensätze in ~0,7 s geladen                  | ,              | ,                          | schnell              |
+| Lizenz          | **ODbL 1.0** (DB), DbCL (Inhalte), Bilder CC BY-SA 3.0 → Attribution + Share-Alike für abgeleitete DB                                                                                                                                                      | **CC0 / Public Domain** (Zitierung erbeten)                     | CC0            | historisch kostenpflichtig | proprietär           |
 
 ## 3. Zielarchitektur
 
@@ -71,28 +71,29 @@ Suche/Barcode ─► LocalFoodProvider (foods) ─► zu wenig Treffer? ─► O
 Gemeinsam für CLIs, Seed, Snapshot und Live-Persistenz (`src/server/food/import/pipeline.ts` → `persist.ts`).
 Jede Stufe wird gezählt (`parsed · skipped · invalid · flagged · duplicates · inserted · updated · archived · kept-newer`).
 
-| Stufe | Was passiert | Code |
-|---|---|---|
-| 1. Lesen | USDA-CSV (Streaming-Parser, Zip-Entpacker), OFF-API-Seiten (gecacht in `data/raw/off`), OFF-JSONL-Dump (gzip-Stream), kuratierte JSON | `import/usda-bulk.ts`, `import/off-api.ts`, `import/off-dump.ts`, `import/curated.ts` |
-| 2. Mapping | Provider-JSON → `NormalizedFood`: Nährstoffe pro 100 g/ml (kJ→kcal, Natrium↔Salz), Portionen mit deutschen Labels („1 Scheibe (30 g)“), Mengenangaben parsen. **Skip** ohne Name / ohne Nährwerte / ungültiger Barcode | `normalize/off.ts`, `normalize/usda.ts`, `domain/food/units.ts` |
-| 3. Prepare | GTIN kanonisieren (EAN-13), Whitespace, Portionen säubern (immer 100 g/ml-Basis, genau ein Default), **Validierung** → harte Fehler verwerfen, weiche Befunde als `qualityFlags` | `normalize/prepare.ts`, `domain/food/validation.ts` |
-| 4. Dedupe | im Batch nach Schlüssel und Barcode, gegen DB nach Barcode (siehe §6) | `dedupePrepared`, `persist.ts` |
-| 5. Upsert | Marken, `foods` (Upsert auf `(source, source_id)`, ≤ 800 Zeilen/Statement), Portionen-Sync | `persist.ts` |
+| Stufe      | Was passiert                                                                                                                                                                                                           | Code                                                                                  |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| 1. Lesen   | USDA-CSV (Streaming-Parser, Zip-Entpacker), OFF-API-Seiten (gecacht in `data/raw/off`), OFF-JSONL-Dump (gzip-Stream), kuratierte JSON                                                                                  | `import/usda-bulk.ts`, `import/off-api.ts`, `import/off-dump.ts`, `import/curated.ts` |
+| 2. Mapping | Provider-JSON → `NormalizedFood`: Nährstoffe pro 100 g/ml (kJ→kcal, Natrium↔Salz), Portionen mit deutschen Labels („1 Scheibe (30 g)“), Mengenangaben parsen. **Skip** ohne Name / ohne Nährwerte / ungültiger Barcode | `normalize/off.ts`, `normalize/usda.ts`, `domain/food/units.ts`                       |
+| 3. Prepare | GTIN kanonisieren (EAN-13), Whitespace, Portionen säubern (immer 100 g/ml-Basis, genau ein Default), **Validierung** → harte Fehler verwerfen, weiche Befunde als `qualityFlags`                                       | `normalize/prepare.ts`, `domain/food/validation.ts`                                   |
+| 4. Dedupe  | im Batch nach Schlüssel und Barcode, gegen DB nach Barcode (siehe §6)                                                                                                                                                  | `dedupePrepared`, `persist.ts`                                                        |
+| 5. Upsert  | Marken, `foods` (Upsert auf `(source, source_id)`, ≤ 800 Zeilen/Statement), Portionen-Sync                                                                                                                             | `persist.ts`                                                                          |
 
 ### Validierung (`VALIDATION_LIMITS`)
 
 Harte Fehler (Datensatz wird verworfen): kein Name, keine `sourceId`, nicht-numerische/negative Werte,
+
 > 900 kcal/100 (+1 % Rundung), Protein+KH+Fett > 102 g/100 g (150 g/100 ml für Sirupe), Natrium > 40 g/100 g,
-keine Nährwerte, ungültige Portionsgrammatur.
+> keine Nährwerte, ungültige Portionsgrammatur.
 
 Weiche Flags (gespeichert, beeinflussen `dataQuality`):
 
-| Flag | Regel | Qualität |
-|---|---|---|
-| `energy_mismatch` | kcal weicht > max(20 kcal, 20 %) von 4/4/9 (+7 Alkohol) ab; Ballaststoffe mit 0/2/4 kcal probiert (EU- vs. US-KH-Definition) | `suspect` (bei `trusted`/kuratiert nur informativ: USDA nutzt lebensmittelspezifische Atwater-Faktoren, z. B. Kleie, Kakaopulver) |
-| `sugar_exceeds_carbs`, `saturated_fat_exceeds_fat` | Teilmenge > Obermenge (+0,5 g / 2 %) | `suspect` |
-| `missing_kcal/protein/carbs/fat` | Kernwert fehlt | `partial` |
-| `energy_derived`, `salt_derived`, `sodium_derived`, `energy_from_kj`, `carbs_clamped` | abgeleitete Werte | informativ |
+| Flag                                                                                  | Regel                                                                                                                        | Qualität                                                                                                                          |
+| ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `energy_mismatch`                                                                     | kcal weicht > max(20 kcal, 20 %) von 4/4/9 (+7 Alkohol) ab; Ballaststoffe mit 0/2/4 kcal probiert (EU- vs. US-KH-Definition) | `suspect` (bei `trusted`/kuratiert nur informativ: USDA nutzt lebensmittelspezifische Atwater-Faktoren, z. B. Kleie, Kakaopulver) |
+| `sugar_exceeds_carbs`, `saturated_fat_exceeds_fat`                                    | Teilmenge > Obermenge (+0,5 g / 2 %)                                                                                         | `suspect`                                                                                                                         |
+| `missing_kcal/protein/carbs/fat`                                                      | Kernwert fehlt                                                                                                               | `partial`                                                                                                                         |
+| `energy_derived`, `salt_derived`, `sodium_derived`, `energy_from_kj`, `carbs_clamped` | abgeleitete Werte                                                                                                            | informativ                                                                                                                        |
 
 `dataQuality`: `verified` (kuratiert & sauber) > `complete` > `partial` > `suspect`. Suche soll `suspect` abwerten
 und in der UI einen Hinweis zeigen.
@@ -131,7 +132,7 @@ Grenzen: US-Referenzwerte (z. B. Milch 3,25 % statt 3,5 %, Quark ≈ Cottage Che
 3. **Gegen die DB, quellübergreifend nach Barcode** (OFF ↔ USDA Branded ↔ spätere Quellen): reicherer Datensatz bleibt
    aktiv, der andere wird **archiviert** (`is_archived = true`, nie gelöscht: Tagebucheinträge/Favoriten referenzieren ihn).
 4. **Reichhaltigkeit** (`foodRichness`): Qualitätsrang × 100 + 20 für Deutsch + 2 je Nährstofffeld + Mikronährstoffe (≤ 10)
-   + Portionen (≤ 5) + Marke 2 + Bild 2.
+   - Portionen (≤ 5) + Marke 2 + Bild 2.
 5. **Neuere Daten gewinnen**: Upsert überschreibt nur, wenn `fetched_at` der Zeile ≤ dem neuen Wert ist
    (Seed-Snapshot überschreibt nie einen später live aktualisierten Datensatz).
 6. `popularity` sinkt nie (nutzungsbasierte Popularität bleibt erhalten).
@@ -144,12 +145,12 @@ Grenzen: US-Referenzwerte (z. B. Milch 3,25 % statt 3,5 %, Quark ≈ Cottage Che
 
 `isFoodStale(source, fetchedAt)` in `src/domain/food/refresh.ts`:
 
-| Quelle | TTL | Strategie |
-|---|---|---|
-| OFF | 30 Tage | lazy: beim Barcode-Scan/Detailaufruf veralteter Produkte im Hintergrund neu laden und upserten |
-| USDA | – | statische Releases: Foundation-Release (halbjährlich) per `import-usda.ts` + Snapshot-Rebuild |
-| kuratiert | – | versioniert im Repo, per Seed |
-| user/recipe | – | gehören dem Nutzer, nie extern aktualisiert |
+| Quelle      | TTL     | Strategie                                                                                      |
+| ----------- | ------- | ---------------------------------------------------------------------------------------------- |
+| OFF         | 30 Tage | lazy: beim Barcode-Scan/Detailaufruf veralteter Produkte im Hintergrund neu laden und upserten |
+| USDA        | –       | statische Releases: Foundation-Release (halbjährlich) per `import-usda.ts` + Snapshot-Rebuild  |
+| kuratiert   | –       | versioniert im Repo, per Seed                                                                  |
+| user/recipe | –       | gehören dem Nutzer, nie extern aktualisiert                                                    |
 
 Tagebuchwerte sind Snapshots: Aktualisierungen ändern vergangene Einträge nie.
 
@@ -166,11 +167,11 @@ Tagebuchwerte sind Snapshots: Aktualisierungen ändern vergangene Einträge nie.
 
 ## 9. Snapshot & Seed
 
-| Datei | Lebensmittel | Größe |
-|---|---:|---:|
-| `foods-curated.de.jsonl.gz` | 446 | 55 KiB |
-| `foods-usda.jsonl.gz` | 8 229 | 902 KiB |
-| `foods-off.de.jsonl.gz` | 9 311 | 627 KiB |
+| Datei                       | Lebensmittel |   Größe |
+| --------------------------- | -----------: | ------: |
+| `foods-curated.de.jsonl.gz` |          446 |  55 KiB |
+| `foods-usda.jsonl.gz`       |        8 229 | 902 KiB |
+| `foods-off.de.jsonl.gz`     |        9 311 | 627 KiB |
 
 Sortiert, gzip-9, `null`-Felder weggelassen → deterministische Rebuilds. `pnpm db:seed` auf frischem PGlite:
 **17 986 eingefügt in 5,3 s** (Seed-Schritt 4,3 s); zweiter Lauf: **0 eingefügt, 17 986 aktualisiert, 4,1 s**,

@@ -100,7 +100,11 @@ export async function calculateCaloriesForUser(
     const calculation = calculateCalories(body, goal, { calculatorId });
     return {
       ...calculation,
-      input: { body, goal, weightSource: o.weightKg !== undefined ? "override" : (current?.source ?? "start") },
+      input: {
+        body,
+        goal,
+        weightSource: o.weightKg !== undefined ? "override" : (current?.source ?? "start"),
+      },
     };
   } catch (err) {
     if (isCalorieInputError(err)) throw validationError({ [err.field]: [err.message] }, err.message);

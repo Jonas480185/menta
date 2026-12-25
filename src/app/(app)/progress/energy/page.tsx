@@ -66,13 +66,11 @@ export default async function EnergyPage() {
             <div className="flex flex-col gap-2">
               <p className="text-heading">Noch kein glaubhafter Wert</p>
               <p className="text-body text-pretty text-muted-foreground">
-                Aus den letzten Wochen ergäben sich {formatNumber(roundKcal(estimate.expenditureKcal))} kcal am Tag. Das
-                passt zu keinem Körper. Meistens fehlen dann Einträge, oder eine Messung ist vertippt.
+                Aus den letzten Wochen ergäben sich {formatNumber(roundKcal(estimate.expenditureKcal))} kcal
+                am Tag. Das passt zu keinem Körper. Meistens fehlen dann Einträge, oder eine Messung ist
+                vertippt.
               </p>
-              <Link
-                href="/progress/weight"
-                className={textLink}
-              >
+              <Link href="/progress/weight" className={textLink}>
                 Messungen prüfen
               </Link>
             </div>
@@ -80,8 +78,8 @@ export default async function EnergyPage() {
 
           <div className="flex flex-col gap-3">
             <p className="max-w-[65ch] text-body text-pretty text-muted-foreground">
-              Menta vergleicht, was du im Schnitt eingetragen hast, mit der Veränderung deines Gewichts. Nimmst du dabei
-              ab, verbrauchst du mehr, als du isst. Nimmst du zu, verbrauchst du weniger.
+              Menta vergleicht, was du im Schnitt eingetragen hast, mit der Veränderung deines Gewichts.
+              Nimmst du dabei ab, verbrauchst du mehr, als du isst. Nimmst du zu, verbrauchst du weniger.
             </p>
             {estimate.status === "ok" && <Derivation estimate={estimate} />}
           </div>
@@ -89,7 +87,10 @@ export default async function EnergyPage() {
 
         <Section title="Vorschlag für dein Tagesziel">
           <div className="border-t border-border pt-4">
-            <TargetSuggestionPanel suggestion={report.suggestion} notes={[...(noDeficit ? [noDeficit.message] : []), ...notesFor(report, profiles)]} />
+            <TargetSuggestionPanel
+              suggestion={report.suggestion}
+              notes={[...(noDeficit ? [noDeficit.message] : []), ...notesFor(report, profiles)]}
+            />
           </div>
         </Section>
       </div>
@@ -102,7 +103,9 @@ function notesFor(report: EnergyBalanceReport, profiles: { isDefault: boolean }[
   const { suggestion } = report;
   if (suggestion.status === "available") {
     if (suggestion.floorApplied) {
-      notes.push("Der Vorschlag liegt auf der Untergrenze für ein sicheres Tagesziel. Darunter geht Menta nicht.");
+      notes.push(
+        "Der Vorschlag liegt auf der Untergrenze für ein sicheres Tagesziel. Darunter geht Menta nicht.",
+      );
     }
     if (suggestion.addedActivityKcal >= 1) {
       notes.push(
@@ -112,7 +115,9 @@ function notesFor(report: EnergyBalanceReport, profiles: { isDefault: boolean }[
     notes.push(...suggestion.warnings.map((w) => w.message));
   }
   if (profiles.some((p) => !p.isDefault)) {
-    notes.push("Deine Trainings- und Ruhetage behalten ihre eigenen Ziele. Ein neues Ziel gilt für alle anderen Tage.");
+    notes.push(
+      "Deine Trainings- und Ruhetage behalten ihre eigenen Ziele. Ein neues Ziel gilt für alle anderen Tage.",
+    );
   }
   return notes;
 }
@@ -135,7 +140,11 @@ function Derivation({ estimate }: { estimate: OkEstimate }) {
         : `${formatNumber(skipped)} ${skipped === 1 ? "Tag wirkt" : "Tage wirken"} unvollständig und ${skipped === 1 ? "zählt" : "zählen"} nicht: ${estimate.incompleteDates.map((d) => formatDateShort(d)).join(", ")}`,
     ],
     ["Im Schnitt eingetragen", `${intake} kcal am Tag`],
-    ["Gewichtstrend", `${formatWeightKg(estimate.weeklyChangeKg, { signed: true })} pro Woche`, `${formatNumber(estimate.weighIns)} Messungen`],
+    [
+      "Gewichtstrend",
+      `${formatWeightKg(estimate.weeklyChangeKg, { signed: true })} pro Woche`,
+      `${formatNumber(estimate.weighIns)} Messungen`,
+    ],
     [
       storedKcal <= 0 ? "Aus Reserven dazu" : "In Reserven gewandert",
       `${stored} kcal am Tag`,
@@ -145,27 +154,31 @@ function Derivation({ estimate }: { estimate: OkEstimate }) {
 
   return (
     <details className="group border-y border-border">
-      <summary className="focus-ring flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-sm font-medium hover:bg-accent [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-sm font-medium focus-ring hover:bg-accent [&::-webkit-details-marker]:hidden">
         So rechnet Menta mit deinen Zahlen
-        <ChevronDown aria-hidden className="size-4 text-muted-foreground transition-transform duration-200 group-open:rotate-180" />
+        <ChevronDown
+          aria-hidden
+          className="size-4 text-muted-foreground transition-transform duration-200 group-open:rotate-180"
+        />
       </summary>
       <dl className="divide-y divide-border border-t border-border text-body-sm">
         {rows.map(([label, value, hint]) => (
           <div key={label} className="flex flex-wrap items-baseline justify-between gap-x-4 py-2.5">
             <dt className="text-muted-foreground">{label}</dt>
-            <dd className="tabular ml-auto text-right font-semibold">{value}</dd>
-            {hint && <dd className="tabular w-full text-caption text-muted-foreground">{hint}</dd>}
+            <dd className="ml-auto text-right font-semibold tabular">{value}</dd>
+            {hint && <dd className="w-full text-caption text-muted-foreground tabular">{hint}</dd>}
           </div>
         ))}
       </dl>
-      <p className="tabular border-t border-border py-3 font-semibold">
-        {intake} {storedKcal <= 0 ? "+" : "−"} {stored} ≈ {formatNumber(roundKcal(estimate.expenditureKcal))} kcal am Tag
+      <p className="border-t border-border py-3 font-semibold tabular">
+        {intake} {storedKcal <= 0 ? "+" : "−"} {stored} ≈ {formatNumber(roundKcal(estimate.expenditureKcal))}{" "}
+        kcal am Tag
       </p>
       <p className="pb-4 text-body-sm text-pretty text-muted-foreground">
-        Die Spanne von {formatNumber(roundKcal(estimate.lowKcal))} bis {formatNumber(roundKcal(estimate.highKcal))}{" "}
-        berücksichtigt, wie stark deine Messungen schwanken, welche Tage fehlen und dass die 7.700 kcal ein Näherungswert
-        sind. Sie deckt nicht ab, wenn regelmäßig weniger eingetragen als gegessen wird. Dann liegt die Schätzung zu
-        niedrig.
+        Die Spanne von {formatNumber(roundKcal(estimate.lowKcal))} bis{" "}
+        {formatNumber(roundKcal(estimate.highKcal))} berücksichtigt, wie stark deine Messungen schwanken,
+        welche Tage fehlen und dass die 7.700 kcal ein Näherungswert sind. Sie deckt nicht ab, wenn regelmäßig
+        weniger eingetragen als gegessen wird. Dann liegt die Schätzung zu niedrig.
       </p>
     </details>
   );
@@ -239,11 +252,14 @@ function Missing({
                     {title}
                     <span className="sr-only">{r.done ? ", erfüllt" : ", offen"}</span>
                   </p>
-                  <p className="tabular text-body-sm text-muted-foreground">{detail}</p>
+                  <p className="text-body-sm text-muted-foreground tabular">{detail}</p>
                 </div>
                 {!r.done && (
                   <span aria-hidden className="mt-2 block h-1.5 overflow-hidden rounded-full bg-band-free">
-                    <span className="block h-full rounded-full bg-band-1" style={{ width: `${r.progress * 100}%` }} />
+                    <span
+                      className="block h-full rounded-full bg-band-1"
+                      style={{ width: `${r.progress * 100}%` }}
+                    />
                   </span>
                 )}
               </div>

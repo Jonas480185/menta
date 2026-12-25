@@ -9,7 +9,9 @@ describe("portionText", () => {
   });
 
   it("keeps the name of a serving and only adds a count when there is one", () => {
-    expect(portionText({ servingLabel: "1 Scheibe (30 g)", quantity: 1, grams: 30 })).toBe("1 Scheibe (30 g)");
+    expect(portionText({ servingLabel: "1 Scheibe (30 g)", quantity: 1, grams: 30 })).toBe(
+      "1 Scheibe (30 g)",
+    );
     expect(portionText({ servingLabel: "1 Scheibe (30 g)", quantity: 1.5, grams: 45 })).toBe(
       "1,5 × 1 Scheibe (30 g)",
     );

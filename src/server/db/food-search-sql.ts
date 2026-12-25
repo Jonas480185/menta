@@ -142,10 +142,7 @@ export function buildFoodSearchSql(input: FoodSearchSqlInput): SQL | null {
   // int expression would be inferred as integer by Postgres).
   const merged = { ...DEFAULT_FOOD_SEARCH_WEIGHTS, ...input.weights };
   const w = Object.fromEntries(
-    Object.entries(merged).map(([k, v]) => [
-      k,
-      sql.raw(`${Number.isFinite(v) ? v : 0}::float8`),
-    ]),
+    Object.entries(merged).map(([k, v]) => [k, sql.raw(`${Number.isFinite(v) ? v : 0}::float8`)]),
   ) as Record<keyof FoodSearchWeights, SQL>;
   const limit = Math.min(Math.max(input.limit ?? 25, 1), 100);
   const q = nq.q;
@@ -181,9 +178,7 @@ export function buildFoodSearchSql(input: FoodSearchSqlInput): SQL | null {
   // Values are inlined (not a params CTE) so the planner sees constants and can pick the
   // partial indexes per branch.
   const pq = sql`${q}::text`;
-  const tsq = nq.tsquery
-    ? sql`to_tsquery('simple', ${nq.tsquery})`
-    : sql`null::tsquery`;
+  const tsq = nq.tsquery ? sql`to_tsquery('simple', ${nq.tsquery})` : sql`null::tsquery`;
   const c = { ...DEFAULT_CANDIDATE_CAPS, ...input.candidateCaps };
   const cap = (n: number) => sql.raw(String(Math.max(1, Math.floor(n))));
   const PUB = sql.raw(`f.visibility = 'public' and not f.is_archived`);
@@ -249,10 +244,7 @@ export function buildFoodSearchSql(input: FoodSearchSqlInput): SQL | null {
 }
 
 /** Runs the reference search. Food Search wraps this (or its own variant) in the search service. */
-export async function searchFoodsReference(
-  db: DbOrTx,
-  input: FoodSearchSqlInput,
-): Promise<FoodSearchRow[]> {
+export async function searchFoodsReference(db: DbOrTx, input: FoodSearchSqlInput): Promise<FoodSearchRow[]> {
   const query = buildFoodSearchSql(input);
   if (!query) return [];
   return queryRows<FoodSearchRow>(db, query);

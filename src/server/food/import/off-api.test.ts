@@ -21,7 +21,15 @@ describe("fetchOffPopularProducts", () => {
     }) as typeof fetch;
 
     const cacheDir = await mkdtemp(path.join(tmpdir(), "off-"));
-    const opts = { limit: 10, pageSize: 2, cacheDir, fetch: fetchImpl, limiter: unlimited(), partitions: [null, "cheeses"], maxPagesPerPartition: 2 };
+    const opts = {
+      limit: 10,
+      pageSize: 2,
+      cacheDir,
+      fetch: fetchImpl,
+      limiter: unlimited(),
+      partitions: [null, "cheeses"],
+      maxPagesPerPartition: 2,
+    };
     const codes: string[] = [];
     for await (const p of fetchOffPopularProducts(opts)) codes.push((p as { code: string }).code);
     expect(codes).toEqual(["1", "2", "3"]);
@@ -41,10 +49,19 @@ describe("fetchOffPopularProducts", () => {
 
   it("respects the limit", async () => {
     const fetchImpl = (async () =>
-      new Response(JSON.stringify({ products: [{ code: "a" }, { code: "b" }, { code: "c" }] }))) as unknown as typeof fetch;
+      new Response(
+        JSON.stringify({ products: [{ code: "a" }, { code: "b" }, { code: "c" }] }),
+      )) as unknown as typeof fetch;
     const cacheDir = await mkdtemp(path.join(tmpdir(), "off-"));
     const out: unknown[] = [];
-    for await (const p of fetchOffPopularProducts({ limit: 2, cacheDir, fetch: fetchImpl, limiter: unlimited(), partitions: [null] })) out.push(p);
+    for await (const p of fetchOffPopularProducts({
+      limit: 2,
+      cacheDir,
+      fetch: fetchImpl,
+      limiter: unlimited(),
+      partitions: [null],
+    }))
+      out.push(p);
     expect(out).toHaveLength(2);
   });
 });

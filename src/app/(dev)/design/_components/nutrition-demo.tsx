@@ -47,7 +47,7 @@ export function NutritionDemo() {
   const remaining = KCAL.goal - KCAL.eaten;
 
   return (
-    <div className="bg-card text-card-foreground rounded-card p-card grid gap-6 shadow-sm md:grid-cols-[auto_1fr] dark:border">
+    <div className="grid gap-6 rounded-card bg-card p-card text-card-foreground shadow-sm md:grid-cols-[auto_1fr] dark:border">
       <div className="flex flex-col items-center gap-3">
         <div className="relative size-44" key={run}>
           <svg viewBox="0 0 100 100" className="size-full -rotate-90" aria-hidden>
@@ -66,17 +66,17 @@ export function NutritionDemo() {
             />
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="text-display numeric">{fmt.format(remaining)}</span>
-            <span className="text-muted-foreground text-caption">kcal übrig</span>
+            <span className="numeric text-display">{fmt.format(remaining)}</span>
+            <span className="text-caption text-muted-foreground">kcal übrig</span>
           </div>
         </div>
-        <p className="text-muted-foreground text-body-sm numeric">
+        <p className="numeric text-body-sm text-muted-foreground">
           {fmt.format(KCAL.eaten)} gegessen · {fmt.format(KCAL.goal)} Ziel
         </p>
         <button
           type="button"
           onClick={() => setRun((n) => n + 1)}
-          className="text-primary-strong hover:bg-primary-soft inline-flex min-h-11 items-center gap-2 rounded-md px-3 text-body-sm font-medium transition-colors"
+          className="inline-flex min-h-11 items-center gap-2 rounded-md px-3 text-body-sm font-medium text-primary-strong transition-colors hover:bg-primary-soft"
         >
           <RotateCcw aria-hidden className="size-4" strokeWidth={1.75} />
           Animation wiederholen
@@ -90,16 +90,16 @@ export function NutritionDemo() {
           return (
             <div key={key} className="grid gap-1.5">
               <div className="flex items-baseline justify-between gap-3">
-                <span className="text-body-sm flex items-center gap-2 font-medium">
+                <span className="flex items-center gap-2 text-body-sm font-medium">
                   <span aria-hidden className={cn("size-2 rounded-full", FILL[key])} />
                   {label}
                 </span>
-                <span className="text-body-sm numeric">
+                <span className="numeric text-body-sm">
                   <span className="font-semibold">{fmt.format(value)}</span>
                   <span className="text-muted-foreground"> / {fmt.format(goal)} g</span>
                 </span>
               </div>
-              <div className="bg-track relative h-2 overflow-hidden rounded-full">
+              <div className="relative h-2 overflow-hidden rounded-full bg-track">
                 <motion.div
                   key={run}
                   className={cn("h-full w-full origin-left rounded-full", FILL[key])}
@@ -110,21 +110,19 @@ export function NutritionDemo() {
                 {over > 0 && (
                   <span
                     aria-hidden
-                    className="bg-over ring-card absolute inset-y-0 right-0 w-3 rounded-full ring-2"
+                    className="absolute inset-y-0 right-0 w-3 rounded-full bg-over ring-2 ring-card"
                   />
                 )}
               </div>
               {over > 0 && (
-                <span className="text-over-strong text-caption">
-                  {fmt.format(over)} g über Ziel
-                </span>
+                <span className="text-caption text-over-strong">{fmt.format(over)} g über Ziel</span>
               )}
             </div>
           );
         })}
         <div className="flex flex-wrap gap-2">
           {CHIP.map(([label, className]) => (
-            <span key={label} className={cn("text-caption rounded-sm px-2.5 py-1", className)}>
+            <span key={label} className={cn("rounded-sm px-2.5 py-1 text-caption", className)}>
               {label}
             </span>
           ))}

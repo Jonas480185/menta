@@ -81,9 +81,12 @@ const COUNT_WORDS: Record<string, WordInfo> = {};
 function words(list: string[], info: WordInfo) {
   for (const w of list) COUNT_WORDS[w] = info;
 }
-words(["stuck", "stk", "st", "piece", "pieces", "pc", "pcs", "each", "ea", "item", "items", "unit", "units"], {
-  unit: "piece",
-});
+words(
+  ["stuck", "stk", "st", "piece", "pieces", "pc", "pcs", "each", "ea", "item", "items", "unit", "units"],
+  {
+    unit: "piece",
+  },
+);
 words(["riegel", "bar", "bars"], { unit: "piece", label: L("Riegel") });
 words(["tafel", "tafeln"], { unit: "piece", label: L("Tafel", "Tafeln") });
 words(["kugel", "kugeln", "scoop", "scoops"], { unit: "piece", label: L("Kugel", "Kugeln") });
@@ -100,11 +103,17 @@ words(["portion", "portionen", "serving", "servings", "serve", "portions"], { un
 words(["handvoll", "handful", "handfuls"], { unit: "serving", label: L("Handvoll") });
 words(["el", "essloffel", "tbsp", "tbs", "tbl", "tablespoon", "tablespoons"], { unit: "tbsp" });
 words(["tl", "teeloffel", "tsp", "teaspoon", "teaspoons"], { unit: "tsp" });
-words(["packung", "packungen", "pack", "packs", "package", "packages", "packet", "packets", "pkg", "packchen"], {
-  unit: "package",
-});
+words(
+  ["packung", "packungen", "pack", "packs", "package", "packages", "packet", "packets", "pkg", "packchen"],
+  {
+    unit: "package",
+  },
+);
 words(["becher", "tub", "tubs", "pot", "pots"], { unit: "package", label: L("Becher") });
-words(["beutel", "bag", "bags", "tute", "tuten", "sachet", "sachets"], { unit: "package", label: L("Beutel") });
+words(["beutel", "bag", "bags", "tute", "tuten", "sachet", "sachets"], {
+  unit: "package",
+  label: L("Beutel"),
+});
 words(["tasse", "tassen", "cup", "cups"], { unit: "cup" });
 words(["flasche", "flaschen", "bottle", "bottles"], { unit: "bottle" });
 words(["dose", "dosen", "can", "cans", "tin", "tins"], { unit: "can" });

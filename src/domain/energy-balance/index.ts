@@ -10,4 +10,9 @@ export {
   type MissingData,
   type ObservedData,
 } from "./estimate";
-export { suggestTarget, type SuggestionBlocker, type SuggestionInput, type TargetSuggestion } from "./suggest";
+export {
+  suggestTarget,
+  type SuggestionBlocker,
+  type SuggestionInput,
+  type TargetSuggestion,
+} from "./suggest";

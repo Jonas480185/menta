@@ -25,7 +25,11 @@ export function proxy(request: NextRequest) {
   const hasSessionCookie = getSessionCookie(request) !== null;
 
   // Public demo: no login screen, signed-out visitors land in the shared demo account.
-  if (!hasSessionCookie && isDemoMode() && (pathname === "/" || isProtectedPath(pathname) || isAuthPage(pathname))) {
+  if (
+    !hasSessionCookie &&
+    isDemoMode() &&
+    (pathname === "/" || isProtectedPath(pathname) || isAuthPage(pathname))
+  ) {
     const next = isAuthPage(pathname) ? null : `${pathname}${search}`;
     return NextResponse.redirect(new URL(demoLoginPath(next), request.url));
   }

@@ -33,9 +33,9 @@ describe("parseEnv", () => {
   it("falls back to POSTGRES_URL (Vercel integrations), DATABASE_URL wins", () => {
     expect(parseEnv({ POSTGRES_URL: "postgres://a/db" }).DATABASE_URL).toBe("postgres://a/db");
     expect(parseEnv({ POSTGRES_URL: "postgres://a/db" }).dbDriver).toBe("postgres");
-    expect(
-      parseEnv({ DATABASE_URL: "postgres://b/db", POSTGRES_URL: "postgres://a/db" }).DATABASE_URL,
-    ).toBe("postgres://b/db");
+    expect(parseEnv({ DATABASE_URL: "postgres://b/db", POSTGRES_URL: "postgres://a/db" }).DATABASE_URL).toBe(
+      "postgres://b/db",
+    );
   });
 
   it("accepts a PEM DATABASE_SSL_CA with escaped newlines", () => {

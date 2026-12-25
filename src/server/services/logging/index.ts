@@ -76,7 +76,9 @@ async function nextSortOrder(tx: Tx, date: string, mealId: string) {
   const [r] = await tx.db
     .select({ m: max(mealEntries.sortOrder) })
     .from(mealEntries)
-    .where(and(eq(mealEntries.userId, tx.userId), eq(mealEntries.date, date), eq(mealEntries.mealId, mealId)));
+    .where(
+      and(eq(mealEntries.userId, tx.userId), eq(mealEntries.date, date), eq(mealEntries.mealId, mealId)),
+    );
   return (r?.m ?? -1) + 1;
 }
 
@@ -220,7 +222,10 @@ export async function restoreEntry(ctx: ServiceContext, input: EntryRow): Promis
   if (row.userId !== ctx.userId) throw notFound("Eintrag");
   await assertMeal(ctx, row.mealId);
   if (row.foodId) {
-    const [food] = await ctx.db.select({ owner: foods.ownerUserId }).from(foods).where(eq(foods.id, row.foodId));
+    const [food] = await ctx.db
+      .select({ owner: foods.ownerUserId })
+      .from(foods)
+      .where(eq(foods.id, row.foodId));
     if (!food || (food.owner && food.owner !== ctx.userId)) throw notFound("Lebensmittel");
   }
   if (row.recipeId) {
@@ -364,4 +369,3 @@ export function suggestMealId(list: { id: string; name: string }[], hour: number
   if (hour >= 17 && hour < 22) return byName(/abend/i);
   return byName(/snack/i) ?? list.at(-1)?.id;
 }
-

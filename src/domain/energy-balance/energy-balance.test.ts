@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 import { calculateCalories } from "@/domain/calories";
 import type { BodyProfile, GoalSettings } from "@/domain/calories/types";
 import { addDays } from "@/lib/dates";
-import { estimateExpenditure, splitIncompleteDays, type EnergyInput, type ExpenditureEstimate } from "./estimate";
+import {
+  estimateExpenditure,
+  splitIncompleteDays,
+  type EnergyInput,
+  type ExpenditureEstimate,
+} from "./estimate";
 import { robustLine } from "./regression";
 import { suggestTarget } from "./suggest";
 
@@ -40,7 +45,10 @@ function simulate(seed: number, options: SimOptions = {}) {
   const meanIntake = expenditure + (r.uniform() - 0.65) * 900;
   let weight = 60 + r.uniform() * 50;
   let water = r.normal() * noiseKg;
-  const input: EnergyInput & { intake: { date: string; kcal: number }[]; weights: { date: string; weightKg: number }[] } = {
+  const input: EnergyInput & {
+    intake: { date: string; kcal: number }[];
+    weights: { date: string; weightKg: number }[];
+  } = {
     today: TODAY,
     intake: [],
     weights: [],
@@ -136,7 +144,8 @@ describe("expenditure estimate on simulated people", () => {
 
 describe("data requirements", () => {
   const base = simulate(7, { missingShare: 0, weighShare: 1 }).input;
-  const missingKinds = (e: ExpenditureEstimate) => (e.status === "insufficient" ? e.missing.map((m) => m.kind) : []);
+  const missingKinds = (e: ExpenditureEstimate) =>
+    e.status === "insufficient" ? e.missing.map((m) => m.kind) : [];
 
   it("lists everything that is missing for an empty diary", () => {
     const e = estimateExpenditure({ today: TODAY, intake: [], weights: [] });
@@ -160,7 +169,10 @@ describe("data requirements", () => {
   });
 
   it("asks for a fresh weigh-in", () => {
-    const e = estimateExpenditure({ ...base, weights: base.weights.filter((w) => w.date < addDays(TODAY, -12)) });
+    const e = estimateExpenditure({
+      ...base,
+      weights: base.weights.filter((w) => w.date < addDays(TODAY, -12)),
+    });
     expect(missingKinds(e)).toEqual(["recent_weigh_in"]);
   });
 
@@ -171,14 +183,19 @@ describe("data requirements", () => {
 
   it("ignores an old patchy stretch before a well kept one", () => {
     const recent = addDays(TODAY, -20);
-    const e = estimateExpenditure({ ...base, intake: base.intake.filter((d, i) => d.date >= recent || i % 6 === 0) });
+    const e = estimateExpenditure({
+      ...base,
+      intake: base.intake.filter((d, i) => d.date >= recent || i % 6 === 0),
+    });
     expect(e.status).toBe("ok");
     expect(e.from! > addDays(TODAY, -35)).toBe(true);
   });
 
   it("leaves out today and unfinished days", () => {
     const unfinished = addDays(TODAY, -3);
-    const intake = base.intake.map((d) => (d.date === unfinished || d.date === TODAY ? { ...d, kcal: 350 } : d));
+    const intake = base.intake.map((d) =>
+      d.date === unfinished || d.date === TODAY ? { ...d, kcal: 350 } : d,
+    );
     const e = estimateExpenditure({ ...base, intake });
     expect(e.incompleteDates).toEqual([unfinished]);
     expect(e.to).toBe(addDays(TODAY, -1));
@@ -197,7 +214,13 @@ describe("data requirements", () => {
 });
 
 describe("target suggestion", () => {
-  const body: BodyProfile = { ageYears: 33, sex: "male", heightCm: 180, weightKg: 84, activityLevel: "moderate" };
+  const body: BodyProfile = {
+    ageYears: 33,
+    sex: "male",
+    heightCm: 180,
+    weightKg: 84,
+    activityLevel: "moderate",
+  };
   const goal: GoalSettings = { type: "lose", pace: "moderate" };
   const formula = calculateCalories(body, goal);
 
@@ -229,7 +252,8 @@ describe("target suggestion", () => {
     const thin = { ...body, heightCm: 180, weightKg: 55 };
     const result = suggest({ body: thin, estimate: estimate(1800), currentTargetKcal: 2600 });
     expect(result).toMatchObject({ status: "available" });
-    if (result.status === "available") expect(result.targetKcal).toBeGreaterThanOrEqual(Math.round(formula.tdee / 10) * 10);
+    if (result.status === "available")
+      expect(result.targetKcal).toBeGreaterThanOrEqual(Math.round(formula.tdee / 10) * 10);
   });
 
   it("applies the goal's pace to the measured expenditure", () => {

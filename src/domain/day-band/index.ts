@@ -55,7 +55,8 @@ export interface DayBandGeometry {
 /** About 24 px on a phone: anything thinner reads as a divider. */
 const DEFAULT_MIN_SHARE = 0.07;
 
-const positive = (n: number | null | undefined): number => (typeof n === "number" && Number.isFinite(n) && n > 0 ? n : 0);
+const positive = (n: number | null | undefined): number =>
+  typeof n === "number" && Number.isFinite(n) && n > 0 ? n : 0;
 
 /** Proportional widths where every value keeps at least `min`; the large ones give up the space. */
 export function distribute(values: readonly number[], min: number): number[] {
@@ -92,7 +93,13 @@ export function computeDayBand({
 
   // "full" is the same window the rest of the app calls "on target".
   const status: DayBandStatus =
-    eatenKcal === 0 ? "empty" : overKcal >= 1 ? "over" : budgetKcal && eatenKcal >= budgetKcal * 0.97 ? "full" : "under";
+    eatenKcal === 0
+      ? "empty"
+      : overKcal >= 1
+        ? "over"
+        : budgetKcal && eatenKcal >= budgetKcal * 0.97
+          ? "full"
+          : "under";
 
   // On a full day a few kcal of rest would only show as a stub, so the meals take the whole band.
   const restShown = status === "full" && freeKcal < budgetKcal * minShare ? 0 : freeKcal;
@@ -116,7 +123,14 @@ export function computeDayBand({
   const segments = parts.map((m, i): DayBandSegment => {
     const piece = pieces[i]!;
     const inBudget = budgetKcal ? Math.min(1, Math.max(0, (budgetKcal - piece.fromKcal) / m.kcal)) : 1;
-    return { id: m.id, label: m.label, kcal: m.kcal, start: piece.start, width: piece.width, within: inBudget };
+    return {
+      id: m.id,
+      label: m.label,
+      kcal: m.kcal,
+      start: piece.start,
+      width: piece.width,
+      within: inBudget,
+    };
   });
 
   return {

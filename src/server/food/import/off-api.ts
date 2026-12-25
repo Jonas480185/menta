@@ -107,7 +107,9 @@ export async function* fetchOffPopularProducts(opts: OffApiFetchOptions): AsyncG
 
   for (const category of partitions) {
     if (seen.size >= opts.limit) break;
-    const slug = [country, tag ?? "all", category ?? "any", `ps${pageSize}`].join("_").replace(/[^a-z0-9_-]/gi, "");
+    const slug = [country, tag ?? "all", category ?? "any", `ps${pageSize}`]
+      .join("_")
+      .replace(/[^a-z0-9_-]/gi, "");
     for (let page = 1; page <= maxPages && seen.size < opts.limit; page++) {
       const cacheFile = path.join(opts.cacheDir, `api-${slug}-p${String(page).padStart(2, "0")}.json`);
       let data: SearchPage | null = null;
@@ -143,7 +145,9 @@ export async function* fetchOffPopularProducts(opts: OffApiFetchOptions): AsyncG
           throw err;
         }
         if (data) await writeFile(cacheFile, JSON.stringify(data));
-        log(`  ${category ?? "all"} page ${page}: ${data?.products?.length ?? 0} products (${data?.count ?? "?"} total, ${seen.size} unique so far)`);
+        log(
+          `  ${category ?? "all"} page ${page}: ${data?.products?.length ?? 0} products (${data?.count ?? "?"} total, ${seen.size} unique so far)`,
+        );
       }
       const products = data?.products ?? [];
       for (const p of products) {
@@ -159,7 +163,10 @@ export async function* fetchOffPopularProducts(opts: OffApiFetchOptions): AsyncG
   }
 }
 
-export interface OffSalFetchOptions extends Omit<OffApiFetchOptions, "partitions" | "maxPagesPerPartition" | "popularityTag" | "country"> {
+export interface OffSalFetchOptions extends Omit<
+  OffApiFetchOptions,
+  "partitions" | "maxPagesPerPartition" | "popularityTag" | "country"
+> {
   /** Lucene query, default: German-language products sold in Germany. */
   query?: string;
 }
@@ -177,13 +184,20 @@ export async function* fetchOffSearchALiciousProducts(opts: OffSalFetchOptions):
   const log = opts.log ?? (() => {});
   const limiter = opts.limiter ?? new TokenBucket(RATE_LIMITS.offSearchALicious);
   const base = (opts.baseUrl ?? "https://search.openfoodfacts.org").replace(/\/$/, "");
-  const slug = query.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase().slice(0, 60);
+  const slug = query
+    .replace(/[^a-z0-9]+/gi, "-")
+    .replace(/^-|-$/g, "")
+    .toLowerCase()
+    .slice(0, 60);
   await mkdir(opts.cacheDir, { recursive: true });
   const seen = new Set<string>();
   const maxPages = Math.ceil(10_000 / pageSize);
 
   for (let page = 1; page <= maxPages && seen.size < opts.limit; page++) {
-    const cacheFile = path.join(opts.cacheDir, `sal-${slug}-ps${pageSize}-p${String(page).padStart(3, "0")}.json`);
+    const cacheFile = path.join(
+      opts.cacheDir,
+      `sal-${slug}-ps${pageSize}-p${String(page).padStart(3, "0")}.json`,
+    );
     let hits: unknown[];
     if (!opts.refresh && existsSync(cacheFile)) {
       hits = (JSON.parse(await readFile(cacheFile, "utf8")) as { hits?: unknown[] }).hits ?? [];
@@ -207,7 +221,9 @@ export async function* fetchOffSearchALiciousProducts(opts: OffSalFetchOptions):
       });
       hits = res.data?.hits ?? [];
       await writeFile(cacheFile, JSON.stringify({ count: res.data?.count, hits }));
-      log(`  sal page ${page}: ${hits.length} products (${res.data?.count ?? "?"} total, ${seen.size} unique so far)`);
+      log(
+        `  sal page ${page}: ${hits.length} products (${res.data?.count ?? "?"} total, ${seen.size} unique so far)`,
+      );
     }
     for (const p of hits) {
       if (seen.size >= opts.limit) break;

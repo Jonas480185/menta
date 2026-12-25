@@ -17,9 +17,7 @@ async function main() {
   ensurePgliteDataDir();
   const db = await createDatabase({ migrate: true });
   await runSeed(db, SEED_STEPS, { only });
-  console.log(
-    `✓ seed complete in ${((performance.now() - t0) / 1000).toFixed(1)} s`,
-  );
+  console.log(`✓ seed complete in ${((performance.now() - t0) / 1000).toFixed(1)} s`);
   process.exit(0);
 }
 main().catch((err) => {

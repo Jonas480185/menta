@@ -12,7 +12,10 @@ export interface CsvOptions {
 }
 
 /** Parses text chunks into rows of fields. */
-export async function* parseCsv(chunks: AsyncIterable<string | Buffer>, opts: CsvOptions = {}): AsyncGenerator<string[]> {
+export async function* parseCsv(
+  chunks: AsyncIterable<string | Buffer>,
+  opts: CsvOptions = {},
+): AsyncGenerator<string[]> {
   const delimiter = opts.delimiter ?? ",";
   const quote = opts.quote === undefined ? '"' : opts.quote;
   let field = "";

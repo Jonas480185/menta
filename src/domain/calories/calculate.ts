@@ -28,7 +28,8 @@ export function calculateCalories(
   goal: GoalSettings,
   options: CalculateCaloriesOptions = {},
 ): CalorieCalculation {
-  const requestedId = options.calculatorId && isCalculatorId(options.calculatorId) ? options.calculatorId : null;
+  const requestedId =
+    options.calculatorId && isCalculatorId(options.calculatorId) ? options.calculatorId : null;
   let calculator = getCalculator(requestedId ?? DEFAULT_CALCULATOR_ID);
   const warnings: CalorieWarning[] = [];
   if (!calculator.canCalculate(profile)) {

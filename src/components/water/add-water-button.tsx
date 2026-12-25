@@ -64,7 +64,14 @@ export function AddWaterButton({
     });
 
   return (
-    <Button type="button" variant={variant} size={size} aria-label={`${label} Wasser hinzufügen`} onClick={add} {...props}>
+    <Button
+      type="button"
+      variant={variant}
+      size={size}
+      aria-label={`${label} Wasser hinzufügen`}
+      onClick={add}
+      {...props}
+    >
       <Plus aria-hidden="true" />
       {label}
     </Button>

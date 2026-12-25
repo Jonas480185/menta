@@ -72,11 +72,15 @@ export function MealMenu({ date, today, meal, meals, hasEntries, canReceive }: M
                 </DropdownMenuItem>
               )}
               {canReceive && (
-                <DropdownMenuItem onSelect={() => copyTo({ date: next, mealId: meal.id }, dayInSentence(next, today))}>
+                <DropdownMenuItem
+                  onSelect={() => copyTo({ date: next, mealId: meal.id }, dayInSentence(next, today))}
+                >
                   {isToday ? "Auf morgen kopieren" : "Auf den Folgetag kopieren"}
                 </DropdownMenuItem>
               )}
-              <DropdownMenuItem onSelect={() => setSheetOpen(true)}>Auf anderen Tag kopieren</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => setSheetOpen(true)}>
+                Auf anderen Tag kopieren
+              </DropdownMenuItem>
             </>
           )}
         </DropdownMenuContent>
@@ -90,7 +94,10 @@ export function MealMenu({ date, today, meal, meals, hasEntries, canReceive }: M
         initial={{ date: isToday ? next : today, mealId: meal.id }}
         today={today}
         onSubmit={(to) =>
-          copyTo(to, `${meals.find((m) => m.id === to.mealId)?.name ?? "Mahlzeit"}, ${dayInSentence(to.date, today)}`)
+          copyTo(
+            to,
+            `${meals.find((m) => m.id === to.mealId)?.name ?? "Mahlzeit"}, ${dayInSentence(to.date, today)}`,
+          )
         }
       />
     </>

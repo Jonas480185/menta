@@ -28,7 +28,7 @@ export function ExampleDay() {
                 <p className="text-headline">{meal.label}</p>
                 <p className="text-body-sm text-muted-foreground">{meal.foods}</p>
               </div>
-              <p className="tabular text-body-sm text-muted-foreground">
+              <p className="text-body-sm text-muted-foreground tabular">
                 <span className="text-headline text-foreground">{formatNumber(meal.kcal)}</span>
                 {NBSP}kcal
               </p>

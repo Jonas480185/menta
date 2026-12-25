@@ -79,8 +79,22 @@ function rowValues(ctx: ServiceContext, input: z.output<typeof userFoodSchema>) 
  * ingredients and "last portion" point at serving ids and would lose them on delete and re-insert.
  */
 async function writeServings(ctx: ServiceContext, foodId: string, input: z.output<typeof userFoodSchema>) {
-  const portion = { label: input.servingLabel, amount: 1, unit: "serving", grams: input.servingGrams, isDefault: true, sortOrder: 0 };
-  const base = { label: `100 ${input.basis}`, amount: 100, unit: input.basis, grams: 100, isDefault: false, sortOrder: 1 };
+  const portion = {
+    label: input.servingLabel,
+    amount: 1,
+    unit: "serving",
+    grams: input.servingGrams,
+    isDefault: true,
+    sortOrder: 0,
+  };
+  const base = {
+    label: `100 ${input.basis}`,
+    amount: 100,
+    unit: input.basis,
+    grams: 100,
+    isDefault: false,
+    sortOrder: 1,
+  };
   const current = await ctx.db.select().from(foodServings).where(eq(foodServings.foodId, foodId));
   for (const values of [portion, base]) {
     const match = current.find((s) => (s.unit === "serving") === (values.unit === "serving"));
@@ -133,7 +147,10 @@ export async function listUserFoods(ctx: ServiceContext) {
 }
 
 /** Form values (per default serving) for editing. */
-export async function getUserFoodForm(ctx: ServiceContext, id: string): Promise<z.output<typeof userFoodSchema>> {
+export async function getUserFoodForm(
+  ctx: ServiceContext,
+  id: string,
+): Promise<z.output<typeof userFoodSchema>> {
   const f = await getOwn(ctx, id);
   const [s] = await ctx.db
     .select()

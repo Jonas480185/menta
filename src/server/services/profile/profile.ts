@@ -1,6 +1,12 @@
 import "server-only";
 import { eq } from "drizzle-orm";
-import { calculateAge, isCalculatorId, BODY_LIMITS, ProfilePatchSchema, type ProfilePatch } from "@/domain/calories";
+import {
+  calculateAge,
+  isCalculatorId,
+  BODY_LIMITS,
+  ProfilePatchSchema,
+  type ProfilePatch,
+} from "@/domain/calories";
 import { AppError, notFound, validationError, type FieldErrors } from "@/lib/errors";
 import { todayInTimezone } from "@/lib/dates";
 import { z } from "@/lib/zod";
@@ -58,7 +64,9 @@ export async function updateProfile(ctx: ServiceContext, patch: ProfilePatch): P
     }
     const { min, max } = BODY_LIMITS.ageYears;
     if (age === null || age < min || age > max) {
-      errors.birthDate = [`Bitte ein Geburtsdatum angeben, das ein Alter zwischen ${min} und ${max} Jahren ergibt.`];
+      errors.birthDate = [
+        `Bitte ein Geburtsdatum angeben, das ein Alter zwischen ${min} und ${max} Jahren ergibt.`,
+      ];
     }
   }
 

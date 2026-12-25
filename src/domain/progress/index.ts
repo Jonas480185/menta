@@ -55,7 +55,8 @@ export function summarizeIntake(days: readonly IntakeDayTotals[]): IntakeSummary
         }
       : null,
     targetDays: withTarget.length,
-    nearDays: withTarget.filter((d) => Math.abs(d.kcal - d.target.kcal) <= d.target.kcal * NEAR_TARGET_SHARE).length,
+    nearDays: withTarget.filter((d) => Math.abs(d.kcal - d.target.kcal) <= d.target.kcal * NEAR_TARGET_SHARE)
+      .length,
     proteinHitDays: withTarget.filter((d) => d.target.proteinG > 0 && d.proteinG >= d.target.proteinG).length,
   };
 }

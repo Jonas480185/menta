@@ -23,7 +23,9 @@ function enableDemo(on: boolean) {
 
 beforeAll(async () => {
   db = await createTestDb();
-  await createAuth(db, { secret: SECRET, baseURL: ORIGIN }).api.signUpEmail({ body: { name: "Demo", ...DEMO } });
+  await createAuth(db, { secret: SECRET, baseURL: ORIGIN }).api.signUpEmail({
+    body: { name: "Demo", ...DEMO },
+  });
   enableDemo(true);
   demoAuth = createAuth(db, { secret: SECRET, baseURL: ORIGIN });
 });
@@ -53,8 +55,13 @@ describe("demo guards", () => {
         body: JSON.stringify(DEMO),
       }),
     );
-    const cookie = signIn.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ");
-    const res = await demoAuth.handler(new Request(`${ORIGIN}/api/auth/list-sessions`, { headers: { cookie } }));
+    const cookie = signIn.headers
+      .getSetCookie()
+      .map((c) => c.split(";")[0])
+      .join("; ");
+    const res = await demoAuth.handler(
+      new Request(`${ORIGIN}/api/auth/list-sessions`, { headers: { cookie } }),
+    );
     expect(res.status).toBe(404);
   });
 
@@ -67,14 +74,20 @@ describe("demo guards", () => {
           body: JSON.stringify(body),
         }),
       );
-    expect((await post("/change-password", { currentPassword: DEMO.password, newPassword: "x".repeat(12) })).status).toBe(404);
-    expect((await post("/sign-up/email", { name: "X", email: "x@example.com", password: "x".repeat(12) })).status).toBe(404);
+    expect(
+      (await post("/change-password", { currentPassword: DEMO.password, newPassword: "x".repeat(12) }))
+        .status,
+    ).toBe(404);
+    expect(
+      (await post("/sign-up/email", { name: "X", email: "x@example.com", password: "x".repeat(12) })).status,
+    ).toBe(404);
     expect((await post("/sign-in/email", DEMO)).status).toBe(200);
   });
 });
 
 const BROWSER = {
-  "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140 Safari/537.36",
+  "user-agent":
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140 Safari/537.36",
   "sec-fetch-mode": "navigate",
   "sec-fetch-dest": "document",
 };
@@ -100,13 +113,22 @@ describe("GET /api/demo", () => {
 
   it("issues a session the app accepts", async () => {
     const res = await visit();
-    const cookie = res.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ");
+    const cookie = res.headers
+      .getSetCookie()
+      .map((c) => c.split(";")[0])
+      .join("; ");
     const found = await demoAuth.api.getSession({ headers: new Headers({ cookie }) });
     expect(found?.user.email).toBe(DEMO.email);
   });
 
   it.each([
-    ["a crawler", { ...BROWSER, "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" }],
+    [
+      "a crawler",
+      {
+        ...BROWSER,
+        "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      },
+    ],
     ["a script or uptime check", { "user-agent": "curl/8.7.1" }],
   ])("creates no session for %s", async (_name, headers) => {
     const before = await sessionCount();

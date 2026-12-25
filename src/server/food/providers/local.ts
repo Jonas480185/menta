@@ -27,8 +27,11 @@ export class LocalFoodProvider implements FoodProvider {
     const tokens = normalizeFoodText(query).split(" ").filter(Boolean).slice(0, 6);
     if (!tokens.length) return [];
     const limit = Math.min(Math.max(opts.limit ?? 20, 1), 100);
-    const conditions: SQL[] = tokens.map(
-      (t) => or(ilike(foods.nameNormalized, `%${escapeLike(t)}%`), ilike(foods.brandNormalized, `%${escapeLike(t)}%`))!,
+    const conditions: SQL[] = tokens.map((t) =>
+      or(
+        ilike(foods.nameNormalized, `%${escapeLike(t)}%`),
+        ilike(foods.brandNormalized, `%${escapeLike(t)}%`),
+      )!,
     );
     const rows = await this.db
       .select({ id: foods.id })

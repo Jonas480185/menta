@@ -22,7 +22,10 @@ export interface SeedFoodsOptions {
   log?: (message: string) => void;
 }
 
-export async function seedFoods(db: Db, opts: SeedFoodsOptions = {}): Promise<{ inserted: number; updated: number }> {
+export async function seedFoods(
+  db: Db,
+  opts: SeedFoodsOptions = {},
+): Promise<{ inserted: number; updated: number }> {
   const dir = opts.dir ?? path.join(process.cwd(), SEED_DIR);
   const log = opts.log ?? ((m: string) => console.log(m));
   const manifest = await readSnapshotManifest(dir);
@@ -34,11 +37,16 @@ export async function seedFoods(db: Db, opts: SeedFoodsOptions = {}): Promise<{ 
   const total = { inserted: 0, updated: 0 };
   for (const f of manifest.files) {
     if (opts.only && !opts.only.includes(f.source)) continue;
-    const counts = await importFoods(db, readSnapshotFile(path.join(dir, f.file)), (food) => ({ ok: true, food }), {
-      fetchedAt,
-      chunkSize: 5000,
-      batchSize: 1000,
-    });
+    const counts = await importFoods(
+      db,
+      readSnapshotFile(path.join(dir, f.file)),
+      (food) => ({ ok: true, food }),
+      {
+        fetchedAt,
+        chunkSize: 5000,
+        batchSize: 1000,
+      },
+    );
     total.inserted += counts.inserted;
     total.updated += counts.updated;
     log(formatImportCounts(`  ${f.file}`, counts));
@@ -50,9 +58,14 @@ export async function seedFoods(db: Db, opts: SeedFoodsOptions = {}): Promise<{ 
 if (/seed-foods\.[cm]?[jt]s$/.test(process.argv[1] ?? "")) {
   runCli(async () => {
     const args = parseArgs();
-    const only = typeof args.only === "string" ? (argString(args, "only", "").split(",") as SeedFoodsOptions["only"]) : undefined;
+    const only =
+      typeof args.only === "string"
+        ? (argString(args, "only", "").split(",") as SeedFoodsOptions["only"])
+        : undefined;
     const t0 = Date.now();
     const r = await seedFoods(await openDb(), { only });
-    console.log(`✓ foods seeded: ${r.inserted} inserted, ${r.updated} updated in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+    console.log(
+      `✓ foods seeded: ${r.inserted} inserted, ${r.updated} updated in ${((Date.now() - t0) / 1000).toFixed(1)} s`,
+    );
   });
 }

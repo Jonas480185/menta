@@ -157,13 +157,22 @@ describe("counting things that have no piece size", () => {
   });
 
   it("counts small pieces once the food has a piece size", () => {
-    expect(chooseServing(parseItem("10 Cashewkerne")!, cashews)).toMatchObject({ servingId: "nut", grams: 16 });
-    expect(chooseServing(parseItem("25 Cashewkerne")!, cashews)).toMatchObject({ servingId: "nut", grams: 40 });
+    expect(chooseServing(parseItem("10 Cashewkerne")!, cashews)).toMatchObject({
+      servingId: "nut",
+      grams: 16,
+    });
+    expect(chooseServing(parseItem("25 Cashewkerne")!, cashews)).toMatchObject({
+      servingId: "nut",
+      grams: 40,
+    });
     expect(chooseServing(parseItem("80 Cashewkerne")!, cashews).uncertain).toBeUndefined();
   });
 
   it("does not take one nut for an entry without a number", () => {
-    expect(chooseServing(parseItem("Cashewkerne")!, cashews)).toMatchObject({ servingId: "handful", grams: 30 });
+    expect(chooseServing(parseItem("Cashewkerne")!, cashews)).toMatchObject({
+      servingId: "handful",
+      grams: 30,
+    });
   });
 
   it("marks a zero as missing", () => {
@@ -171,7 +180,9 @@ describe("counting things that have no piece size", () => {
   });
 
   it("says when the weight was limited", () => {
-    expect(chooseServing(parseItem("99999 kg Cashewkerne")!, nuts).assumptions.join(" ")).toContain("gekürzt");
+    expect(chooseServing(parseItem("99999 kg Cashewkerne")!, nuts).assumptions.join(" ")).toContain(
+      "gekürzt",
+    );
   });
 });
 

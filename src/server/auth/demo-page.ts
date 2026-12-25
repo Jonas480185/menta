@@ -34,7 +34,8 @@ ${note}
     headers: {
       "Content-Type": "text/html; charset=utf-8",
       "Cache-Control": "no-store",
-      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'",
+      "Content-Security-Policy":
+        "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'",
     },
   });
 }
@@ -55,7 +56,11 @@ function exampleDay(): string {
   const segments = parts
     .map((s) => {
       const kcal = formatNumber(s.kcal);
-      const text = named ? `<span><b>${s.label}</b>${kcal}</span>` : fits(labels.values) ? `<b>${kcal}</b>` : "";
+      const text = named
+        ? `<span><b>${s.label}</b>${kcal}</span>`
+        : fits(labels.values)
+          ? `<b>${kcal}</b>`
+          : "";
       return `<div class="${s.shade}" style="width:${(s.width * 100).toFixed(2)}%">${text}</div>`;
     })
     .join("");

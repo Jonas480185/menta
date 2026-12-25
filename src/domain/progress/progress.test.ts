@@ -13,7 +13,11 @@ const day = (date: string, kcal: number, proteinG = 100, withTarget = true): Int
 
 describe("summarizeIntake", () => {
   it("averages logged days and counts days near the budget", () => {
-    const summary = summarizeIntake([day("2026-03-01", 2100, 130), day("2026-03-02", 1500), day("2026-03-03", 2400)]);
+    const summary = summarizeIntake([
+      day("2026-03-01", 2100, 130),
+      day("2026-03-02", 1500),
+      day("2026-03-03", 2400),
+    ]);
     expect(summary).toMatchObject({ days: 3, kcal: 2000, targetDays: 3, nearDays: 1, proteinHitDays: 1 });
     expect(summary.target?.kcal).toBe(2000);
   });
@@ -50,7 +54,14 @@ describe("bucketIntake", () => {
 
 describe("scaleDayBar", () => {
   it("places meals on the shared scale and splits the one crossing the budget", () => {
-    const bar = scaleDayBar([{ id: "a", kcal: 1500 }, { id: "b", kcal: 1000 }], 2000, 4000);
+    const bar = scaleDayBar(
+      [
+        { id: "a", kcal: 1500 },
+        { id: "b", kcal: 1000 },
+      ],
+      2000,
+      4000,
+    );
     expect(bar.mark).toBe(0.5);
     expect(bar.segments).toEqual([
       { id: "a", start: 0, width: 0.375, within: 1 },
@@ -59,7 +70,14 @@ describe("scaleDayBar", () => {
   });
 
   it("works without a budget and skips empty meals", () => {
-    const bar = scaleDayBar([{ id: "a", kcal: 0 }, { id: "b", kcal: 500 }], null, 1000);
+    const bar = scaleDayBar(
+      [
+        { id: "a", kcal: 0 },
+        { id: "b", kcal: 500 },
+      ],
+      null,
+      1000,
+    );
     expect(bar).toEqual({ mark: null, segments: [{ id: "b", start: 0, width: 0.5, within: 1 }] });
   });
 });

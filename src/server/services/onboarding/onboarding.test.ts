@@ -28,7 +28,11 @@ describe("completeOnboarding without a deficit for underweight", () => {
   it("stores maintenance instead of losing weight", async () => {
     const ctx = await createTestUser(db);
     await completeOnboarding(ctx, underweight);
-    expect(await getProfile(ctx)).toMatchObject({ goalType: "maintain", goalPace: null, targetWeightKg: null });
+    expect(await getProfile(ctx)).toMatchObject({
+      goalType: "maintain",
+      goalPace: null,
+      targetWeightKg: null,
+    });
   });
 
   it("refuses a target below maintenance", async () => {

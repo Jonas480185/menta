@@ -8,7 +8,13 @@ import { checkManualTarget, MANUAL_TARGET_LIMITS } from "./manual";
 import { BodyProfileSchema, CalorieInputSchema, GoalSettingsSchema } from "./schemas";
 import type { BodyProfile } from "./types";
 
-const jonas: BodyProfile = { ageYears: 33, sex: "male", heightCm: 180, weightKg: 84, activityLevel: "moderate" };
+const jonas: BodyProfile = {
+  ageYears: 33,
+  sex: "male",
+  heightCm: 180,
+  weightKg: 84,
+  activityLevel: "moderate",
+};
 const kcal = (s: string) => `${s}${NBSP}kcal`;
 
 describe("describeCalorieCalculation", () => {
@@ -39,7 +45,9 @@ describe("describeCalorieCalculation", () => {
 
     const maintain = describeCalorieCalculation(calculateCalories(jonas, { type: "maintain" }));
     expect(maintain.lines[2]).toMatchObject({ label: "Keine Anpassung", kcal: 0 });
-    expect(maintain.summary).toBe(`Geschätzter Erhaltungsbedarf: ${kcal("2.798")} · Tagesziel: ${kcal("2.800")}`);
+    expect(maintain.summary).toBe(
+      `Geschätzter Erhaltungsbedarf: ${kcal("2.798")} · Tagesziel: ${kcal("2.800")}`,
+    );
   });
 });
 
@@ -48,7 +56,12 @@ describe("checkManualTarget", () => {
 
   it("accepts a manual target above the floor without hints", () => {
     const check = checkManualTarget(calc, 2200);
-    expect(check).toMatchObject({ target: 2200, differenceFromCalculated: -100, belowFloor: false, warnings: [] });
+    expect(check).toMatchObject({
+      target: 2200,
+      differenceFromCalculated: -100,
+      belowFloor: false,
+      warnings: [],
+    });
     expect(check.weeklyChangeKg).toBeCloseTo(((2200 - 2798) * 7) / 7700, 9);
   });
 

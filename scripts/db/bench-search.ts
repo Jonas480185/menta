@@ -52,8 +52,7 @@ function mulberry32(seed: number) {
 const rand = mulberry32(42);
 const pick = <T>(xs: readonly T[]): T => xs[Math.floor(rand() * xs.length)];
 /** Zipf-ish pick: low indexes are much more frequent (realistic "Milch" vs "Pastinake"). */
-const pickSkewed = <T>(xs: readonly T[]): T =>
-  xs[Math.floor(xs.length * rand() ** 2.2)];
+const pickSkewed = <T>(xs: readonly T[]): T => xs[Math.floor(xs.length * rand() ** 2.2)];
 
 const PRODUCTS = [
   ["Milch", "Milchprodukte"],
@@ -219,30 +218,8 @@ const REAL_BRANDS = [
   "Leerdammer",
   "Philadelphia",
 ] as const;
-const BRAND_SYL = [
-  "Berg",
-  "Land",
-  "Hof",
-  "Gold",
-  "Frisch",
-  "Natur",
-  "Sonnen",
-  "Wiesen",
-  "Alpen",
-  "Nord",
-];
-const BRAND_SUF = [
-  "gut",
-  "quell",
-  "land",
-  "hof",
-  "mühle",
-  "käserei",
-  "bäcker",
-  "feld",
-  "werk",
-  "garten",
-];
+const BRAND_SYL = ["Berg", "Land", "Hof", "Gold", "Frisch", "Natur", "Sonnen", "Wiesen", "Alpen", "Nord"];
+const BRAND_SUF = ["gut", "quell", "land", "hof", "mühle", "käserei", "bäcker", "feld", "werk", "garten"];
 const SYNTH_BRANDS = Array.from(
   { length: 400 },
   (_, i) =>
@@ -250,10 +227,7 @@ const SYNTH_BRANDS = Array.from(
 );
 const BRANDS = [...REAL_BRANDS, ...SYNTH_BRANDS];
 
-function syntheticFood(
-  i: number,
-  userIds: string[],
-): typeof foods.$inferInsert {
+function syntheticFood(i: number, userIds: string[]): typeof foods.$inferInsert {
   const [product, category] = pickSkewed(PRODUCTS);
   const parts: string[] = [];
   if (rand() < 0.35) parts.push(pick(MODIFIERS));
@@ -293,22 +267,14 @@ function syntheticFood(
 
 async function load(db: Db) {
   const userIds = Array.from({ length: USERS }, (_, i) => `bench-user-${i}`);
-  await db
-    .insert(user)
-    .values(
-      userIds.map((id) => ({ id, name: id, email: `${id}@example.com` })),
-    );
+  await db.insert(user).values(userIds.map((id) => ({ id, name: id, email: `${id}@example.com` })));
   const t0 = performance.now();
   const BATCH = 1000;
   for (let i = 0; i < ROWS; i += BATCH) {
-    const rows = Array.from({ length: Math.min(BATCH, ROWS - i) }, (_, j) =>
-      syntheticFood(i + j, userIds),
-    );
+    const rows = Array.from({ length: Math.min(BATCH, ROWS - i) }, (_, j) => syntheticFood(i + j, userIds));
     await db.insert(foods).values(rows);
     if ((i / BATCH) % 25 === 0)
-      process.stdout.write(
-        `\r  loading ${i.toLocaleString("de-DE")} / ${ROWS.toLocaleString("de-DE")}`,
-      );
+      process.stdout.write(`\r  loading ${i.toLocaleString("de-DE")} / ${ROWS.toLocaleString("de-DE")}`);
   }
   const loadMs = performance.now() - t0;
   const t1 = performance.now();
@@ -330,8 +296,7 @@ interface BenchQuery {
 }
 
 function queries(userId: string): BenchQuery[] {
-  const ref = (q: string) =>
-    buildFoodSearchSql({ query: q, userId, limit: 25 })!;
+  const ref = (q: string) => buildFoodSearchSql({ query: q, userId, limit: 25 })!;
   const PUB = sql.raw(`visibility = 'public' AND NOT is_archived`);
   return [
     {
@@ -461,9 +426,7 @@ async function main() {
     migrate: true,
     url: "",
   });
-  console.log(
-    `  migrations applied in ${((performance.now() - t0) / 1000).toFixed(1)} s`,
-  );
+  console.log(`  migrations applied in ${((performance.now() - t0) / 1000).toFixed(1)} s`);
   const userIds = await load(db);
   // Optional planner experiment, e.g. --random-page-cost=1.1 (SSD setting). Measured: no plan
   // change for the reference queries (database.md §7).
@@ -489,18 +452,13 @@ async function main() {
     plan: PlanInfo;
     ok: boolean;
   }[] = [];
-  for (const q of queries(userIds[0]).filter(
-    (x) => !args.only || x.name.includes(String(args.only)),
-  )) {
+  for (const q of queries(userIds[0]).filter((x) => !args.only || x.name.includes(String(args.only)))) {
     const planRows = await queryRows<{ "QUERY PLAN": string }>(
       db,
       sql`explain (analyze, buffers) ${q.query}`,
     );
     const plan = parsePlan(planRows.map((r) => r["QUERY PLAN"]));
-    if (args.verbose)
-      console.log(
-        `\n### ${q.name}\n${planRows.map((r) => r["QUERY PLAN"]).join("\n")}`,
-      );
+    if (args.verbose) console.log(`\n### ${q.name}\n${planRows.map((r) => r["QUERY PLAN"]).join("\n")}`);
     let rows = 0;
     const times: number[] = [];
     for (let i = 0; i < RUNS + 2; i++) {
@@ -510,8 +468,7 @@ async function main() {
       if (i >= 2) times.push(dt); // 2 warm-up runs
       rows = r.length;
     }
-    const ok =
-      !q.expectIndex || (!plan.seqScanOnFoods && plan.indexes.length > 0);
+    const ok = !q.expectIndex || (!plan.seqScanOnFoods && plan.indexes.length > 0);
     results.push({
       name: q.name,
       p50: percentile(times, 50),
@@ -522,9 +479,7 @@ async function main() {
     });
   }
 
-  console.log(
-    "| Query | rows | p50 ms | p95 ms | exec ms (EXPLAIN) | buffers hit | indexes used | ok |",
-  );
+  console.log("| Query | rows | p50 ms | p95 ms | exec ms (EXPLAIN) | buffers hit | indexes used | ok |");
   console.log("|---|---:|---:|---:|---:|---:|---|---|");
   for (const r of results) {
     console.log(
@@ -533,9 +488,7 @@ async function main() {
   }
   const failed = results.filter((r) => !r.ok);
   if (failed.length) {
-    console.error(
-      `\n✗ ${failed.length} query/queries expected to be index-driven used a Seq Scan on foods`,
-    );
+    console.error(`\n✗ ${failed.length} query/queries expected to be index-driven used a Seq Scan on foods`);
     process.exit(1);
   }
   console.log("\n✓ all index-driven queries avoided sequential scans on foods");
@@ -545,8 +498,6 @@ async function main() {
 main().catch((err: unknown) => {
   // Drizzle errors embed the full (huge) statement: print only the driver cause.
   const cause = (err as { cause?: unknown }).cause ?? err;
-  console.error(
-    cause instanceof Error ? `${cause.name}: ${cause.message}` : cause,
-  );
+  console.error(cause instanceof Error ? `${cause.name}: ${cause.message}` : cause);
   process.exit(1);
 });

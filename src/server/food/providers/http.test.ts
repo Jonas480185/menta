@@ -20,10 +20,14 @@ describe("TokenBucket", () => {
   it("take() sleeps until a token is refilled", async () => {
     let t = 0;
     const sleeps: number[] = [];
-    const bucket = new TokenBucket({ capacity: 1, requests: 1, perMs: 1000 }, () => t, async (ms) => {
-      sleeps.push(ms);
-      t += ms;
-    });
+    const bucket = new TokenBucket(
+      { capacity: 1, requests: 1, perMs: 1000 },
+      () => t,
+      async (ms) => {
+        sleeps.push(ms);
+        t += ms;
+      },
+    );
     await bucket.take();
     await bucket.take();
     expect(sleeps).toEqual([1000]);
@@ -60,7 +64,9 @@ describe("fetchJson", () => {
 
   it("gives up after the retry budget", async () => {
     const f = vi.fn(async () => new Response("down", { status: 502 }));
-    await expect(fetchJson("https://x.test/c", { fetch: f, sleep: noSleep, retries: 1 })).rejects.toMatchObject({
+    await expect(
+      fetchJson("https://x.test/c", { fetch: f, sleep: noSleep, retries: 1 }),
+    ).rejects.toMatchObject({
       status: 502,
       retryable: true,
     });
@@ -72,17 +78,24 @@ describe("fetchJson", () => {
     const res = await fetchJson("https://x.test/d", { fetch: f, acceptStatuses: [404] });
     expect(res).toMatchObject({ status: 404, data: { status: 0 } });
     const g = vi.fn(async () => json({}, 400));
-    await expect(fetchJson("https://x.test/e", { fetch: g, sleep: noSleep })).rejects.toBeInstanceOf(HttpError);
+    await expect(fetchJson("https://x.test/e", { fetch: g, sleep: noSleep })).rejects.toBeInstanceOf(
+      HttpError,
+    );
     expect(g).toHaveBeenCalledTimes(1);
   });
 
   it("retries network errors and times out slow requests", async () => {
-    const f = vi.fn().mockRejectedValueOnce(new TypeError("fetch failed")).mockResolvedValueOnce(json([1]));
+    const f = vi
+      .fn()
+      .mockRejectedValueOnce(new TypeError("fetch failed"))
+      .mockResolvedValueOnce(json([1]));
     expect((await fetchJson("https://x.test/f", { fetch: f, sleep: noSleep })).data).toEqual([1]);
 
     const hang = vi.fn(
       (_url: string, init?: RequestInit) =>
-        new Promise<Response>((_, reject) => init?.signal?.addEventListener("abort", () => reject(init.signal?.reason))),
+        new Promise<Response>((_, reject) =>
+          init?.signal?.addEventListener("abort", () => reject(init.signal?.reason)),
+        ),
     );
     await expect(
       fetchJson("https://x.test/g", { fetch: hang as unknown as typeof fetch, timeoutMs: 20, retries: 0 }),
@@ -93,7 +106,9 @@ describe("fetchJson", () => {
     const controller = new AbortController();
     controller.abort();
     const f = vi.fn(async () => json({}));
-    await expect(fetchJson("https://x.test/h", { fetch: f, signal: controller.signal })).rejects.toBeDefined();
+    await expect(
+      fetchJson("https://x.test/h", { fetch: f, signal: controller.signal }),
+    ).rejects.toBeDefined();
     expect(f).not.toHaveBeenCalled();
   });
 

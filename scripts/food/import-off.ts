@@ -14,7 +14,10 @@
  * Data: © Open Food Facts contributors, ODbL 1.0, attribution required in the UI.
  */
 import "dotenv/config";
-import { fetchOffPopularProducts, fetchOffSearchALiciousProducts } from "../../src/server/food/import/off-api";
+import {
+  fetchOffPopularProducts,
+  fetchOffSearchALiciousProducts,
+} from "../../src/server/food/import/off-api";
 import { readCachedOffPages, readOffJsonl } from "../../src/server/food/import/off-dump";
 import { importFoods } from "../../src/server/food/import/pipeline";
 import { mapOffProduct } from "../../src/server/food/normalize/off";
@@ -48,6 +51,9 @@ runCli(async () => {
     label = `off/cache (${cacheDir})`;
   }
   const db = dryRun ? null : await openDb();
-  const counts = await importFoods(db, records, mapOffProduct, { dryRun, onProgress: progressLogger("off", 5000) });
+  const counts = await importFoods(db, records, mapOffProduct, {
+    dryRun,
+    onProgress: progressLogger("off", 5000),
+  });
   printCounts(`${label}${dryRun ? " (dry run)" : ""}`, counts);
 });

@@ -1,7 +1,8 @@
 import { ISO_DATE_RE, type IsoDate } from "@/lib/dates";
 
 function parseIsoDate(value: IsoDate, name: string): { y: number; m: number; d: number } {
-  if (!ISO_DATE_RE.test(value)) throw new RangeError(`${name} must be an ISO date (YYYY-MM-DD), got "${value}"`);
+  if (!ISO_DATE_RE.test(value))
+    throw new RangeError(`${name} must be an ISO date (YYYY-MM-DD), got "${value}"`);
   const [y, m, d] = value.split("-").map(Number);
   const probe = new Date(Date.UTC(y, m - 1, d));
   if (probe.getUTCFullYear() !== y || probe.getUTCMonth() !== m - 1 || probe.getUTCDate() !== d) {

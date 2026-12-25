@@ -34,11 +34,17 @@ export async function saveGoalsAction(input: Parameters<typeof upsertDefaultGoal
   });
 }
 
-export async function addDayProfileAction(input: { kind: "training" | "rest" | "high_carb" | "low_carb" | "refeed"; weekdays: number[] }) {
+export async function addDayProfileAction(input: {
+  kind: "training" | "rest" | "high_carb" | "low_carb" | "refeed";
+  weekdays: number[];
+}) {
   return runAction(async () => {
     const ctx = await getServiceContext();
     if (DAY_PROFILE_KINDS[input.kind].kcalDelta < 0 && (await noDeficitFor(ctx))) {
-      throw validationError({ kind: ["Dieses Profil senkt die Kalorien."] }, "Dieses Profil senkt die Kalorien.");
+      throw validationError(
+        { kind: ["Dieses Profil senkt die Kalorien."] },
+        "Dieses Profil senkt die Kalorien.",
+      );
     }
     await inTransaction(ctx, async (tx) => {
       await createDerivedGoalProfile(tx, { kind: input.kind, weekdays: input.weekdays });
@@ -68,7 +74,11 @@ export async function saveProfileAction(patch: ProfilePatch) {
 }
 
 export async function mealAction(
-  op: { type: "create"; name: string } | { type: "rename"; id: string; name: string } | { type: "archive"; id: string } | { type: "move"; id: string; dir: -1 | 1 },
+  op:
+    | { type: "create"; name: string }
+    | { type: "rename"; id: string; name: string }
+    | { type: "archive"; id: string }
+    | { type: "move"; id: string; dir: -1 | 1 },
 ) {
   return runAction(async () => {
     const ctx = await getServiceContext();

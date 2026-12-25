@@ -22,7 +22,9 @@ export function FoodRow({
         href={href}
         className="group flex min-h-16 min-w-0 flex-1 flex-col justify-center gap-0.5 rounded-sm py-2.5 focus-ring"
       >
-        <span className="line-clamp-2 text-headline wrap-anywhere hyphens-auto group-hover:underline">{name}</span>
+        <span className="line-clamp-2 text-headline wrap-anywhere hyphens-auto group-hover:underline">
+          {name}
+        </span>
         <span className="text-body-sm wrap-anywhere text-muted-foreground">{meta}</span>
       </Link>
       {action}
@@ -32,11 +34,5 @@ export function FoodRow({
 
 /** The mint plus of every one tap add. */
 export function AddButton(props: React.ComponentProps<"button">) {
-  return (
-    <button
-      type="button"
-      {...props}
-      className={addButtonClass}
-    />
-  );
+  return <button type="button" {...props} className={addButtonClass} />;
 }

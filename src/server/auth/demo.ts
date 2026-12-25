@@ -30,6 +30,9 @@ export function isDemoMode(): boolean {
 /** Guard for server actions that change the account itself. */
 export function assertNotDemo(): void {
   if (env.DEMO_MODE) {
-    throw new AppError("FORBIDDEN", "In der Demo ist das nicht möglich. Alles andere kannst du gern ausprobieren.");
+    throw new AppError(
+      "FORBIDDEN",
+      "In der Demo ist das nicht möglich. Alles andere kannst du gern ausprobieren.",
+    );
   }
 }

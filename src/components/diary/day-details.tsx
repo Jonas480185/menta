@@ -16,10 +16,12 @@ export function DayDetails({
   const incomplete = nutrients.some((n) => n.unknown > 0);
   return (
     <details className="group border-y border-border">
-      <summary className="focus-ring flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 rounded-sm py-3 [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 rounded-sm py-3 focus-ring [&::-webkit-details-marker]:hidden">
         <span className="min-w-0">
           <span className="block text-headline">Weitere Nährwerte</span>
-          <span className="block text-body-sm text-muted-foreground">Ballaststoffe, Zucker, gesättigtes Fett, Salz</span>
+          <span className="block text-body-sm text-muted-foreground">
+            Ballaststoffe, Zucker, gesättigtes Fett, Salz
+          </span>
         </span>
         <ChevronDown
           aria-hidden
@@ -37,7 +39,7 @@ export function DayDetails({
                 </span>
               )}
             </dt>
-            <dd className="tabular shrink-0 text-right text-body-sm">
+            <dd className="shrink-0 text-right text-body-sm tabular">
               {n.grams === null ? (
                 <span className="text-muted-foreground">unbekannt</span>
               ) : (

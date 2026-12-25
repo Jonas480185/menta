@@ -22,7 +22,9 @@ export interface Slot {
 /** "heute", "gestern", "morgen" inside a sentence, otherwise "Mo., 16. März". */
 export function dayInSentence(date: IsoDate, today: IsoDate): string {
   const label = formatRelativeDay(date, today);
-  return date === today || date === addDays(today, -1) || date === addDays(today, 1) ? label.toLowerCase() : label;
+  return date === today || date === addDays(today, -1) || date === addDays(today, 1)
+    ? label.toLowerCase()
+    : label;
 }
 
 /** Runs an action and turns failures (also a lost connection) into a toast. */
@@ -44,7 +46,9 @@ export function useDiaryOperations() {
       run(async () => {
         const done = await attempt(() => deleteEntryAction(id));
         if (!done) return;
-        undoToast(`${name} gelöscht`, { onUndo: () => run(async () => void (await attempt(() => restoreEntryAction(done.data)))) });
+        undoToast(`${name} gelöscht`, {
+          onUndo: () => run(async () => void (await attempt(() => restoreEntryAction(done.data)))),
+        });
       }),
 
     move: (id: string, name: string, from: Slot, to: Slot, toLabel: string) =>

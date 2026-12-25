@@ -99,7 +99,11 @@ export interface GoalTypeInfo {
 export const GOAL_TYPES: readonly GoalTypeInfo[] = [
   { id: "lose", label: "Abnehmen", description: "Mit einem moderaten Kaloriendefizit Gewicht verlieren." },
   { id: "maintain", label: "Gewicht halten", description: "So viel essen, wie du verbrauchst." },
-  { id: "gain", label: "Zunehmen", description: "Mit einem kleinen Überschuss Gewicht oder Muskeln aufbauen." },
+  {
+    id: "gain",
+    label: "Zunehmen",
+    description: "Mit einem kleinen Überschuss Gewicht oder Muskeln aufbauen.",
+  },
 ];
 
 export interface GoalPaceInfo {

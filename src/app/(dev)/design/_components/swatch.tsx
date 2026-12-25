@@ -20,14 +20,12 @@ export function Swatch({ token, label }: { token: string; label?: string }) {
     <div className="flex min-w-0 items-center gap-3">
       <span
         ref={boxRef}
-        className="border-border size-10 shrink-0 rounded-md border shadow-xs"
+        className="size-10 shrink-0 rounded-md border border-border shadow-xs"
         style={{ background: `var(--${token})` }}
       />
       <span className="min-w-0">
-        <span className="text-foreground block truncate font-mono text-caption">
-          {label ?? token}
-        </span>
-        <span ref={valueRef} className="text-muted-foreground block font-mono text-caption" />
+        <span className="block truncate font-mono text-caption text-foreground">{label ?? token}</span>
+        <span ref={valueRef} className="block font-mono text-caption text-muted-foreground" />
       </span>
     </div>
   );

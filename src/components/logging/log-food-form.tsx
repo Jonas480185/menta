@@ -137,7 +137,9 @@ export function LogFoodForm({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           {/* A very long product name steps down so that the amount stays on the first screen. */}
-          <h1 className={cn("break-words hyphens-auto", food.name.length > 48 ? "text-heading" : "text-title")}>
+          <h1
+            className={cn("break-words hyphens-auto", food.name.length > 48 ? "text-heading" : "text-title")}
+          >
             {food.name}
           </h1>
           {food.brandName && <p className="text-body break-words text-muted-foreground">{food.brandName}</p>}

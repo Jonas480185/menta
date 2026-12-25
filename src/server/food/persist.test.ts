@@ -5,7 +5,13 @@ import type { Db } from "@/server/db/create";
 import { foodBrands, foods, foodServings, foodUsage } from "@/server/db/schema";
 import type { NormalizedFood } from "@/server/food/types";
 import { mapOffProduct } from "@/server/food/normalize/off";
-import { foodKey, getFoodDetails, getFoodDetailsByIds, upsertNormalizedFoods, upsertNormalizedFoodsDetailed } from "./persist";
+import {
+  foodKey,
+  getFoodDetails,
+  getFoodDetailsByIds,
+  upsertNormalizedFoods,
+  upsertNormalizedFoodsDetailed,
+} from "./persist";
 import { LocalFoodProvider } from "./providers/local";
 import { loadFixture } from "./providers/__fixtures__/load";
 
@@ -68,7 +74,9 @@ describe("upsertNormalizedFoods", () => {
     const id = first.ids.get("curated:hafer-2")!;
     const servingsBefore = await db.select().from(foodServings).where(eq(foodServings.foodId, id));
 
-    const second = await upsertNormalizedFoodsDetailed(db, [{ ...f, nutrients: { ...f.nutrients, kcal: 370 } }]);
+    const second = await upsertNormalizedFoodsDetailed(db, [
+      { ...f, nutrients: { ...f.nutrients, kcal: 370 } },
+    ]);
     expect(second.stats).toMatchObject({ inserted: 0, updated: 1 });
     expect(second.ids.get("curated:hafer-2")).toBe(id);
     const servingsAfter = await db.select().from(foodServings).where(eq(foodServings.foodId, id));
@@ -89,10 +97,15 @@ describe("upsertNormalizedFoods", () => {
     ]);
     const id = ids.get("curated:brot")!;
     const slice = (await getFoodDetails(db, id))!.servings.find((s) => s.unit === "slice")!;
-    await db.insert(foodUsage).values({ userId: ctx.userId, foodId: id, useCount: 1, lastServingId: slice.id });
+    await db
+      .insert(foodUsage)
+      .values({ userId: ctx.userId, foodId: id, useCount: 1, lastServingId: slice.id });
 
     await upsertNormalizedFoods(db, [
-      food({ sourceId: "brot", servings: [{ label: "1 Scheibe (45 g)", amount: 1, unit: "slice", grams: 45, isDefault: true }] }),
+      food({
+        sourceId: "brot",
+        servings: [{ label: "1 Scheibe (45 g)", amount: 1, unit: "slice", grams: 45, isDefault: true }],
+      }),
     ]);
     const after = (await getFoodDetails(db, id))!;
     expect(after.servings.map((s) => s.label)).toEqual(["1 Scheibe (45 g)", "100 g"]);
@@ -109,14 +122,18 @@ describe("upsertNormalizedFoods", () => {
   });
 
   it("rejects invalid foods and reports stage counts", async () => {
-    const report = await upsertNormalizedFoodsDetailed(db, [
-      food({ sourceId: "bad-1", nutrients: { kcal: 950, proteinG: 0, carbsG: 0, fatG: 100 } }),
-      food({ sourceId: "bad-2", name: "" }),
-      food({ sourceId: null }),
-      food({ sourceId: "ok-1", nutrients: { kcal: 150, proteinG: 13.5, carbsG: 58.7, fatG: 7 } }),
-      food({ sourceId: "ok-1" }),
-      food({ sourceId: "ok-2", nutrients: { kcal: 150, proteinG: 13.5, carbsG: 58.7, fatG: 7 } }),
-    ], { trusted: () => false }); // untrusted: energy mismatches make records suspect
+    const report = await upsertNormalizedFoodsDetailed(
+      db,
+      [
+        food({ sourceId: "bad-1", nutrients: { kcal: 950, proteinG: 0, carbsG: 0, fatG: 100 } }),
+        food({ sourceId: "bad-2", name: "" }),
+        food({ sourceId: null }),
+        food({ sourceId: "ok-1", nutrients: { kcal: 150, proteinG: 13.5, carbsG: 58.7, fatG: 7 } }),
+        food({ sourceId: "ok-1" }),
+        food({ sourceId: "ok-2", nutrients: { kcal: 150, proteinG: 13.5, carbsG: 58.7, fatG: 7 } }),
+      ],
+      { trusted: () => false },
+    ); // untrusted: energy mismatches make records suspect
     // for the duplicate key the richer (non-suspect) record wins; ok-2 stays flagged
     expect(report.stats).toMatchObject({ received: 6, invalid: 3, duplicates: 1, inserted: 2, flagged: 1 });
     expect(report.errorCounts).toMatchObject({ kcal_exceeds_max: 1, missing_name: 1, missing_source_id: 1 });
@@ -143,7 +160,12 @@ describe("upsertNormalizedFoods", () => {
   it("upserts brands once and links them", async () => {
     await upsertNormalizedFoods(db, [
       food({ source: "off", sourceId: "4000417025005", barcode: "4000417025005", brandName: "Ritter Sport" }),
-      food({ source: "off", sourceId: "4000417025012", barcode: "4000417025012", brandName: "RITTER SPORT " }),
+      food({
+        source: "off",
+        sourceId: "4000417025012",
+        barcode: "4000417025012",
+        brandName: "RITTER SPORT ",
+      }),
     ]);
     const brands = await db.select().from(foodBrands).where(eq(foodBrands.nameNormalized, "ritter sport"));
     expect(brands).toHaveLength(1);
@@ -154,7 +176,13 @@ describe("upsertNormalizedFoods", () => {
   it("dedupes by barcode across sources: richer record stays, the other is archived", async () => {
     const off = offFood("4014400400007"); // German, complete, with brand + image
     const usdaPoor: NormalizedFood = {
-      ...food({ source: "usda", sourceId: "999001", name: "TOFFIFEE", language: "en", barcode: "04014400400007" }),
+      ...food({
+        source: "usda",
+        sourceId: "999001",
+        name: "TOFFIFEE",
+        language: "en",
+        barcode: "04014400400007",
+      }),
       nutrients: { kcal: 520, proteinG: 6, carbsG: 59, fatG: 29 },
     };
     const first = await upsertNormalizedFoodsDetailed(db, [usdaPoor]);
@@ -173,7 +201,13 @@ describe("upsertNormalizedFoods", () => {
   });
 
   it("dedupes barcodes within one batch and maps both keys to the winner", async () => {
-    const a = food({ source: "off", sourceId: "5449000000996", barcode: "5449000000996", language: "de", imageUrl: "https://x/y.jpg" });
+    const a = food({
+      source: "off",
+      sourceId: "5449000000996",
+      barcode: "5449000000996",
+      language: "de",
+      imageUrl: "https://x/y.jpg",
+    });
     const b = food({ source: "usda", sourceId: "999002", barcode: "05449000000996", language: "en" });
     const report = await upsertNormalizedFoodsDetailed(db, [b, a]);
     expect(report.stats.duplicates).toBe(1);
@@ -183,7 +217,10 @@ describe("upsertNormalizedFoods", () => {
   it("never lowers popularity on re-import", async () => {
     const f = food({ sourceId: "pop", popularity: 10 });
     const ids = await upsertNormalizedFoods(db, [f]);
-    await db.update(foods).set({ popularity: 50 }).where(eq(foods.id, ids.get("curated:pop")!));
+    await db
+      .update(foods)
+      .set({ popularity: 50 })
+      .where(eq(foods.id, ids.get("curated:pop")!));
     await upsertNormalizedFoods(db, [{ ...f, popularity: 20 }]);
     expect((await getFoodDetails(db, ids.get("curated:pop")!))?.popularity).toBe(50);
   });
@@ -199,7 +236,9 @@ describe("upsertNormalizedFoods", () => {
   });
 
   it("handles thousands of rows in batches", async () => {
-    const many = Array.from({ length: 1200 }, (_, i) => food({ source: "usda", sourceId: `bulk-${i}`, name: `Bulk Food ${i}` }));
+    const many = Array.from({ length: 1200 }, (_, i) =>
+      food({ source: "usda", sourceId: `bulk-${i}`, name: `Bulk Food ${i}` }),
+    );
     const report = await upsertNormalizedFoodsDetailed(db, many, { batchSize: 500 });
     expect(report.stats.inserted).toBe(1200);
     expect(report.ids.size).toBe(1200);
@@ -210,7 +249,10 @@ describe("getFoodDetails", () => {
   it("returns null for unknown or malformed ids and preserves order in batch reads", async () => {
     expect(await getFoodDetails(db, "not-a-uuid")).toBeNull();
     expect(await getFoodDetails(db, "00000000-0000-0000-0000-000000000000")).toBeNull();
-    const ids = await upsertNormalizedFoods(db, [food({ sourceId: "o1", name: "Eins" }), food({ sourceId: "o2", name: "Zwei" })]);
+    const ids = await upsertNormalizedFoods(db, [
+      food({ sourceId: "o1", name: "Eins" }),
+      food({ sourceId: "o2", name: "Zwei" }),
+    ]);
     const list = await getFoodDetailsByIds(db, [ids.get("curated:o2")!, ids.get("curated:o1")!]);
     expect(list.map((f) => f.name)).toEqual(["Zwei", "Eins"]);
   });
@@ -263,7 +305,11 @@ describe("constraint safety", () => {
       food({ sourceId: "punct", name: "!!! ---" }),
       food({ source: "user", sourceId: "u1" }),
       food({ sourceId: "dens", densityGPerMl: -1, popularity: -5 }),
-      food({ sourceId: "honey-ml", nutrientBasis: "ml", nutrients: { kcal: 430, proteinG: 0.4, carbsG: 115, fatG: 0 } }),
+      food({
+        sourceId: "honey-ml",
+        nutrientBasis: "ml",
+        nutrients: { kcal: 430, proteinG: 0.4, carbsG: 115, fatG: 0 },
+      }),
     ]);
     expect(report.stats).toMatchObject({ invalid: 2, inserted: 2 });
     expect(report.errorCounts).toMatchObject({ missing_name: 1, unsupported_source: 1 });

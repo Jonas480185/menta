@@ -31,7 +31,14 @@ export interface WeekStripProps {
  * The week in the Tagesband grammar: each day is a small upright band that fills towards its
  * target, and runs past the mark when over. Tapping a past day opens it in the diary.
  */
-export function WeekStrip({ days, selected, today, todayHref, linkFuture = false, className }: WeekStripProps) {
+export function WeekStrip({
+  days,
+  selected,
+  today,
+  todayHref,
+  linkFuture = false,
+  className,
+}: WeekStripProps) {
   return (
     <nav aria-label="Woche" className={className}>
       <ol className="grid grid-cols-7 gap-1">
@@ -61,7 +68,12 @@ export function WeekStrip({ days, selected, today, todayHref, linkFuture = false
                   transition={{ type: "spring", stiffness: 500, damping: 40 }}
                 />
               )}
-              <span className={cn("relative text-caption", isSelected ? "text-foreground" : "text-muted-foreground")}>
+              <span
+                className={cn(
+                  "relative text-caption",
+                  isSelected ? "text-foreground" : "text-muted-foreground",
+                )}
+              >
                 {formatWeekdayShort(day.date).replace(".", "")}
               </span>
               {/* No track for days still to come: empty means "nothing logged", not "not yet". */}
@@ -72,7 +84,7 @@ export function WeekStrip({ days, selected, today, todayHref, linkFuture = false
               )}
               <span
                 className={cn(
-                  "tabular relative text-caption",
+                  "relative text-caption tabular",
                   isToday ? "font-bold text-foreground" : "text-muted-foreground",
                 )}
               >

@@ -61,13 +61,17 @@ export default async function WeekPage({ params }: PageProps<"/progress/week/[we
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-y-section lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start lg:gap-x-12">
         <div className="flex min-w-0 flex-col gap-section">
-          {hasEntries ? <Summary review={review} /> : <NothingLogged isRunning={review.isRunning} current={current} />}
+          {hasEntries ? (
+            <Summary review={review} />
+          ) : (
+            <NothingLogged isRunning={review.isRunning} current={current} />
+          )}
           <div className="flex flex-col gap-2">
             <WeekDays key={review.weekStart} days={review.days} />
             {hasEntries && (
               <p className="text-caption text-pretty text-muted-foreground">
-                Abschnitte sind deine Mahlzeiten in Tagesreihenfolge, der Strich ist das Tagesziel. Ein Tag zeigt beim
-                Öffnen die Namen.
+                Abschnitte sind deine Mahlzeiten in Tagesreihenfolge, der Strich ist das Tagesziel. Ein Tag
+                zeigt beim Öffnen die Namen.
               </p>
             )}
           </div>
@@ -100,27 +104,41 @@ function NothingLogged({ isRunning, current }: { isRunning: boolean; current: st
           ? "In dieser Woche ist noch nichts eingetragen."
           : "In dieser Woche ist nichts eingetragen, deshalb gibt es nichts auszuwerten."}
       </p>
-      <Link
-        href={isRunning ? "/log" : `/progress/week/${current}`}
-        className={textLink}
-      >
+      <Link href={isRunning ? "/log" : `/progress/week/${current}`} className={textLink}>
         {isRunning ? "Essen loggen" : "Zur laufenden Woche"}
       </Link>
     </div>
   );
 }
 
-function WeekLink({ href, label, children }: { href: string | null; label: string; children: React.ReactNode }) {
+function WeekLink({
+  href,
+  label,
+  children,
+}: {
+  href: string | null;
+  label: string;
+  children: React.ReactNode;
+}) {
   const classes = "flex size-11 items-center justify-center rounded-control bg-secondary";
   if (!href) {
     return (
-      <span role="link" aria-disabled="true" aria-label={label} className={cn(classes, "text-muted-foreground opacity-40")}>
+      <span
+        role="link"
+        aria-disabled="true"
+        aria-label={label}
+        className={cn(classes, "text-muted-foreground opacity-40")}
+      >
         {children}
       </span>
     );
   }
   return (
-    <Link href={href} aria-label={label} className={cn(classes, "focus-ring text-foreground hover:bg-accent")}>
+    <Link
+      href={href}
+      aria-label={label}
+      className={cn(classes, "text-foreground focus-ring hover:bg-accent")}
+    >
       {children}
     </Link>
   );
@@ -140,7 +158,9 @@ function Summary({ review }: { review: WeeklyReview }) {
   return (
     <div>
       <p className="flex flex-wrap items-baseline gap-x-2.5">
-        <span className="numeric text-hero text-foreground lg:text-hero-lg">{formatNumber(averages.kcal)}</span>
+        <span className="numeric text-hero text-foreground lg:text-hero-lg">
+          {formatNumber(averages.kcal)}
+        </span>
         <span className="text-body font-medium text-muted-foreground">kcal am Tag</span>
       </p>
       <p className="mt-1 text-body text-muted-foreground">
@@ -169,13 +189,16 @@ function Findings({ review }: { review: WeeklyReview }) {
           ))}
         </ul>
       ) : (
-        <p className="border-y border-border py-3 text-body-sm text-muted-foreground">{review.findingsNote}</p>
+        <p className="border-y border-border py-3 text-body-sm text-muted-foreground">
+          {review.findingsNote}
+        </p>
       )}
     </Section>
   );
 }
 
-const signed = (value: number, digits = 0) => formatNumber(value, { signed: true, maxFractionDigits: digits });
+const signed = (value: number, digits = 0) =>
+  formatNumber(value, { signed: true, maxFractionDigits: digits });
 
 function Comparison({ review }: { review: WeeklyReview }) {
   const { averages, comparison, protein, weight, elapsedDays } = review;
@@ -185,7 +208,9 @@ function Comparison({ review }: { review: WeeklyReview }) {
     return (
       <Section title="Gegenüber der Vorwoche">
         <p className="border-y border-border py-3 text-body-sm text-muted-foreground">
-          {previous ? "Für einen Vergleich fehlt noch ein abgeschlossener Tag." : "In der Vorwoche gibt es keine Einträge zum Vergleichen."}
+          {previous
+            ? "Für einen Vergleich fehlt noch ein abgeschlossener Tag."
+            : "In der Vorwoche gibt es keine Einträge zum Vergleichen."}
         </p>
       </Section>
     );
@@ -224,7 +249,9 @@ function Comparison({ review }: { review: WeeklyReview }) {
     elapsedDays >= 7
       ? "Ganze Wochen, im Schnitt pro Tag."
       : `Im Schnitt pro Tag, jeweils ${formatWeekdayShort(review.weekStart).replace(".", "")}${
-          elapsedDays > 1 ? ` bis ${formatWeekdayShort(addDays(review.weekStart, elapsedDays - 1)).replace(".", "")}` : ""
+          elapsedDays > 1
+            ? ` bis ${formatWeekdayShort(addDays(review.weekStart, elapsedDays - 1)).replace(".", "")}`
+            : ""
         }.`;
 
   return (
@@ -235,18 +262,28 @@ function Comparison({ review }: { review: WeeklyReview }) {
             <th scope="col" className="py-2 font-normal">
               <span className="sr-only">Wert</span>
             </th>
-            <th scope="col" className="py-2 text-right font-normal">Diese</th>
-            <th scope="col" className="py-2 pl-2 text-right font-normal">Vorwoche</th>
-            <th scope="col" className="py-2 pl-2 text-right font-normal">Differenz</th>
+            <th scope="col" className="py-2 text-right font-normal">
+              Diese
+            </th>
+            <th scope="col" className="py-2 pl-2 text-right font-normal">
+              Vorwoche
+            </th>
+            <th scope="col" className="py-2 pl-2 text-right font-normal">
+              Differenz
+            </th>
           </tr>
         </thead>
         <tbody className="divide-y divide-border">
           {rows.map(([label, now, before, diff]) => (
             <tr key={label}>
-              <th scope="row" className="py-2.5 pr-2 text-left font-medium">{label}</th>
-              <td className="tabular py-2.5 text-right font-semibold whitespace-nowrap">{now}</td>
-              <td className="tabular py-2.5 pl-2 text-right whitespace-nowrap text-muted-foreground">{before}</td>
-              <td className="tabular py-2.5 pl-2 text-right whitespace-nowrap">{diff}</td>
+              <th scope="row" className="py-2.5 pr-2 text-left font-medium">
+                {label}
+              </th>
+              <td className="py-2.5 text-right font-semibold whitespace-nowrap tabular">{now}</td>
+              <td className="py-2.5 pl-2 text-right whitespace-nowrap text-muted-foreground tabular">
+                {before}
+              </td>
+              <td className="py-2.5 pl-2 text-right whitespace-nowrap tabular">{diff}</td>
             </tr>
           ))}
         </tbody>

@@ -12,7 +12,8 @@ import { formatServingLabel, parseServing, type ServingUnit, type UnitLabel } fr
 import type { NutrientBasis, NutrientProfile } from "@/domain/nutrition/types";
 import { cleanText, finalizeServings, num, round, titleCaseIfShouting } from "./common";
 
-export type UsdaDataType = "foundation_food" | "sr_legacy_food" | "branded_food" | "survey_fndds_food" | string;
+export type UsdaDataType =
+  "foundation_food" | "sr_legacy_food" | "branded_food" | "survey_fndds_food" | string;
 
 export interface UsdaPortion {
   amount: number | null;
@@ -135,7 +136,9 @@ function classifyPortion(p: UsdaPortion): PortionClass | null {
   const unitName = (p.unitName ?? "").toLowerCase();
   const unitPart = unitName === "undetermined" ? "" : unitName;
   const text = [unitPart, p.modifier ?? "", p.description ?? ""].join(" ").toLowerCase();
-  if (/\bfl\.? ?oz\b|\boz\b|\bounces?\b|\blbs?\b|\bpounds?\b|\bquarts?\b|\bpints?\b|\bgallons?\b/.test(text)) {
+  if (
+    /\bfl\.? ?oz\b|\boz\b|\bounces?\b|\blbs?\b|\bpounds?\b|\bquarts?\b|\bpints?\b|\bgallons?\b/.test(text)
+  ) {
     return null; // imperial weights/volumes: redundant with "100 g"
   }
   const prep = PREP_NOTES.filter(([re]) => re.test(text)).map(([, n]) => n);
@@ -146,17 +149,22 @@ function classifyPortion(p: UsdaPortion): PortionClass | null {
   if (/\btbsp\b|\btablespoons?\b/.test(text)) return { unit: "tbsp", note: prep.join(", ") || null, rank: 4 };
   if (/\btsp\b|\bteaspoons?\b/.test(text)) return { unit: "tsp", note: prep.join(", ") || null, rank: 5 };
   if (/\bslices?\b/.test(text)) return { unit: "slice", note: size, rank: 2 };
-  if (/\bnlea serving\b|\bserving\b|\bracc\b|\bportion\b/.test(text)) return { unit: "serving", note: null, rank: 3 };
+  if (/\bnlea serving\b|\bserving\b|\bracc\b|\bportion\b/.test(text))
+    return { unit: "serving", note: null, rank: 3 };
   if (/\bcan\b/.test(text)) return { unit: "can", note: null, rank: 7 };
   if (/\bbottle\b/.test(text)) return { unit: "bottle", note: null, rank: 7 };
-  if (/\bpackage\b|\bpackage\b|\bpkg\b|\bcontainer\b|\bbox\b/.test(text)) return { unit: "package", note: null, rank: 7 };
+  if (/\bpackage\b|\bpackage\b|\bpkg\b|\bcontainer\b|\bbox\b/.test(text))
+    return { unit: "package", note: null, rank: 7 };
   if (size || PIECE_WORDS.test(text) || (unitPart && unitPart !== "racc")) {
     return { unit: "piece", note, rank: size === "mittel" ? 0 : 1 };
   }
   return { unit: "serving", note: null, rank: 3 };
 }
 
-export function usdaPortionsToServings(portions: readonly UsdaPortion[], basis: NutrientBasis): NormalizedServing[] {
+export function usdaPortionsToServings(
+  portions: readonly UsdaPortion[],
+  basis: NutrientBasis,
+): NormalizedServing[] {
   const classified: (NormalizedServing & { rank: number })[] = [];
   for (const p of portions) {
     if (!(p.gramWeight > 0)) continue;
@@ -164,7 +172,14 @@ export function usdaPortionsToServings(portions: readonly UsdaPortion[], basis: 
     if (!c) continue;
     const amount = p.amount && p.amount > 0 ? p.amount : 1;
     classified.push({
-      label: formatServingLabel({ amount, unit: c.unit, grams: p.gramWeight, basis, unitLabel: c.label, note: c.note }),
+      label: formatServingLabel({
+        amount,
+        unit: c.unit,
+        grams: p.gramWeight,
+        basis,
+        unitLabel: c.label,
+        note: c.note,
+      }),
       amount,
       unit: c.unit,
       grams: round(p.gramWeight, 2),
@@ -172,12 +187,15 @@ export function usdaPortionsToServings(portions: readonly UsdaPortion[], basis: 
     });
   }
   classified.sort((a, b) => a.rank - b.rank || a.grams - b.grams);
-  return classified.slice(0, 8).map((s, i) => ({ label: s.label, amount: s.amount, unit: s.unit, grams: s.grams, isDefault: i === 0 }));
+  return classified
+    .slice(0, 8)
+    .map((s, i) => ({ label: s.label, amount: s.amount, unit: s.unit, grams: s.grams, isDefault: i === 0 }));
 }
 
 // ── Mapping ─────────────────────────────────────────────────────────────────
 
-export type UsdaMapResult = { ok: true; food: NormalizedFood } | { ok: false; reason: "missing_name" | "no_nutrition_data" };
+export type UsdaMapResult =
+  { ok: true; food: NormalizedFood } | { ok: false; reason: "missing_name" | "no_nutrition_data" };
 
 const get = (m: Map<number, number>, ...ids: number[]) => {
   for (const id of ids) {
@@ -275,7 +293,9 @@ export function mapUsdaRecord(rec: UsdaFoodRecord): UsdaMapResult {
       source: "usda",
       sourceId: String(rec.fdcId),
       name,
-      brandName: isBranded ? titleCaseIfShouting(cleanText(rec.brandName, 120) ?? cleanText(rec.brandOwner, 120) ?? "") || null : null,
+      brandName: isBranded
+        ? titleCaseIfShouting(cleanText(rec.brandName, 120) ?? cleanText(rec.brandOwner, 120) ?? "") || null
+        : null,
       barcode: gtin,
       category: cleanText(rec.category, 120),
       language: "en",
@@ -345,7 +365,9 @@ export function usdaRecordFromApi(raw: unknown): UsdaFoodRecord | null {
     if (id !== undefined && typeof value === "number") nutrients.set(id, value);
   }
   const category =
-    typeof f.foodCategory === "string" ? f.foodCategory : (f.foodCategory?.description ?? f.brandedFoodCategory ?? null);
+    typeof f.foodCategory === "string"
+      ? f.foodCategory
+      : (f.foodCategory?.description ?? f.brandedFoodCategory ?? null);
   return {
     fdcId: f.fdcId,
     dataType: DATA_TYPES[(f.dataType ?? "").toLowerCase()] ?? f.dataType ?? "unknown",

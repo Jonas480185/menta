@@ -11,7 +11,11 @@ type Metric = "kcal" | "protein";
 
 const METRICS = {
   kcal: { unit: "kcal", value: (b: IntakeBucket) => b.kcal, target: (b: IntakeBucket) => b.targetKcal },
-  protein: { unit: "g", value: (b: IntakeBucket) => b.proteinG, target: (b: IntakeBucket) => b.targetProteinG },
+  protein: {
+    unit: "g",
+    value: (b: IntakeBucket) => b.proteinG,
+    target: (b: IntakeBucket) => b.targetProteinG,
+  },
 } as const;
 
 function bucketName(bucket: IntakeBucket, size: BucketSize): string {
@@ -35,7 +39,8 @@ function describe(bucket: IntakeBucket, size: BucketSize, metric: Metric): strin
   const name = bucketName(bucket, size);
   if (v === null) return `${name}: nichts eingetragen`;
   const average = size === "day" ? "" : "im Schnitt ";
-  const days = size === "day" ? "" : `, ${bucket.loggedDays} ${bucket.loggedDays === 1 ? "Tag" : "Tage"} eingetragen`;
+  const days =
+    size === "day" ? "" : `, ${bucket.loggedDays} ${bucket.loggedDays === 1 ? "Tag" : "Tage"} eingetragen`;
   const goal = t === null ? "" : `, Ziel ${formatNumber(t)}${NBSP}${unit}`;
   return `${name}: ${average}${formatNumber(v)}${NBSP}${unit}${goal}${days}`;
 }
@@ -55,7 +60,8 @@ export function IntakeChart({ buckets, size }: { buckets: IntakeBucket[]; size: 
   // A gap in the diary is not a gap in the goal: unlogged columns keep the neighbouring target.
   const own = buckets.map(target);
   const targets = own.map(
-    (t, i) => t ?? own.slice(0, i).findLast((v) => v !== null) ?? own.slice(i).find((v) => v !== null) ?? null,
+    (t, i) =>
+      t ?? own.slice(0, i).findLast((v) => v !== null) ?? own.slice(i).find((v) => v !== null) ?? null,
   );
   const latestTarget = targets.findLast((t) => t !== null) ?? null;
   const max = Math.max(1, ...buckets.map((b) => value(b) ?? 0), ...targets.map((t) => t ?? 0)) * 1.08;
@@ -83,7 +89,7 @@ export function IntakeChart({ buckets, size }: { buckets: IntakeBucket[]; size: 
           ]}
         />
         {latestTarget !== null && (
-          <p className="tabular flex items-center gap-1.5 text-caption text-muted-foreground">
+          <p className="flex items-center gap-1.5 text-caption text-muted-foreground tabular">
             <span aria-hidden className="h-0.5 w-4 rounded-full bg-band-mark" />
             Ziel {formatNumber(latestTarget)}
             {NBSP}
@@ -92,7 +98,7 @@ export function IntakeChart({ buckets, size }: { buckets: IntakeBucket[]; size: 
         )}
       </div>
 
-      <p className="tabular min-h-10 text-body-sm text-foreground sm:min-h-5" aria-live="polite">
+      <p className="min-h-10 text-body-sm text-foreground tabular sm:min-h-5" aria-live="polite">
         {buckets[index] ? describe(buckets[index], size, metric) : ""}
       </p>
 
@@ -121,17 +127,21 @@ export function IntakeChart({ buckets, size }: { buckets: IntakeBucket[]; size: 
               onPointerEnter={(e) => e.pointerType === "mouse" && setActive(i)}
               onKeyDown={(e) => {
                 const to =
-                  e.key === "ArrowLeft" ? i - 1
-                  : e.key === "ArrowRight" ? i + 1
-                  : e.key === "Home" ? 0
-                  : e.key === "End" ? buckets.length - 1
-                  : null;
+                  e.key === "ArrowLeft"
+                    ? i - 1
+                    : e.key === "ArrowRight"
+                      ? i + 1
+                      : e.key === "Home"
+                        ? 0
+                        : e.key === "End"
+                          ? buckets.length - 1
+                          : null;
                 if (to === null) return;
                 e.preventDefault();
                 move(to);
               }}
               className={cn(
-                "focus-ring relative min-w-0 flex-1 cursor-pointer rounded-xs",
+                "relative min-w-0 flex-1 cursor-pointer rounded-xs focus-ring",
                 gap,
                 i === index && "bg-accent",
               )}
@@ -148,14 +158,17 @@ export function IntakeChart({ buckets, size }: { buckets: IntakeBucket[]; size: 
                     style={{ height: `${height * 100}%` }}
                   >
                     <span
-                      className={cn("absolute inset-x-0 bottom-0", metric === "kcal" ? "bg-band-1" : "bg-protein")}
+                      className={cn(
+                        "absolute inset-x-0 bottom-0",
+                        metric === "kcal" ? "bg-band-1" : "bg-protein",
+                      )}
                       style={{ height: `${height ? (inTarget / height) * 100 : 0}%` }}
                     />
                   </span>
                 )}
                 {direct && v !== null && (
                   <span
-                    className="tabular absolute inset-x-[-0.5rem] text-center text-caption text-muted-foreground"
+                    className="absolute inset-x-[-0.5rem] text-center text-caption text-muted-foreground tabular"
                     // Above the bar, but never on top of the target line.
                     style={{ bottom: `calc(${Math.max(height, t === null ? 0 : t / max) * 100}% + 3px)` }}
                   >
@@ -184,8 +197,12 @@ export function IntakeChart({ buckets, size }: { buckets: IntakeBucket[]; size: 
               {labelled && (
                 <span
                   className={cn(
-                    "tabular absolute top-0 text-caption whitespace-nowrap text-muted-foreground",
-                    buckets.length <= 14 ? "left-1/2 -translate-x-1/2" : i === buckets.length - 1 ? "right-0" : "left-0",
+                    "absolute top-0 text-caption whitespace-nowrap text-muted-foreground tabular",
+                    buckets.length <= 14
+                      ? "left-1/2 -translate-x-1/2"
+                      : i === buckets.length - 1
+                        ? "right-0"
+                        : "left-0",
                   )}
                 >
                   {axisLabel(bucket, size, buckets.length)}

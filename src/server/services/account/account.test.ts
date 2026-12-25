@@ -111,7 +111,11 @@ describe("bootstrapNewUser", () => {
     expect(await bootstrapNewUser(db, userId)).toEqual({ createdProfile: false, createdMeals: 0 });
 
     const other = await insertBareUser();
-    await Promise.all([bootstrapNewUser(db, other), bootstrapNewUser(db, other), bootstrapNewUser(db, other)]);
+    await Promise.all([
+      bootstrapNewUser(db, other),
+      bootstrapNewUser(db, other),
+      bootstrapNewUser(db, other),
+    ]);
     expect(await db.select().from(meals).where(eq(meals.userId, other))).toHaveLength(4);
     expect(await db.select().from(userProfiles).where(eq(userProfiles.userId, other))).toHaveLength(1);
   });

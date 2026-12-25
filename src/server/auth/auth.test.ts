@@ -95,7 +95,10 @@ describe("better-auth integration (email + password)", () => {
     const headers = new Headers({ cookie: (res.headers.get("set-cookie") ?? "").split(";")[0] });
 
     const wrong = await errorOf(
-      auth.api.changePassword({ body: { currentPassword: "nope-nope", newPassword: "neues-passwort" }, headers }),
+      auth.api.changePassword({
+        body: { currentPassword: "nope-nope", newPassword: "neues-passwort" },
+        headers,
+      }),
     );
     expect(wrong.code).toBe("INVALID_PASSWORD");
 
@@ -108,12 +111,17 @@ describe("better-auth integration (email + password)", () => {
   });
 
   it("verifies the password (delete-account guard) and updates the name", async () => {
-    const res = await auth.api.signInEmail({ body: { email, password: "neues-passwort" }, returnHeaders: true });
+    const res = await auth.api.signInEmail({
+      body: { email, password: "neues-passwort" },
+      returnHeaders: true,
+    });
     const headers = new Headers({ cookie: (res.headers.get("set-cookie") ?? "").split(";")[0] });
 
     const wrong = await errorOf(auth.api.verifyPassword({ body: { password: "falsch-falsch" }, headers }));
     expect(wrong.code).toBe("INVALID_PASSWORD");
-    await expect(auth.api.verifyPassword({ body: { password: "neues-passwort" }, headers })).resolves.toMatchObject({
+    await expect(
+      auth.api.verifyPassword({ body: { password: "neues-passwort" }, headers }),
+    ).resolves.toMatchObject({
       status: true,
     });
 

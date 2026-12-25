@@ -9,9 +9,21 @@ import type { BodyProfile, CalorieWarningCode, GoalSettings } from "./types";
 const codes = (w: { code: CalorieWarningCode }[]) => w.map((x) => x.code);
 
 /** Reference user "Jonas": BMR 1805, TDEE 1805 × 1.55 = 2797.75. */
-const jonas: BodyProfile = { ageYears: 33, sex: "male", heightCm: 180, weightKg: 84, activityLevel: "moderate" };
+const jonas: BodyProfile = {
+  ageYears: 33,
+  sex: "male",
+  heightCm: 180,
+  weightKg: 84,
+  activityLevel: "moderate",
+};
 /** Female 25 y 165 cm 60 kg sedentary: BMR 1345.25, TDEE 1614.3. */
-const female25: BodyProfile = { ageYears: 25, sex: "female", heightCm: 165, weightKg: 60, activityLevel: "sedentary" };
+const female25: BodyProfile = {
+  ageYears: 25,
+  sex: "female",
+  heightCm: 165,
+  weightKg: 60,
+  activityLevel: "sedentary",
+};
 
 describe("calculateCalories: reference user (docs/product/README.md)", () => {
   const calc = calculateCalories(jonas, { type: "lose", pace: "moderate", targetWeightKg: 78 });
@@ -97,7 +109,10 @@ describe("25 % deficit cap", () => {
 
   it("does not cap when the deficit is exactly within 25 %", () => {
     // very_active Jonas: TDEE 3429.5 → max deficit 850 ≥ 750
-    const calc = calculateCalories({ ...jonas, activityLevel: "very_active" }, { type: "lose", pace: "fast" });
+    const calc = calculateCalories(
+      { ...jonas, activityLevel: "very_active" },
+      { type: "lose", pace: "fast" },
+    );
     expect(calc.adjustment).toBe(-750);
     expect(calc.capApplied).toBe(false);
   });
@@ -142,7 +157,13 @@ describe("safety floor", () => {
 
   it("very low maintenance: no deficit at all, with a gentle hint", () => {
     // female 80 y 150 cm 42 kg: BMR 420 + 937.5 − 400 − 161 = 796.5, TDEE 955.8
-    const tiny: BodyProfile = { ageYears: 80, sex: "female", heightCm: 150, weightKg: 42, activityLevel: "sedentary" };
+    const tiny: BodyProfile = {
+      ageYears: 80,
+      sex: "female",
+      heightCm: 150,
+      weightKg: 42,
+      activityLevel: "sedentary",
+    };
     const calc = calculateCalories(tiny, { type: "lose", pace: "slow", targetWeightKg: 41.7 });
     expect(calc.bmr).toBeCloseTo(796.5, 9);
     expect(calc.floorKcal).toBe(950);
@@ -155,7 +176,13 @@ describe("safety floor", () => {
   });
 
   it("does not apply to maintain or gain", () => {
-    const tiny: BodyProfile = { ageYears: 80, sex: "female", heightCm: 150, weightKg: 40, activityLevel: "sedentary" };
+    const tiny: BodyProfile = {
+      ageYears: 80,
+      sex: "female",
+      heightCm: 150,
+      weightKg: 40,
+      activityLevel: "sedentary",
+    };
     const calc = calculateCalories(tiny, { type: "maintain" });
     expect(calc.floorApplied).toBe(false);
     expect(calc.target).toBe(930);
@@ -163,7 +190,13 @@ describe("safety floor", () => {
   });
 
   it("unspecified sex uses the averaged constant and the 1350 kcal minimum", () => {
-    const p: BodyProfile = { ageYears: 30, sex: "unspecified", heightCm: 160, weightKg: 50, activityLevel: "sedentary" };
+    const p: BodyProfile = {
+      ageYears: 30,
+      sex: "unspecified",
+      heightCm: 160,
+      weightKg: 50,
+      activityLevel: "sedentary",
+    };
     // BMR 500 + 1000 − 150 − 78 = 1272 → TDEE 1526.4, cap floor10(381.6) = 380 → 1526 − 380 = 1146 → 1150
     const calc = calculateCalories(p, { type: "lose", pace: "moderate" });
     expect(calc.bmr).toBeCloseTo(1272, 9);
@@ -220,7 +253,11 @@ describe("time to goal & direction", () => {
 
 describe("calculator selection", () => {
   it("uses the requested calculator", () => {
-    const calc = calculateCalories({ ...jonas, bodyFatPct: 20 }, { type: "maintain" }, { calculatorId: "katch_mcardle" });
+    const calc = calculateCalories(
+      { ...jonas, bodyFatPct: 20 },
+      { type: "maintain" },
+      { calculatorId: "katch_mcardle" },
+    );
     expect(calc.calculatorId).toBe("katch_mcardle");
     expect(calc.bmr).toBeCloseTo(katchMcArdle.calculateBMR({ ...jonas, bodyFatPct: 20 }), 9);
   });
@@ -285,7 +322,9 @@ describe("deficitBlock", () => {
   it("names the reason", () => {
     expect(deficitBlock({ ageYears: 17, heightCm: 175, weightKg: 70 })).toBe("minor");
     expect(deficitBlock({ ageYears: 30, heightCm: 175, weightKg: 56 })).toBe("underweight");
-    expect(deficitBlock({ ageYears: 30, heightCm: 175, weightKg: 70, targetWeightKg: 56 })).toBe("target_underweight");
+    expect(deficitBlock({ ageYears: 30, heightCm: 175, weightKg: 70, targetWeightKg: 56 })).toBe(
+      "target_underweight",
+    );
     expect(deficitBlock({ ageYears: 30, heightCm: 175, weightKg: 70, targetWeightKg: 57 })).toBeNull();
     expect(lowestHealthyWeightKg(175)).toBe(56.7);
   });

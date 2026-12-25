@@ -54,20 +54,24 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
       <section aria-label="Aktivität und Tagesbudget" className="mt-6 flex flex-col gap-5 lg:mt-12 lg:gap-7">
         {activity.entries.length === 0 ? (
           // A giant zero would say less than a sentence.
-          <p className="text-heading">
-            {isToday ? "Heute noch keine Aktivität" : "Keine Aktivität"}
-          </p>
+          <p className="text-heading">{isToday ? "Heute noch keine Aktivität" : "Keine Aktivität"}</p>
         ) : (
           <p data-slot="activity-total" className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
             <span className="numeric text-hero lg:text-hero-lg">{formatNumber(activity.activeKcal)}</span>
             <span className="text-body font-medium text-muted-foreground">
-              kcal durch Aktivität{activity.minutes > 0 ? ` in ${formatNumber(activity.minutes)}${NBSP}min` : ""}
+              kcal durch Aktivität
+              {activity.minutes > 0 ? ` in ${formatNumber(activity.minutes)}${NBSP}min` : ""}
             </span>
           </p>
         )}
         {day.targets && (
           <div>
-            <p className={cn("mb-2.5 text-body-sm", geometry.status === "over" ? "text-over-strong" : "text-muted-foreground")}>
+            <p
+              className={cn(
+                "mb-2.5 text-body-sm",
+                geometry.status === "over" ? "text-over-strong" : "text-muted-foreground",
+              )}
+            >
               {day.consumed.kcal > 0
                 ? budgetSentence(geometry, isToday, activity.activeKcal)
                 : // Missing food is missing data, not a day eaten under the target.
@@ -83,11 +87,14 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
             />
           </div>
         )}
-        <AddActivityCaloriesToggle enabled={activity.addActivityCalories} className="border-t border-border pt-3" />
+        <AddActivityCaloriesToggle
+          enabled={activity.addActivityCalories}
+          className="border-t border-border pt-3"
+        />
         {!day.targets && (
           <p className="text-body-sm text-muted-foreground">
             Noch kein Kalorienziel.{" "}
-            <Link className="focus-ring rounded-xs text-primary-strong underline" href="/settings/goals">
+            <Link className="rounded-xs text-primary-strong underline focus-ring" href="/settings/goals">
               Ziel festlegen
             </Link>
           </p>
@@ -125,7 +132,13 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
           </Section>
         </div>
         <Section id="wasser" title="Wasser" className="scroll-mt-4">
-          <WaterPanel date={date} isToday={isToday} goalMl={water.goalMl} entries={water.entries} timezone={ctx.timezone} />
+          <WaterPanel
+            date={date}
+            isToday={isToday}
+            goalMl={water.goalMl}
+            entries={water.entries}
+            timezone={ctx.timezone}
+          />
         </Section>
       </div>
     </Page>
@@ -133,7 +146,11 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
 }
 
 /** What the band below says in words, including whether activity is part of the budget. */
-function budgetSentence({ status, freeKcal, overKcal, activityKcal }: DayBandGeometry, isToday: boolean, burned: number) {
+function budgetSentence(
+  { status, freeKcal, overKcal, activityKcal }: DayBandGeometry,
+  isToday: boolean,
+  burned: number,
+) {
   const state =
     status === "over"
       ? `${formatNumber(overKcal)} kcal über dem Ziel`

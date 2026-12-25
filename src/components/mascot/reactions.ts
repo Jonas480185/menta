@@ -6,15 +6,7 @@ import type { MiloMood } from "./milo";
 
 /** Body choreography Milo plays in response to an interaction. */
 export type MiloReaction =
-  | "hop"
-  | "wiggle"
-  | "spin"
-  | "giggle"
-  | "love"
-  | "flip"
-  | "dizzy"
-  | "powerup"
-  | "wee";
+  "hop" | "wiggle" | "spin" | "giggle" | "love" | "flip" | "dizzy" | "powerup" | "wee";
 
 /** Temporary face that overrides the mood face while a reaction plays. */
 export type MiloFace = "mood" | "surprised" | "squint" | "love" | "dizzy" | "wink" | "charging";
@@ -31,15 +23,60 @@ export interface ReactionSpec {
 }
 
 export const REACTIONS: Record<MiloReaction, ReactionSpec> = {
-  hop: { face: "squint", particles: { kind: "sparkle", count: 5 }, lines: ["Hopp!", "Huiii!", "Nochmal!"], durationMs: 1100 },
-  wiggle: { face: "wink", particles: { kind: "leaf", count: 4 }, lines: ["Hihi, das kitzelt!", "Wackel, wackel!"], durationMs: 1200 },
-  spin: { face: "squint", particles: { kind: "sparkle", count: 8 }, lines: ["Wirbelwind!", "Einmal rundherum!"], durationMs: 1300 },
-  giggle: { face: "squint", particles: { kind: "note", count: 3 }, lines: ["Hihihi!", "Tralala!", "Ich mag dich auch!"], durationMs: 1300 },
-  love: { face: "love", particles: { kind: "heart", count: 6 }, lines: ["Aww, danke!", "Streicheleinheit!", "Das tut gut."], durationMs: 1800 },
-  flip: { face: "surprised", particles: { kind: "confetti", count: 14 }, lines: ["Salto!", "Ta-daa!"], durationMs: 1400 },
-  dizzy: { face: "dizzy", particles: { kind: "sparkle", count: 6 }, lines: ["Uff, mir ist schwindelig …", "Langsam, langsam!"], durationMs: 2200 },
-  powerup: { face: "charging", particles: { kind: "confetti", count: 24 }, lines: ["Power-Up! Volle Energie!", "Konfetti-Explosion!"], durationMs: 2000 },
-  wee: { face: "surprised", particles: { kind: "sparkle", count: 6 }, lines: ["Wuiii!", "Lass mich runter!", "Ich kann fliegen!"], durationMs: 1300 },
+  hop: {
+    face: "squint",
+    particles: { kind: "sparkle", count: 5 },
+    lines: ["Hopp!", "Huiii!", "Nochmal!"],
+    durationMs: 1100,
+  },
+  wiggle: {
+    face: "wink",
+    particles: { kind: "leaf", count: 4 },
+    lines: ["Hihi, das kitzelt!", "Wackel, wackel!"],
+    durationMs: 1200,
+  },
+  spin: {
+    face: "squint",
+    particles: { kind: "sparkle", count: 8 },
+    lines: ["Wirbelwind!", "Einmal rundherum!"],
+    durationMs: 1300,
+  },
+  giggle: {
+    face: "squint",
+    particles: { kind: "note", count: 3 },
+    lines: ["Hihihi!", "Tralala!", "Ich mag dich auch!"],
+    durationMs: 1300,
+  },
+  love: {
+    face: "love",
+    particles: { kind: "heart", count: 6 },
+    lines: ["Aww, danke!", "Streicheleinheit!", "Das tut gut."],
+    durationMs: 1800,
+  },
+  flip: {
+    face: "surprised",
+    particles: { kind: "confetti", count: 14 },
+    lines: ["Salto!", "Ta-daa!"],
+    durationMs: 1400,
+  },
+  dizzy: {
+    face: "dizzy",
+    particles: { kind: "sparkle", count: 6 },
+    lines: ["Uff, mir ist schwindelig …", "Langsam, langsam!"],
+    durationMs: 2200,
+  },
+  powerup: {
+    face: "charging",
+    particles: { kind: "confetti", count: 24 },
+    lines: ["Power-Up! Volle Energie!", "Konfetti-Explosion!"],
+    durationMs: 2000,
+  },
+  wee: {
+    face: "surprised",
+    particles: { kind: "sparkle", count: 6 },
+    lines: ["Wuiii!", "Lass mich runter!", "Ich kann fliegen!"],
+    durationMs: 1300,
+  },
 };
 
 /** Taps faster than this count towards a combo; a combo of DIZZY_TAPS makes Milo dizzy. */
@@ -114,7 +151,11 @@ export function gazeTowards(
 }
 
 /** Accumulates petting distance; returns the new total and whether it crossed the threshold. */
-export function addPetting(total: number, delta: number, threshold = 420): { total: number; triggered: boolean } {
+export function addPetting(
+  total: number,
+  delta: number,
+  threshold = 420,
+): { total: number; triggered: boolean } {
   const next = total + Math.abs(delta);
   return next >= threshold ? { total: 0, triggered: true } : { total: next, triggered: false };
 }

@@ -19,7 +19,11 @@ export interface PageHeaderProps extends Omit<React.ComponentProps<"header">, "t
 /** Top of every screen: optional back link, H1 title, its context line, subtitle and actions. */
 function PageHeader({ title, eyebrow, subtitle, actions, back, className, ...props }: PageHeaderProps) {
   return (
-    <header data-slot="page-header" className={cn("flex flex-col gap-2 pt-2 pb-6 lg:pt-0", className)} {...props}>
+    <header
+      data-slot="page-header"
+      className={cn("flex flex-col gap-2 pt-2 pb-6 lg:pt-0", className)}
+      {...props}
+    >
       {back && (
         <Link
           href={back.href}
@@ -34,7 +38,9 @@ function PageHeader({ title, eyebrow, subtitle, actions, back, className, ...pro
       )}
       <div className="flex items-start justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="text-title text-balance break-words hyphens-auto text-foreground lg:text-[2.25rem]">{title}</h1>
+          <h1 className="text-title text-balance break-words hyphens-auto text-foreground lg:text-[2.25rem]">
+            {title}
+          </h1>
           {eyebrow && <p className="text-body-sm text-muted-foreground">{eyebrow}</p>}
           {subtitle && <p className="text-body text-pretty text-muted-foreground">{subtitle}</p>}
         </div>

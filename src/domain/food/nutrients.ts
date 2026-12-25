@@ -24,7 +24,12 @@ export function sodiumMgFromSaltG(saltG: number): number {
 }
 
 /** Atwater general factors (4/4/9, alcohol 7). */
-export function kcalFromMacros(m: { proteinG: number; carbsG: number; fatG: number; alcoholG?: number | null }): number {
+export function kcalFromMacros(m: {
+  proteinG: number;
+  carbsG: number;
+  fatG: number;
+  alcoholG?: number | null;
+}): number {
   return (
     m.proteinG * KCAL_PER_G.protein +
     m.carbsG * KCAL_PER_G.carbs +

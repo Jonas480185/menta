@@ -180,7 +180,7 @@ export function WeightProgressView({ trend, entries, today }: WeightProgressView
                 {changes.map((c) => (
                   <div key={c.label}>
                     <dt className="text-caption text-muted-foreground">{c.label}</dt>
-                    <dd className="tabular text-body font-semibold whitespace-nowrap">
+                    <dd className="text-body font-semibold whitespace-nowrap tabular">
                       {c.approx}
                       {formatWeightDelta(c.value)}
                     </dd>
@@ -190,7 +190,7 @@ export function WeightProgressView({ trend, entries, today }: WeightProgressView
             )}
             <p className="max-w-[65ch] text-body text-pretty text-muted-foreground">{message}</p>
             {latest && hasTrend && (
-              <p className="tabular text-caption text-muted-foreground">
+              <p className="text-caption text-muted-foreground tabular">
                 Letzte Messung: {formatWeightKg(latest.weightKg)} · {formatRelativeDay(latest.date, today)}
               </p>
             )}
@@ -202,7 +202,11 @@ export function WeightProgressView({ trend, entries, today }: WeightProgressView
               <div className="flex flex-col gap-4">
                 <SegmentedControl
                   aria-label="Zeitraum"
-                  options={WEIGHT_RANGES.map((r) => ({ value: r.value, label: r.label, ariaLabel: r.ariaLabel }))}
+                  options={WEIGHT_RANGES.map((r) => ({
+                    value: r.value,
+                    label: r.label,
+                    ariaLabel: r.ariaLabel,
+                  }))}
                   value={range}
                   onValueChange={setRange}
                   size="sm"
@@ -270,9 +274,11 @@ function Goal({ goal, showProgress }: { goal: NonNullable<WeightTrend["goal"]>; 
                 />
               </div>
             </div>
-            <div className="tabular flex justify-between gap-3 text-caption text-muted-foreground">
+            <div className="flex justify-between gap-3 text-caption text-muted-foreground tabular">
               <span>Start {formatWeightKg(goal.startKg)}</span>
-              <span className="font-semibold text-foreground">{formatPercent(progress.fraction)} geschafft</span>
+              <span className="font-semibold text-foreground">
+                {formatPercent(progress.fraction)} geschafft
+              </span>
               <span>Ziel {formatWeightKg(goal.targetKg)}</span>
             </div>
           </>
@@ -303,8 +309,7 @@ function RangeChart({
   const visible = useMemo(() => slicePoints(points, range, today), [points, range, today]);
   const measured = visible.filter((p) => p.weightKg !== null).length;
   const trendValues = visible.filter((p) => p.trend !== null);
-  const change =
-    trendValues.length > 1 ? trendValues.at(-1)!.trend! - trendValues[0].trend! : null;
+  const change = trendValues.length > 1 ? trendValues.at(-1)!.trend! - trendValues[0].trend! : null;
 
   if (measured === 0 && trendValues.length === 0) {
     return (
@@ -315,9 +320,10 @@ function RangeChart({
   }
   return (
     <div className="flex flex-col gap-2">
-      <p className="tabular flex justify-between gap-3 text-caption text-muted-foreground">
+      <p className="flex justify-between gap-3 text-caption text-muted-foreground tabular">
         <span>
-          {formatDateShort(visible[0]!.date, { withYear: true })} bis {formatDateShort(visible.at(-1)!.date, { withYear: true })}
+          {formatDateShort(visible[0]!.date, { withYear: true })} bis{" "}
+          {formatDateShort(visible.at(-1)!.date, { withYear: true })}
         </span>
       </p>
       <WeightTrendChart

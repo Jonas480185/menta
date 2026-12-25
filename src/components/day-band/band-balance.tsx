@@ -23,10 +23,14 @@ export function BandBalance({
 
   return (
     <p data-slot="band-balance" className={cn("flex flex-wrap items-baseline gap-x-2.5 gap-y-1", className)}>
-      <span className={cn("numeric text-hero lg:text-hero-lg", over ? "text-over-strong" : "text-foreground")}>
+      <span
+        className={cn("numeric text-hero lg:text-hero-lg", over ? "text-over-strong" : "text-foreground")}
+      >
         {formatNumber(value)}
       </span>
-      <span className={cn("text-body font-medium", over ? "text-over-strong" : "text-muted-foreground")}>{caption}</span>
+      <span className={cn("text-body font-medium", over ? "text-over-strong" : "text-muted-foreground")}>
+        {caption}
+      </span>
     </p>
   );
 }

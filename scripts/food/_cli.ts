@@ -39,7 +39,9 @@ export function progressLogger(label: string, every = 5000) {
   return (c: ImportCounts) => {
     if (c.parsed < next) return;
     next = c.parsed + every;
-    console.log(`  … ${label}: ${c.parsed} parsed, ${c.inserted + c.updated} stored (${(c.ms / 1000).toFixed(0)} s)`);
+    console.log(
+      `  … ${label}: ${c.parsed} parsed, ${c.inserted + c.updated} stored (${(c.ms / 1000).toFixed(0)} s)`,
+    );
   };
 }
 

@@ -63,11 +63,7 @@ function pgError(err: unknown): {
 }
 
 /** Expects `fn` to fail with the given SQLSTATE and (optionally) constraint name. */
-async function expectDbError(
-  fn: () => Promise<unknown>,
-  code: string,
-  constraint?: string,
-) {
+async function expectDbError(fn: () => Promise<unknown>, code: string, constraint?: string) {
   let caught: unknown;
   try {
     await fn();
@@ -89,31 +85,15 @@ const UNIQUE = "23505";
 
 describe("CHECK constraints", () => {
   it("rejects negative and implausible food nutrients", async () => {
-    await expectDbError(
-      () => createTestFood(db, { kcal: -1 }),
-      CHECK,
-      "foods_nutrients_non_negative",
-    );
-    await expectDbError(
-      () => createTestFood(db, { fiberG: -0.5 }),
-      CHECK,
-      "foods_nutrients_non_negative",
-    );
-    await expectDbError(
-      () => createTestFood(db, { proteinG: 101 }),
-      CHECK,
-      "foods_nutrients_plausible",
-    );
+    await expectDbError(() => createTestFood(db, { kcal: -1 }), CHECK, "foods_nutrients_non_negative");
+    await expectDbError(() => createTestFood(db, { fiberG: -0.5 }), CHECK, "foods_nutrients_non_negative");
+    await expectDbError(() => createTestFood(db, { proteinG: 101 }), CHECK, "foods_nutrients_plausible");
     await expectDbError(
       () => createTestFood(db, { proteinG: 40, carbsG: 40, fatG: 30 }),
       CHECK,
       "foods_nutrients_plausible",
     );
-    await expectDbError(
-      () => createTestFood(db, { kcal: 1200 }),
-      CHECK,
-      "foods_nutrients_plausible",
-    );
+    await expectDbError(() => createTestFood(db, { kcal: 1200 }), CHECK, "foods_nutrients_plausible");
   });
 
   it("accepts edge cases that are physically valid", async () => {
@@ -156,11 +136,7 @@ describe("CHECK constraints", () => {
 
   it("requires owner for user/recipe foods and none for database foods", async () => {
     const ctx = await createTestUser(db);
-    await expectDbError(
-      () => createTestFood(db, { source: "user" }),
-      CHECK,
-      "foods_owner_matches_source",
-    );
+    await expectDbError(() => createTestFood(db, { source: "user" }), CHECK, "foods_owner_matches_source");
     await expectDbError(
       () => createTestFood(db, { source: "off", ownerUserId: ctx.userId }),
       CHECK,
@@ -171,20 +147,13 @@ describe("CHECK constraints", () => {
       CHECK,
       "foods_private_has_owner",
     );
-    await expectDbError(
-      () => createTestFood(db, { name: "   " }),
-      CHECK,
-      "foods_name_not_blank",
-    );
+    await expectDbError(() => createTestFood(db, { name: "   " }), CHECK, "foods_name_not_blank");
   });
 
   it("rejects non-positive serving sizes", async () => {
     const food = await createTestFood(db);
     await expectDbError(
-      () =>
-        db
-          .insert(foodServings)
-          .values({ foodId: food.id, label: "0 g", unit: "g", grams: 0 }),
+      () => db.insert(foodServings).values({ foodId: food.id, label: "0 g", unit: "g", grams: 0 }),
       CHECK,
       "food_servings_grams_positive",
     );
@@ -234,14 +203,8 @@ describe("CHECK constraints", () => {
 
   it("validates weight, water and body data ranges", async () => {
     const ctx = await createTestUser(db);
-    await expectDbError(
-      () => createTestWeightEntry(ctx, { date: "2026-01-01", weightKg: 19.9 }),
-      CHECK,
-    );
-    await expectDbError(
-      () => createTestWeightEntry(ctx, { date: "2026-01-02", weightKg: 401 }),
-      CHECK,
-    );
+    await expectDbError(() => createTestWeightEntry(ctx, { date: "2026-01-01", weightKg: 19.9 }), CHECK);
+    await expectDbError(() => createTestWeightEntry(ctx, { date: "2026-01-02", weightKg: 401 }), CHECK);
     await expectDbError(
       () => createTestWeightEntry(ctx, { date: "2026-01-03", bodyFatPct: 120 }),
       CHECK,
@@ -254,16 +217,9 @@ describe("CHECK constraints", () => {
       UNIQUE,
       "weight_entries_user_date_uq",
     );
+    await expectDbError(() => createTestWaterEntry(ctx, { date: "2026-01-01", amountMl: 0 }), CHECK);
     await expectDbError(
-      () => createTestWaterEntry(ctx, { date: "2026-01-01", amountMl: 0 }),
-      CHECK,
-    );
-    await expectDbError(
-      () =>
-        db
-          .update(userProfiles)
-          .set({ heightCm: 20 })
-          .where(eq(userProfiles.userId, ctx.userId)),
+      () => db.update(userProfiles).set({ heightCm: 20 }).where(eq(userProfiles.userId, ctx.userId)),
       CHECK,
       "user_profiles_height_range",
     );
@@ -283,14 +239,8 @@ describe("CHECK constraints", () => {
 
   it("validates goal profiles", async () => {
     const ctx = await createTestUser(db);
-    await expectDbError(
-      () => createTestGoalProfile(ctx, { calorieTarget: 0 }),
-      CHECK,
-    );
-    await expectDbError(
-      () => createTestGoalProfile(ctx, { proteinG: -1 }),
-      CHECK,
-    );
+    await expectDbError(() => createTestGoalProfile(ctx, { calorieTarget: 0 }), CHECK);
+    await expectDbError(() => createTestGoalProfile(ctx, { proteinG: -1 }), CHECK);
     await expectDbError(
       () => createTestGoalProfile(ctx, { proteinPct: 101 }),
       CHECK,
@@ -312,33 +262,19 @@ describe("CHECK constraints", () => {
   it("enforces one active default goal profile per user", async () => {
     const ctx = await createTestUser(db);
     const first = await createTestGoalProfile(ctx);
-    await expectDbError(
-      () => createTestGoalProfile(ctx),
-      UNIQUE,
-      "goal_profiles_one_default_per_user",
-    );
+    await expectDbError(() => createTestGoalProfile(ctx), UNIQUE, "goal_profiles_one_default_per_user");
     // Other profiles (training/rest/...) are unlimited.
     await createTestGoalProfile(ctx, { kind: "training", weekdays: [1, 3, 5] });
     await createTestGoalProfile(ctx, { kind: "rest", weekdays: [2, 4] });
     // Switching the default: demote the old one first, then promote, inside one transaction.
     const other = await createTestGoalProfile(ctx, { kind: "refeed" });
     await db.transaction(async (tx) => {
-      await tx
-        .update(goalProfiles)
-        .set({ isDefault: false })
-        .where(eq(goalProfiles.id, first.id));
-      await tx
-        .update(goalProfiles)
-        .set({ isDefault: true })
-        .where(eq(goalProfiles.id, other.id));
+      await tx.update(goalProfiles).set({ isDefault: false }).where(eq(goalProfiles.id, first.id));
+      await tx.update(goalProfiles).set({ isDefault: true }).where(eq(goalProfiles.id, other.id));
     });
     // Archived profiles can't remain default.
     await expectDbError(
-      () =>
-        db
-          .update(goalProfiles)
-          .set({ archivedAt: new Date() })
-          .where(eq(goalProfiles.id, other.id)),
+      () => db.update(goalProfiles).set({ archivedAt: new Date() }).where(eq(goalProfiles.id, other.id)),
       CHECK,
       "goal_profiles_default_not_archived",
     );
@@ -365,9 +301,7 @@ describe("delete behaviour", () => {
       date: "2026-04-01",
       food: ownFood,
     });
-    await db
-      .insert(favoriteFoods)
-      .values({ userId: ctx.userId, foodId: publicFood.id });
+    await db.insert(favoriteFoods).values({ userId: ctx.userId, foodId: publicFood.id });
     await db.insert(foodUsage).values({
       userId: ctx.userId,
       foodId: publicFood.id,
@@ -442,9 +376,7 @@ describe("delete behaviour", () => {
       food,
       quantity: 2,
     });
-    await db
-      .insert(favoriteFoods)
-      .values({ userId: ctx.userId, foodId: food.id });
+    await db.insert(favoriteFoods).values({ userId: ctx.userId, foodId: food.id });
     await db.insert(foodUsage).values({
       userId: ctx.userId,
       foodId: food.id,
@@ -464,15 +396,8 @@ describe("delete behaviour", () => {
       kcal: 228,
       proteinG: 18,
     });
-    expect(
-      await db
-        .select()
-        .from(favoriteFoods)
-        .where(eq(favoriteFoods.foodId, food.id)),
-    ).toHaveLength(0);
-    expect(
-      await db.select().from(foodUsage).where(eq(foodUsage.foodId, food.id)),
-    ).toHaveLength(0);
+    expect(await db.select().from(favoriteFoods).where(eq(favoriteFoods.foodId, food.id))).toHaveLength(0);
+    expect(await db.select().from(foodUsage).where(eq(foodUsage.foodId, food.id))).toHaveLength(0);
   });
 
   it("a food used as a recipe ingredient cannot be deleted (archive it instead)", async () => {
@@ -484,10 +409,7 @@ describe("delete behaviour", () => {
       FK,
       "recipe_ingredients_food_id_foods_id_fk",
     );
-    await db
-      .update(foods)
-      .set({ isArchived: true })
-      .where(eq(foods.id, food.id));
+    await db.update(foods).set({ isArchived: true }).where(eq(foods.id, food.id));
   });
 
   it("deferred FK: inside a transaction the recipe-ingredient check fires at COMMIT", async () => {
@@ -534,8 +456,7 @@ describe("delete behaviour", () => {
     });
     await db.delete(goalProfiles).where(eq(goalProfiles.id, profile.id));
     const day = await db.query.dailyNutrition.findFirst({
-      where: (d, { and, eq }) =>
-        and(eq(d.userId, ctx.userId), eq(d.date, "2026-04-05")),
+      where: (d, { and, eq }) => and(eq(d.userId, ctx.userId), eq(d.date, "2026-04-05")),
     });
     // Frozen targets survive the profile.
     expect(day).toMatchObject({ goalProfileId: null, targetCalories: 2400 });

@@ -49,8 +49,14 @@ describe("OFF offline readers", () => {
   it("reads cached API pages once per barcode", async () => {
     const cache = path.join(dir, "cache");
     await import("node:fs/promises").then((fs) => fs.mkdir(cache));
-    await writeFile(path.join(cache, "api-germany_x_any_ps50-p01.json"), JSON.stringify({ products: [product("1"), product("2")] }));
-    await writeFile(path.join(cache, "api-germany_x_breads_ps50-p01.json"), JSON.stringify({ products: [product("2"), product("3")] }));
+    await writeFile(
+      path.join(cache, "api-germany_x_any_ps50-p01.json"),
+      JSON.stringify({ products: [product("1"), product("2")] }),
+    );
+    await writeFile(
+      path.join(cache, "api-germany_x_breads_ps50-p01.json"),
+      JSON.stringify({ products: [product("2"), product("3")] }),
+    );
     const rows = await collect(readCachedOffPages(cache));
     expect(rows.map((r) => (r as { code: string }).code)).toEqual(["1", "2", "3"]);
     expect(await collect(readCachedOffPages(path.join(dir, "missing")))).toEqual([]);
@@ -86,9 +92,19 @@ describe("importFoods", () => {
 
   it("accepts pre-normalized foods", async () => {
     const food: NormalizedFood = {
-      source: "curated", sourceId: "pipeline-test", name: "Testbrot", brandName: null, barcode: null,
-      category: null, language: "de", countries: null, imageUrl: null, nutrientBasis: "g", densityGPerMl: null,
-      nutrients: { kcal: 250, proteinG: 8, carbsG: 48, fatG: 2 }, servings: [],
+      source: "curated",
+      sourceId: "pipeline-test",
+      name: "Testbrot",
+      brandName: null,
+      barcode: null,
+      category: null,
+      language: "de",
+      countries: null,
+      imageUrl: null,
+      nutrientBasis: "g",
+      densityGPerMl: null,
+      nutrients: { kcal: 250, proteinG: 8, carbsG: 48, fatG: 2 },
+      servings: [],
     };
     const c = await importFoods(db, [food], (f) => ({ ok: true, food: f }));
     expect(c.inserted).toBe(1);

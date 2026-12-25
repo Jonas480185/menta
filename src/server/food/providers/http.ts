@@ -42,7 +42,10 @@ export class TokenBucket {
     const t = this.now();
     const elapsed = t - this.last;
     if (elapsed > 0) {
-      this.tokens = Math.min(this.limit.capacity, this.tokens + (elapsed * this.limit.requests) / this.limit.perMs);
+      this.tokens = Math.min(
+        this.limit.capacity,
+        this.tokens + (elapsed * this.limit.requests) / this.limit.perMs,
+      );
       this.last = t;
     }
   }
@@ -124,7 +127,10 @@ export function redactUrl(url: string): string {
   return url.replace(/(api_key=)[^&]+/i, "$1***");
 }
 
-export async function fetchJson<T = unknown>(url: string, opts: FetchJsonOptions = {}): Promise<JsonResponse<T>> {
+export async function fetchJson<T = unknown>(
+  url: string,
+  opts: FetchJsonOptions = {},
+): Promise<JsonResponse<T>> {
   const doFetch = opts.fetch ?? fetch;
   const sleepFn = opts.sleep ?? sleep;
   const retries = opts.retries ?? 2;
@@ -172,7 +178,9 @@ export async function fetchJson<T = unknown>(url: string, opts: FetchJsonOptions
       } else {
         const isTimeout = timeout.aborted;
         lastError = new HttpError(
-          isTimeout ? `Timeout after ${timeoutMs} ms: ${safeUrl}` : `Network error for ${safeUrl}: ${String(err)}`,
+          isTimeout
+            ? `Timeout after ${timeoutMs} ms: ${safeUrl}`
+            : `Network error for ${safeUrl}: ${String(err)}`,
           null,
           safeUrl,
           true,

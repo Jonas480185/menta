@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { mapUsdaRecord, usdaPortionsToServings, usdaRecordFromApi, type UsdaFoodRecord } from "@/server/food/normalize/usda";
+import {
+  mapUsdaRecord,
+  usdaPortionsToServings,
+  usdaRecordFromApi,
+  type UsdaFoodRecord,
+} from "@/server/food/normalize/usda";
 import { validateNormalizedFood } from "@/domain/food/validation";
 import { UsdaProvider } from "./usda";
 import { TokenBucket } from "./http";
@@ -29,7 +34,14 @@ describe("USDA normalization", () => {
       barcode: null,
       brandName: null,
     });
-    expect(food.nutrients).toMatchObject({ kcal: 89, proteinG: 1.09, fatG: 0.33, carbsG: 22.84, fiberG: 2.6, sugarG: 12.23 });
+    expect(food.nutrients).toMatchObject({
+      kcal: 89,
+      proteinG: 1.09,
+      fatG: 0.33,
+      carbsG: 22.84,
+      fiberG: 2.6,
+      sugarG: 12.23,
+    });
     expect(food.nutrients.potassiumMg).toBe(358);
     expect(food.nutrients.micronutrients?.vitamin_c_mg).toBe(8.7);
     expect(food.nutrients.micronutrients?.vitamin_b6_mg).toBeCloseTo(0.367);
@@ -38,7 +50,9 @@ describe("USDA normalization", () => {
     expect(labels).toContain("1 Tasse (in Scheiben, 150 g)");
     expect(labels).toContain("1 Portion (126 g)");
     expect(labels).toContain("100 g");
-    expect(food.servings.filter((s) => s.isDefault)).toEqual([expect.objectContaining({ label: "1 Stück (mittel, 118 g)" })]);
+    expect(food.servings.filter((s) => s.isDefault)).toEqual([
+      expect.objectContaining({ label: "1 Stück (mittel, 118 g)" }),
+    ]);
     expect(validateNormalizedFood(food).quality).toBe("complete");
   });
 
@@ -52,20 +66,51 @@ describe("USDA normalization", () => {
 
   it("maps Branded details with GTIN, brand and household serving", () => {
     const food = mapFixture("usda-food-2560072-branded.json");
-    expect(food).toMatchObject({ barcode: "0009800820023", brandName: "Nutella", category: "Cookies & Biscuits" });
+    expect(food).toMatchObject({
+      barcode: "0009800820023",
+      brandName: "Nutella",
+      category: "Cookies & Biscuits",
+    });
     expect(food.name).toBe("Filled With Nutella Crispy Wafer");
     expect(food.nutrients).toMatchObject({ kcal: 500, sodiumMg: 227 });
     expect(food.servings.find((s) => s.isDefault)).toMatchObject({ label: "1 Riegel (22 g)", grams: 22 });
   });
 
   it("uses Atwater energy when 1008 is missing and kJ as last resort", () => {
-    const base: UsdaFoodRecord = { fdcId: 1, dataType: "foundation_food", description: "Test", category: null, nutrients: new Map(), portions: [] };
-    const atwater = mapUsdaRecord({ ...base, nutrients: new Map([[2048, 120], [2047, 125], [1003, 10], [1004, 5], [1005, 10]]) });
+    const base: UsdaFoodRecord = {
+      fdcId: 1,
+      dataType: "foundation_food",
+      description: "Test",
+      category: null,
+      nutrients: new Map(),
+      portions: [],
+    };
+    const atwater = mapUsdaRecord({
+      ...base,
+      nutrients: new Map([
+        [2048, 120],
+        [2047, 125],
+        [1003, 10],
+        [1004, 5],
+        [1005, 10],
+      ]),
+    });
     expect(atwater.ok && atwater.food.nutrients.kcal).toBe(120);
-    const kj = mapUsdaRecord({ ...base, nutrients: new Map([[1062, 418.4], [1003, 1]]) });
+    const kj = mapUsdaRecord({
+      ...base,
+      nutrients: new Map([
+        [1062, 418.4],
+        [1003, 1],
+      ]),
+    });
     expect(kj.ok && kj.food.nutrients.kcal).toBe(100);
-    expect(kj.ok && kj.food.qualityFlags).toEqual(expect.arrayContaining(["energy_from_kj", "missing_fat", "missing_carbs"]));
-    expect(mapUsdaRecord({ ...base, nutrients: new Map([[1162, 3]]) })).toEqual({ ok: false, reason: "no_nutrition_data" });
+    expect(kj.ok && kj.food.qualityFlags).toEqual(
+      expect.arrayContaining(["energy_from_kj", "missing_fat", "missing_carbs"]),
+    );
+    expect(mapUsdaRecord({ ...base, nutrients: new Map([[1162, 3]]) })).toEqual({
+      ok: false,
+      reason: "no_nutrition_data",
+    });
     expect(mapUsdaRecord({ ...base, description: " " })).toEqual({ ok: false, reason: "missing_name" });
   });
 
@@ -74,7 +119,13 @@ describe("USDA normalization", () => {
       [
         { amount: 1, unitName: "undetermined", modifier: "oz", description: null, gramWeight: 28.35 },
         { amount: 1, unitName: "undetermined", modifier: "large", description: null, gramWeight: 223 },
-        { amount: 1, unitName: "undetermined", modifier: "medium (2-3/4\" to 3\" dia)", description: null, gramWeight: 182 },
+        {
+          amount: 1,
+          unitName: "undetermined",
+          modifier: 'medium (2-3/4" to 3" dia)',
+          description: null,
+          gramWeight: 182,
+        },
         { amount: 2, unitName: "tablespoon", modifier: null, description: null, gramWeight: 30 },
         { amount: 1, unitName: "undetermined", modifier: "slice", description: null, gramWeight: 25 },
       ],
@@ -103,7 +154,9 @@ describe("UsdaProvider", () => {
   });
 
   it("searches Foundation + SR Legacy with the API key", async () => {
-    const { fetch, calls } = fixtureFetch({ "/foods/search": { body: loadFixture("usda-search-banana.json") } });
+    const { fetch, calls } = fixtureFetch({
+      "/foods/search": { body: loadFixture("usda-search-banana.json") },
+    });
     const provider = new UsdaProvider({ fetch, apiKey: "KEY123", enabled: true, limiter: unlimited() });
     const foods = await provider.searchFoods("banana raw", { limit: 5 });
     expect(foods.map((f) => f.sourceId)).toEqual(["173944", "1105073", "169394", "1105314", "2747660"]);
@@ -126,7 +179,9 @@ describe("UsdaProvider", () => {
   });
 
   it("finds branded foods by exact GTIN only", async () => {
-    const { fetch } = fixtureFetch({ "/foods/search": { body: loadFixture("usda-search-branded-nutella.json") } });
+    const { fetch } = fixtureFetch({
+      "/foods/search": { body: loadFixture("usda-search-branded-nutella.json") },
+    });
     const provider = new UsdaProvider({ fetch, enabled: true, limiter: unlimited() });
     expect((await provider.getFoodByBarcode("009800820023"))?.sourceId).toBe("2560072");
     expect(await provider.getFoodByBarcode("4000417025005")).toBeNull();

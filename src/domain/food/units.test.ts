@@ -98,7 +98,10 @@ describe("parseServing: counted units", () => {
       label: "1 Dose (330 ml)",
       grams: 330,
     });
-    expect(parseServing("1 cup (240 ml)", { basis: "ml" })).toMatchObject({ unit: "cup", label: "1 Tasse (240 ml)" });
+    expect(parseServing("1 cup (240 ml)", { basis: "ml" })).toMatchObject({
+      unit: "cup",
+      label: "1 Tasse (240 ml)",
+    });
   });
 
   it("handles unicode and ascii fractions", () => {
@@ -109,7 +112,11 @@ describe("parseServing: counted units", () => {
       grams: 125,
     });
     expect(parseServing("1½ Scheiben (60 g)")).toMatchObject({ amount: 1.5, label: "1½ Scheiben (60 g)" });
-    expect(parseServing("1/4 Tafel (25 g)")).toMatchObject({ amount: 0.25, unit: "piece", label: "¼ Tafel (25 g)" });
+    expect(parseServing("1/4 Tafel (25 g)")).toMatchObject({
+      amount: 0.25,
+      unit: "piece",
+      label: "¼ Tafel (25 g)",
+    });
   });
 
   it("uses default household volumes only for liquids or known density", () => {
@@ -171,7 +178,9 @@ describe("formatting", () => {
     expect(formatServingLabel({ amount: 1, unit: "piece", grams: 180, note: "mittel" })).toBe(
       "1 Stück (mittel, 180 g)",
     );
-    expect(formatServingLabel({ amount: 2, unit: "glass", grams: 400, basis: "ml" })).toBe("2 Gläser (400 ml)");
+    expect(formatServingLabel({ amount: 2, unit: "glass", grams: 400, basis: "ml" })).toBe(
+      "2 Gläser (400 ml)",
+    );
     expect(formatServingLabel({ amount: 1, unit: "tbsp" })).toBe("1 EL");
   });
 

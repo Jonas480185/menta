@@ -19,7 +19,13 @@ import { foodBrands, foods, foodServings } from "@/server/db/schema";
 import type { FoodDetails, NormalizedFood, NormalizedServing } from "@/server/food/types";
 import { normalizeFoodText } from "@/domain/food/normalize";
 import type { ValidationIssue } from "@/domain/food/validation";
-import { dedupePrepared, foodKey, foodRichness, prepareFood, type PreparedFood } from "@/server/food/normalize/prepare";
+import {
+  dedupePrepared,
+  foodKey,
+  foodRichness,
+  prepareFood,
+  type PreparedFood,
+} from "@/server/food/normalize/prepare";
 
 export { foodKey, foodRichness } from "@/server/food/normalize/prepare";
 
@@ -99,7 +105,12 @@ export async function upsertNormalizedFoodsDetailed(
   return report;
 }
 
-async function upsertBatch(db: DbOrTx, batch: readonly NormalizedFood[], opts: UpsertOptions, report: UpsertReport) {
+async function upsertBatch(
+  db: DbOrTx,
+  batch: readonly NormalizedFood[],
+  opts: UpsertOptions,
+  report: UpsertReport,
+) {
   const { stats, ids } = report;
   const trusted = opts.trusted ?? ((f: NormalizedFood) => f.source === "curated");
   stats.received += batch.length;
@@ -111,7 +122,8 @@ async function upsertBatch(db: DbOrTx, batch: readonly NormalizedFood[], opts: U
     if (!r.ok) {
       stats.invalid++;
       for (const e of r.errors) report.errorCounts[e.code] = (report.errorCounts[e.code] ?? 0) + 1;
-      if (report.rejected.length < 200) report.rejected.push({ key: foodKey(food), name: food.name, errors: r.errors });
+      if (report.rejected.length < 200)
+        report.rejected.push({ key: foodKey(food), name: food.name, errors: r.errors });
       continue;
     }
     prepared.push(r.value);
@@ -165,11 +177,29 @@ async function upsertBatch(db: DbOrTx, batch: readonly NormalizedFood[], opts: U
         const p = row.barcode ? byBarcode.get(row.barcode) : undefined;
         if (!p || !byKey.has(p.key)) continue;
         if (row.source === p.food.source && row.sourceId === p.food.sourceId) continue;
-        const { id, source, sourceId, barcode, dataQuality, language, brandName, imageUrl, servingCount, ...nutrients } = row;
+        const {
+          id,
+          source,
+          sourceId,
+          barcode,
+          dataQuality,
+          language,
+          brandName,
+          imageUrl,
+          servingCount,
+          ...nutrients
+        } = row;
         void source;
         void sourceId;
         void barcode;
-        const existingRichness = foodRichness({ quality: dataQuality, nutrients, servingCount, language, brandName, imageUrl });
+        const existingRichness = foodRichness({
+          quality: dataQuality,
+          nutrients,
+          servingCount,
+          language,
+          brandName,
+          imageUrl,
+        });
         stats.duplicates++;
         if (p.richness > existingRichness) {
           toArchive.add(id);
@@ -333,7 +363,9 @@ async function upsertBatch(db: DbOrTx, batch: readonly NormalizedFood[], opts: U
     // 5) servings
     await syncServings(
       tx,
-      winners.map((p) => ({ foodId: idByKey.get(p.key)!, servings: p.food.servings })).filter((x) => x.foodId),
+      winners
+        .map((p) => ({ foodId: idByKey.get(p.key)!, servings: p.food.servings }))
+        .filter((x) => x.foodId),
     );
   });
 
@@ -385,10 +417,21 @@ async function syncServings(tx: DbOrTx, entries: { foodId: string; servings: Nor
           e.isDefault !== isDefault ||
           e.sortOrder !== sortOrder
         ) {
-          updates.push({ id: e.id, set: { label: s.label, amount: s.amount, unit: s.unit, grams: s.grams, isDefault, sortOrder } });
+          updates.push({
+            id: e.id,
+            set: { label: s.label, amount: s.amount, unit: s.unit, grams: s.grams, isDefault, sortOrder },
+          });
         }
       } else {
-        inserts.push({ foodId, label: s.label, amount: s.amount, unit: s.unit, grams: s.grams, isDefault, sortOrder });
+        inserts.push({
+          foodId,
+          label: s.label,
+          amount: s.amount,
+          unit: s.unit,
+          grams: s.grams,
+          isDefault,
+          sortOrder,
+        });
       }
     });
     deletes.push(...pool.map((e) => e.id));
@@ -444,7 +487,14 @@ export function toFoodDetails(row: FoodRow, servings: readonly ServingRow[]): Fo
     dataQuality: row.dataQuality,
     servings: [...servings]
       .sort((a, b) => a.sortOrder - b.sortOrder || a.grams - b.grams)
-      .map((s) => ({ id: s.id, label: s.label, amount: s.amount, unit: s.unit, grams: s.grams, isDefault: s.isDefault })),
+      .map((s) => ({
+        id: s.id,
+        label: s.label,
+        amount: s.amount,
+        unit: s.unit,
+        grams: s.grams,
+        isDefault: s.isDefault,
+      })),
   };
 }
 

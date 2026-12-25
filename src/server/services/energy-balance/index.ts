@@ -14,7 +14,11 @@ import { z } from "@/lib/zod";
 import { inTransaction, type ServiceContext } from "@/server/context";
 import { activities } from "@/server/db/schema";
 import { calculateCaloriesForUser, type UserCalorieCalculation } from "@/server/services/calories";
-import { getDefaultGoalProfile, upsertDefaultGoalProfile, type GoalProfileRow } from "@/server/services/goals";
+import {
+  getDefaultGoalProfile,
+  upsertDefaultGoalProfile,
+  type GoalProfileRow,
+} from "@/server/services/goals";
 import { getDailyTotals, refreshTargetsFrom } from "@/server/services/nutrition";
 import { getProfile } from "@/server/services/profile";
 import { listWeights } from "@/server/services/weight";
@@ -133,7 +137,10 @@ export async function acceptSuggestedTarget(
     const { suggestion } = await getEnergyBalance(tx, { today });
     const profile = await getDefaultGoalProfile(tx);
     if (suggestion.status !== "available" || suggestion.targetKcal !== input.targetKcal || !profile) {
-      throw new AppError("CONFLICT", "Der Vorschlag hat sich inzwischen geändert. Bitte sieh ihn dir noch einmal an.");
+      throw new AppError(
+        "CONFLICT",
+        "Der Vorschlag hat sich inzwischen geändert. Bitte sieh ihn dir noch einmal an.",
+      );
     }
     await upsertDefaultGoalProfile(tx, withCalorieTarget(profile, suggestion.targetKcal));
     await refreshTargetsFrom(tx, today);
@@ -152,7 +159,10 @@ export async function restoreTarget(ctx: ServiceContext, input: AcceptedTarget):
   await inTransaction(ctx, async (tx) => {
     const profile = await getDefaultGoalProfile(tx);
     if (!profile || profile.calorieTarget !== input.targetKcal) {
-      throw new AppError("CONFLICT", "Dein Ziel wurde inzwischen geändert. Du findest es in den Einstellungen.");
+      throw new AppError(
+        "CONFLICT",
+        "Dein Ziel wurde inzwischen geändert. Du findest es in den Einstellungen.",
+      );
     }
     await upsertDefaultGoalProfile(tx, {
       ...withCalorieTarget(profile, input.previous.targetKcal),

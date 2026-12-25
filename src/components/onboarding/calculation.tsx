@@ -1,5 +1,10 @@
 import { ruledList } from "@/components/ui/tokens";
-import { getActivityLevel, getCalculator, type ActivityLevel, type CalorieCalculation } from "@/domain/calories";
+import {
+  getActivityLevel,
+  getCalculator,
+  type ActivityLevel,
+  type CalorieCalculation,
+} from "@/domain/calories";
 import { formatKcal, formatNumber, formatSignedKcal, NBSP } from "@/lib/format";
 
 /** The calorie target as a sum the person can follow line by line. */
@@ -36,11 +41,9 @@ export function Calculation({
       </dl>
       <p className="flex flex-wrap items-baseline justify-between gap-x-4 pt-4">
         <span className="text-headline">Berechnetes Tagesziel</span>
-        <span className="tabular text-stat">
+        <span className="text-stat tabular">
           {formatNumber(calc.target)}
-          <span className="text-body text-muted-foreground">
-            {NBSP}kcal
-          </span>
+          <span className="text-body text-muted-foreground">{NBSP}kcal</span>
         </span>
       </p>
       {calc.warnings.map((warning) => (
@@ -59,7 +62,7 @@ function Line({ term, detail, value }: { term: string; detail: string; value: st
         <span className="block text-body-sm font-medium">{term}</span>
         <span className="block text-caption text-muted-foreground">{detail}</span>
       </dt>
-      <dd className="tabular shrink-0 text-body font-semibold">{value}</dd>
+      <dd className="shrink-0 text-body font-semibold tabular">{value}</dd>
     </div>
   );
 }

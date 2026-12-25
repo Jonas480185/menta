@@ -12,10 +12,7 @@ export const extensionsStep: SeedStep = {
   name: "extensions",
   description: "verify required Postgres extensions (pg_trgm, unaccent)",
   async run({ db }) {
-    const rows = await queryRows<{ extname: string }>(
-      db,
-      sql`select extname from pg_extension`,
-    );
+    const rows = await queryRows<{ extname: string }>(db, sql`select extname from pg_extension`);
     const missing = REQUIRED.filter((e) => !rows.some((r) => r.extname === e));
     if (missing.length) {
       throw new Error(

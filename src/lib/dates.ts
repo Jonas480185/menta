@@ -25,7 +25,11 @@ export function isIsoDate(value: string): boolean {
  * is "8 Uhr", which Number() turns into NaN.
  */
 export function hourInTimezone(timezone: string, now: Date = new Date()): number {
-  const parts = new Intl.DateTimeFormat("de-DE", { timeZone: timezone, hour: "2-digit", hourCycle: "h23" }).formatToParts(now);
+  const parts = new Intl.DateTimeFormat("de-DE", {
+    timeZone: timezone,
+    hour: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(now);
   return Number(parts.find((p) => p.type === "hour")?.value);
 }
 

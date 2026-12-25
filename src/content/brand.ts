@@ -16,11 +16,9 @@ export const BRAND = {
   /** English tagline variant. */
   taglineEn: "Clarity on your plate.",
   /** One-sentence product description (German), e.g. for meta description and manifest. */
-  description:
-    "Kalorien, Makros und Gewichtstrend im Blick. Mit Milo als Coach an deiner Seite.",
+  description: "Kalorien, Makros und Gewichtstrend im Blick. Mit Milo als Coach an deiner Seite.",
   /** English description variant. */
-  descriptionEn:
-    "Calories, macros and weight trend at a glance. With Milo as your coach.",
+  descriptionEn: "Calories, macros and weight trend at a glance. With Milo as your coach.",
   /** BCP 47 locale of the primary UI language. */
   locale: "de-DE",
   /** Name of the mascot / coach character. */

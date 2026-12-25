@@ -39,8 +39,13 @@ async function seedDiary(ctx: Awaited<ReturnType<typeof createTestUser>>, days: 
   }
 }
 
-const datesOf = async (table: typeof mealEntries | typeof dailyNutrition | typeof weightEntries | typeof waterEntries, userId: string) =>
-  (await db.select({ d: table.date }).from(table).where(eq(table.userId, userId)).orderBy(asc(table.date))).map((r) => r.d);
+const datesOf = async (
+  table: typeof mealEntries | typeof dailyNutrition | typeof weightEntries | typeof waterEntries,
+  userId: string,
+) =>
+  (
+    await db.select({ d: table.date }).from(table).where(eq(table.userId, userId)).orderBy(asc(table.date))
+  ).map((r) => r.d);
 
 describe("keepDemoDataCurrent", () => {
   it("moves the whole diary so the latest logged day becomes today, keeping gaps", async () => {
@@ -62,7 +67,10 @@ describe("keepDemoDataCurrent", () => {
     await seedDiary(demo, ["2026-10-03", "2026-10-04"]);
     await seedDiary(other, ["2026-10-03"]);
 
-    const results = await Promise.all([keepDemoDataCurrent(demo, "2026-10-05"), keepDemoDataCurrent(demo, "2026-10-05")]);
+    const results = await Promise.all([
+      keepDemoDataCurrent(demo, "2026-10-05"),
+      keepDemoDataCurrent(demo, "2026-10-05"),
+    ]);
     expect(results.sort()).toEqual([0, 1]);
     expect(await keepDemoDataCurrent(demo, "2026-10-05")).toBe(0);
     expect(await datesOf(mealEntries, demo.userId)).toEqual(["2026-10-04", "2026-10-05"]);
@@ -84,14 +92,24 @@ describe("pruneExpiredSessions", () => {
     const demo = await createTestUser(db);
     const other = await createTestUser(db);
     const now = new Date("2026-10-08T12:00:00Z");
-    const row = (id: string, userId: string, expiresAt: string) => ({ id, userId, token: id, expiresAt: new Date(expiresAt) });
-    await db.insert(session).values([
-      row("old", demo.userId, "2026-10-07T00:00:00Z"),
-      row("live", demo.userId, "2026-11-01T00:00:00Z"),
-      row("foreign", other.userId, "2026-10-07T00:00:00Z"),
-    ]);
+    const row = (id: string, userId: string, expiresAt: string) => ({
+      id,
+      userId,
+      token: id,
+      expiresAt: new Date(expiresAt),
+    });
+    await db
+      .insert(session)
+      .values([
+        row("old", demo.userId, "2026-10-07T00:00:00Z"),
+        row("live", demo.userId, "2026-11-01T00:00:00Z"),
+        row("foreign", other.userId, "2026-10-07T00:00:00Z"),
+      ]);
 
     expect(await pruneExpiredSessions(demo, now)).toBe(1);
-    expect((await db.select({ id: session.id }).from(session)).map((s) => s.id).sort()).toEqual(["foreign", "live"]);
+    expect((await db.select({ id: session.id }).from(session)).map((s) => s.id).sort()).toEqual([
+      "foreign",
+      "live",
+    ]);
   });
 });

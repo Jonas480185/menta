@@ -39,7 +39,9 @@ describe("TargetSuggestionPanel", () => {
     expect(actions.accept).toHaveBeenCalledWith({ targetKcal: 2100 });
 
     // The page refreshes and no longer has a suggestion to offer.
-    view.rerender(<TargetSuggestionPanel suggestion={{ status: "none", reason: "difference_too_small" }} notes={[]} />);
+    view.rerender(
+      <TargetSuggestionPanel suggestion={{ status: "none", reason: "difference_too_small" }} notes={[]} />,
+    );
     await user.click(screen.getByRole("button", { name: "Rückgängig" }));
     expect(actions.undo).toHaveBeenCalledWith(accepted);
   });

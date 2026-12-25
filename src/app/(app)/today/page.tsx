@@ -44,21 +44,33 @@ export default async function TodayPage() {
     if (!meal) return null;
     return { meal, suggestions: await getSuggestions(ctx, { date: today, mealId: meal.id }, dayQuery) };
   });
-  const [day, yesterday, message, streak, water, activity, trend, weight, weekRows, weekActivity, user, fits] =
-    await Promise.all([
-      dayQuery,
-      getDaySummary(ctx, addDays(today, -1)),
-      getMascotMessage(ctx, { day: dayQuery, streak: streakQuery, trend: trendQuery }),
-      streakQuery,
-      getWaterSummary(ctx, today),
-      getActivitySummary(ctx, today),
-      trendQuery,
-      getCurrentWeight(ctx),
-      getDailyTotals(ctx, weekStart(today), today),
-      getCountedActivityByDate(ctx, weekStart(today), today),
-      getCurrentUser(),
-      suggestionQuery,
-    ]);
+  const [
+    day,
+    yesterday,
+    message,
+    streak,
+    water,
+    activity,
+    trend,
+    weight,
+    weekRows,
+    weekActivity,
+    user,
+    fits,
+  ] = await Promise.all([
+    dayQuery,
+    getDaySummary(ctx, addDays(today, -1)),
+    getMascotMessage(ctx, { day: dayQuery, streak: streakQuery, trend: trendQuery }),
+    streakQuery,
+    getWaterSummary(ctx, today),
+    getActivitySummary(ctx, today),
+    trendQuery,
+    getCurrentWeight(ctx),
+    getDailyTotals(ctx, weekStart(today), today),
+    getCountedActivityByDate(ctx, weekStart(today), today),
+    getCurrentUser(),
+    suggestionQuery,
+  ]);
   const targets = day.targets;
   const geometry = computeDayBand({
     meals: day.meals.map(({ meal, totals }) => ({ id: meal.id, label: meal.name, kcal: totals.kcal })),
@@ -168,10 +180,7 @@ export default async function TodayPage() {
               day.entryCount === 0 && yesterday.entryCount > 0 ? (
                 <CopyYesterdayButton from={addDays(today, -1)} to={today} />
               ) : (
-                <Link
-                  href={`/diary/${today}`}
-                  className={cn(textLink, "-my-3")}
-                >
+                <Link href={`/diary/${today}`} className={cn(textLink, "-my-3")}>
                   Tagebuch öffnen
                 </Link>
               )

@@ -36,7 +36,14 @@ describe("NumberInput", () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
     render(
-      <NumberInput aria-label="Gewicht" unit="kg" min={30} max={300} decimals={1} onValueChange={onValueChange} />,
+      <NumberInput
+        aria-label="Gewicht"
+        unit="kg"
+        min={30}
+        max={300}
+        decimals={1}
+        onValueChange={onValueChange}
+      />,
     );
     const input = screen.getByRole("textbox", { name: "Gewicht" });
     await user.type(input, "-5");

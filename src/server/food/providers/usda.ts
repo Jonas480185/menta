@@ -104,7 +104,11 @@ export class UsdaProvider implements FoodProvider {
     if (!this.enabled) return null;
     const code = normalizeBarcode(barcode, { requireValidChecksum: false });
     if (!code) return null;
-    const params = new URLSearchParams({ query: code.replace(/^0+/, ""), dataType: "Branded", pageSize: "10" });
+    const params = new URLSearchParams({
+      query: code.replace(/^0+/, ""),
+      dataType: "Branded",
+      pageSize: "10",
+    });
     const res = await this.request("/foods/search", params, signal);
     return this.mapFoods(res.data?.foods).find((f) => f.barcode === code) ?? null;
   }

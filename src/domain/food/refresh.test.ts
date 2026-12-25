@@ -12,6 +12,7 @@ describe("isFoodStale", () => {
   });
 
   it("never live-refreshes static or owned sources", () => {
-    for (const s of ["usda", "curated", "user", "recipe", "unknown"]) expect(isFoodStale(s, daysAgo(999), now)).toBe(false);
+    for (const s of ["usda", "curated", "user", "recipe", "unknown"])
+      expect(isFoodStale(s, daysAgo(999), now)).toBe(false);
   });
 });

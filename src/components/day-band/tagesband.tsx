@@ -81,7 +81,11 @@ export function Tagesband({
   const showMark = mark !== null && (status === "over" || mark < 0.995);
 
   return (
-    <div data-slot="tagesband" data-status={status} className={cn("@container/band flex flex-col", className)}>
+    <div
+      data-slot="tagesband"
+      data-status={status}
+      className={cn("@container/band flex flex-col", className)}
+    >
       <p className="sr-only">{summary ?? describeBand(geometry, !hrefFor)}</p>
 
       <div className="relative">
@@ -106,7 +110,10 @@ export function Tagesband({
             />
           )}
           {status === "empty" && (
-            <span aria-hidden className="absolute inset-0 flex items-center px-4 text-body-sm text-muted-foreground">
+            <span
+              aria-hidden
+              className="absolute inset-0 flex items-center px-4 text-body-sm text-muted-foreground"
+            >
               {emptyLabel}
             </span>
           )}
@@ -134,7 +141,10 @@ export function Tagesband({
             <span
               key={edge}
               aria-hidden
-              className={cn("pointer-events-none absolute h-1.5 w-0.5 -translate-x-1/2 bg-muted-foreground", edge)}
+              className={cn(
+                "pointer-events-none absolute h-1.5 w-0.5 -translate-x-1/2 bg-muted-foreground",
+                edge,
+              )}
               style={{ left: percent(activityStart) }}
             />
           ))}
@@ -209,13 +219,13 @@ function Segment({
         {names !== null && (
           <span data-slot="tagesband-name" className={cn(text, showFrom(names))}>
             <span className="block font-semibold">{segment.label}</span>
-            <span className="tabular block">{formatNumber(segment.kcal)}</span>
+            <span className="block tabular">{formatNumber(segment.kcal)}</span>
           </span>
         )}
         {names !== 0 && values !== null && (
           <span
             data-slot="tagesband-value"
-            className={cn("tabular text-center font-semibold", text, showFrom(values), hideFrom(names))}
+            className={cn("text-center font-semibold tabular", text, showFrom(values), hideFrom(names))}
           >
             {formatNumber(segment.kcal)}
           </span>
@@ -260,7 +270,11 @@ function BandLegend({
 }) {
   if (namesFrom === 0 || segments.length === 0) return null;
   return (
-    <ul aria-hidden data-slot="tagesband-legend" className={cn("mt-2.5 flex flex-wrap gap-x-4 gap-y-1", hideFrom(namesFrom))}>
+    <ul
+      aria-hidden
+      data-slot="tagesband-legend"
+      className={cn("mt-2.5 flex flex-wrap gap-x-4 gap-y-1", hideFrom(namesFrom))}
+    >
       {segments.map((segment, index) => {
         const text = (
           <>
@@ -268,7 +282,7 @@ function BandLegend({
               <SegmentFill within={segment.within} alt={index % 2 === 1} pending={segment.id === pendingId} />
             </span>
             <span className="min-w-0 wrap-anywhere text-muted-foreground">{segment.label}</span>
-            <span className="tabular font-semibold text-foreground">{formatNumber(segment.kcal)}</span>
+            <span className="font-semibold text-foreground tabular">{formatNumber(segment.kcal)}</span>
           </>
         );
         const row = "flex items-center gap-1.5 text-caption";
@@ -276,7 +290,11 @@ function BandLegend({
           <li key={segment.id} data-segment={segment.id} className="flex min-w-0 items-center">
             {hrefFor ? (
               // 44 px to touch, one line of text to the layout.
-              <Link href={hrefFor(segment.id)} tabIndex={-1} className={cn(row, "focus-ring -my-3 min-h-11 min-w-11 rounded-sm hover:underline")}>
+              <Link
+                href={hrefFor(segment.id)}
+                tabIndex={-1}
+                className={cn(row, "-my-3 min-h-11 min-w-11 rounded-sm focus-ring hover:underline")}
+              >
                 {text}
               </Link>
             ) : (
@@ -290,7 +308,15 @@ function BandLegend({
 }
 
 /** Numbers under the band. When over, the target label sits at the mark itself. */
-function BandAxis({ geometry, showEaten, eatenLabel }: { geometry: DayBandGeometry; showEaten: boolean; eatenLabel: string }) {
+function BandAxis({
+  geometry,
+  showEaten,
+  eatenLabel,
+}: {
+  geometry: DayBandGeometry;
+  showEaten: boolean;
+  eatenLabel: string;
+}) {
   const { mark, activityStart, budgetKcal, eatenKcal, status } = geometry;
   // Without a target the big number already says what was eaten.
   if (mark === null) return null;
@@ -308,7 +334,7 @@ function BandAxis({ geometry, showEaten, eatenLabel }: { geometry: DayBandGeomet
     return (
       <p
         aria-hidden
-        className="tabular mt-2.5 flex min-w-24 flex-wrap justify-between gap-x-3 text-caption"
+        className="mt-2.5 flex min-w-24 flex-wrap justify-between gap-x-3 text-caption tabular"
         style={{ width: percent(mark) }}
       >
         <span className="whitespace-nowrap text-muted-foreground">{eaten}</span>
@@ -317,7 +343,7 @@ function BandAxis({ geometry, showEaten, eatenLabel }: { geometry: DayBandGeomet
     );
   }
   return (
-    <p aria-hidden className="tabular mt-2.5 flex justify-between gap-3 text-caption text-muted-foreground">
+    <p aria-hidden className="mt-2.5 flex justify-between gap-3 text-caption text-muted-foreground tabular">
       <span>{eaten}</span>
       <span className="text-right">{target}</span>
     </p>

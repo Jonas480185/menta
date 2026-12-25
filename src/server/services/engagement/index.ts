@@ -37,7 +37,10 @@ async function gatherFacts(ctx: ServiceContext) {
   const streak = await getStreak(ctx);
   const [[entries], [custom], [recipeCount], [weights], protein, water] = await Promise.all([
     ctx.db.select({ n: count() }).from(mealEntries).where(eq(mealEntries.userId, uid)),
-    ctx.db.select({ n: count() }).from(foods).where(and(eq(foods.ownerUserId, uid), eq(foods.source, "user"))),
+    ctx.db
+      .select({ n: count() })
+      .from(foods)
+      .where(and(eq(foods.ownerUserId, uid), eq(foods.source, "user"))),
     ctx.db.select({ n: count() }).from(recipes).where(eq(recipes.userId, uid)),
     ctx.db.select({ n: count() }).from(weightEntries).where(eq(weightEntries.userId, uid)),
     queryRows<{ n: number }>(
@@ -114,7 +117,10 @@ export interface MascotPreloaded {
 }
 
 /** Milo's message for the dashboard, based on today's data. */
-export async function getMascotMessage(ctx: ServiceContext, loaded: MascotPreloaded = {}): Promise<MascotMessage> {
+export async function getMascotMessage(
+  ctx: ServiceContext,
+  loaded: MascotPreloaded = {},
+): Promise<MascotMessage> {
   const today = todayInTimezone(ctx.timezone);
   const hour = hourInTimezone(ctx.timezone);
   const [day, streak, [profile], [water], trend, dismissed, newest, [anyEntry]] = await Promise.all([
@@ -129,23 +135,44 @@ export async function getMascotMessage(ctx: ServiceContext, loaded: MascotPreloa
     ctx.db
       .select({ key: mascotInteractions.messageKey })
       .from(mascotInteractions)
-      .where(and(eq(mascotInteractions.userId, ctx.userId), eq(mascotInteractions.date, today), eq(mascotInteractions.action, "dismissed"))),
+      .where(
+        and(
+          eq(mascotInteractions.userId, ctx.userId),
+          eq(mascotInteractions.date, today),
+          eq(mascotInteractions.action, "dismissed"),
+        ),
+      ),
     ctx.db
       .select()
       .from(userAchievements)
-      .where(and(eq(userAchievements.userId, ctx.userId), gte(userAchievements.unlockedAt, new Date(Date.now() - 12 * 3600_000)))),
-    ctx.db.select({ id: mealEntries.id }).from(mealEntries).where(eq(mealEntries.userId, ctx.userId)).limit(1),
+      .where(
+        and(
+          eq(userAchievements.userId, ctx.userId),
+          gte(userAchievements.unlockedAt, new Date(Date.now() - 12 * 3600_000)),
+        ),
+      ),
+    ctx.db
+      .select({ id: mealEntries.id })
+      .from(mealEntries)
+      .where(eq(mealEntries.userId, ctx.userId))
+      .limit(1),
   ]);
   const lastWeight = trend?.points.filter((p) => p.weightKg != null).at(-1)?.date ?? null;
   const daysSinceWeight = lastWeight
     ? Math.round((Date.parse(today) - Date.parse(lastWeight)) / 86_400_000)
-    : trend && trend.points.some((p) => p.weightKg != null) ? null : 8;
-  const achievement = newest[0] ? ACHIEVEMENTS.find((a) => a.key === newest[0].achievementKey)?.title ?? null : null;
+    : trend && trend.points.some((p) => p.weightKg != null)
+      ? null
+      : 8;
+  const achievement = newest[0]
+    ? (ACHIEVEMENTS.find((a) => a.key === newest[0].achievementKey)?.title ?? null)
+    : null;
   return selectMascotMessage({
     hour,
     isNewUser: !anyEntry,
     entryCount: day.entryCount,
-    emptyMeals: day.meals.filter((m) => m.entries.length === 0 && !m.meal.isArchived).map((m) => ({ id: m.meal.id, name: m.meal.name })),
+    emptyMeals: day.meals
+      .filter((m) => m.entries.length === 0 && !m.meal.isArchived)
+      .map((m) => ({ id: m.meal.id, name: m.meal.name })),
     consumedKcal: day.consumed.kcal,
     targetKcal: day.targets?.calories ?? null,
     proteinG: day.consumed.proteinG,

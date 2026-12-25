@@ -33,7 +33,9 @@ export function ChoiceList<T extends string>({
               {option.title}
             </span>
             {option.description && (
-              <span className="block text-body-sm text-pretty text-muted-foreground">{option.description}</span>
+              <span className="block text-body-sm text-pretty text-muted-foreground">
+                {option.description}
+              </span>
             )}
           </span>
           <input
@@ -54,7 +56,15 @@ export function ChoiceList<T extends string>({
   );
 }
 
-export function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+export function Field({
+  label,
+  hint,
+  children,
+}: {
+  label: string;
+  hint?: string;
+  children: React.ReactNode;
+}) {
   return (
     <label className="block">
       <span className="mb-1.5 block text-body-sm font-medium">{label}</span>

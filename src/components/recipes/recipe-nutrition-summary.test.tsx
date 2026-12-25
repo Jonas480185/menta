@@ -15,14 +15,17 @@ const text = (node: Element) => node.textContent?.replace(/\s+/g, " ");
 
 describe("RecipeNutritionSummary", () => {
   const today = {
-    day: { meals: [{ id: "a", label: "Frühstück", kcal: 600 }], targetKcal: 2200, activityKcal: 0, isToday: true },
+    day: {
+      meals: [{ id: "a", label: "Frühstück", kcal: 600 }],
+      targetKcal: 2200,
+      activityKcal: 0,
+      isToday: true,
+    },
     targets: { proteinG: 140, carbsG: 250, fatG: 70 },
   };
 
   it("shows the day after one portion, in the same terms as a food", () => {
-    const { container, getByRole } = render(
-      <RecipeNutritionSummary nutrition={nutrition} today={today} />,
-    );
+    const { container, getByRole } = render(<RecipeNutritionSummary nutrition={nutrition} today={today} />);
     expect(text(container)).toContain("440kcal pro Portion");
     expect(getByRole("region", { name: "Tag nach dem Loggen" })).toHaveTextContent("Heute danach");
     expect(text(container)).toContain("/ 140");

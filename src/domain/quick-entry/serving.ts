@@ -179,11 +179,7 @@ export function chooseServing(item: Amount, food: ServingFood, last?: LastPortio
   return { ...choice, assumptions: [...choice.assumptions, "Zahl auf 10.000 gekürzt"] };
 }
 
-function portionFor(
-  item: Amount,
-  food: ServingFood,
-  last?: LastPortion | null,
-): ServingChoice {
+function portionFor(item: Amount, food: ServingFood, last?: LastPortion | null): ServingChoice {
   const notes: string[] = [];
   if (item.range) {
     notes.push(`Mittelwert aus ${number.format(item.range.min)} bis ${number.format(item.range.max)}`);
@@ -226,7 +222,8 @@ function portionFor(
   const counted = countableServing(food, item.size);
   if (item.quantity !== null) {
     const smallPiece = counted?.unit === "piece" && counted.grams < SMALL_PIECE_GRAMS;
-    if (smallPiece && item.quantity <= MAX_SMALL_PIECES) return byServing(food, counted, item.quantity, notes);
+    if (smallPiece && item.quantity <= MAX_SMALL_PIECES)
+      return byServing(food, counted, item.quantity, notes);
     // "200 Quark" means grams, nobody eats 200 pieces.
     if (item.quantity >= 20) {
       notes.push(`Als ${number.format(item.quantity)} ${basis} gelesen`);

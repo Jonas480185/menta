@@ -49,6 +49,10 @@ describe("IntakeChart", () => {
     const user = userEvent.setup();
     render(<IntakeChart buckets={buckets} size="day" />);
     await user.click(screen.getByRole("radio", { name: "Protein" }));
-    expect(columns()[0]!.getAttribute("aria-label")?.replace(/\u00A0/g, " ")).toBe("So., 15. März: 120 g, Ziel 140 g");
+    expect(
+      columns()[0]!
+        .getAttribute("aria-label")
+        ?.replace(/\u00A0/g, " "),
+    ).toBe("So., 15. März: 120 g, Ziel 140 g");
   });
 });

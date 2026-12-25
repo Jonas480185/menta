@@ -18,7 +18,15 @@ const OVER_FILL = { protein: "bg-protein-deep", carbs: "bg-carbs-deep", fat: "bg
  * Protein, carbs and fat as three quiet meters under the band, in the band's grammar: past the
  * target the track spans the value, a tick marks the target and the rest is a deeper step.
  */
-export function MacroMeters({ values, targets, className }: { values: MacroValues; targets: MacroValues; className?: string }) {
+export function MacroMeters({
+  values,
+  targets,
+  className,
+}: {
+  values: MacroValues;
+  targets: MacroValues;
+  className?: string;
+}) {
   return (
     <ul className={cn("grid grid-cols-3 gap-4", className)}>
       {MACROS.map(({ key, tone }) => {
@@ -32,7 +40,7 @@ export function MacroMeters({ values, targets, className }: { values: MacroValue
         return (
           <li key={key} className="min-w-0">
             <p className="text-caption text-muted-foreground">{label}</p>
-            <p className="tabular mt-0.5 text-body-sm text-muted-foreground">
+            <p className="mt-0.5 text-body-sm text-muted-foreground tabular">
               <span className="text-body font-semibold text-foreground">{formatNumber(value)}</span>
               {" / "}
               {formatNumber(target)}
@@ -49,11 +57,18 @@ export function MacroMeters({ values, targets, className }: { values: MacroValue
             >
               <div className="absolute inset-0 overflow-hidden rounded-full bg-band-free">
                 <div
-                  className={cn("h-full transition-[width] duration-300", over ? null : "rounded-full", toneFill[tone])}
+                  className={cn(
+                    "h-full transition-[width] duration-300",
+                    over ? null : "rounded-full",
+                    toneFill[tone],
+                  )}
                   style={{ width: `${(over ? targetAt : progress.fill) * 100}%` }}
                 />
                 {over > 0 && (
-                  <div className={cn("absolute inset-y-0 right-0", OVER_FILL[tone])} style={{ left: `${targetAt * 100}%` }} />
+                  <div
+                    className={cn("absolute inset-y-0 right-0", OVER_FILL[tone])}
+                    style={{ left: `${targetAt * 100}%` }}
+                  />
                 )}
               </div>
               {over > 0 && (
@@ -65,7 +80,7 @@ export function MacroMeters({ values, targets, className }: { values: MacroValue
               )}
             </div>
             {over > 0 && (
-              <p aria-hidden className="tabular mt-1.5 text-right text-caption text-muted-foreground">
+              <p aria-hidden className="mt-1.5 text-right text-caption text-muted-foreground tabular">
                 +{formatNumber(over)}
                 {NBSP}g
               </p>

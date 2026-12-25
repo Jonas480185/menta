@@ -105,11 +105,18 @@ export async function getCountedActivityByDate(
   to: IsoDate,
 ): Promise<Record<IsoDate, number>> {
   const rows = await ctx.db
-    .select({ date: activities.date, kcal: sql<number>`coalesce(sum(${activities.caloriesBurned}), 0)::float8`.mapWith(Number) })
+    .select({
+      date: activities.date,
+      kcal: sql<number>`coalesce(sum(${activities.caloriesBurned}), 0)::float8`.mapWith(Number),
+    })
     .from(activities)
     .innerJoin(userProfiles, eq(userProfiles.userId, activities.userId))
     .where(
-      and(eq(activities.userId, ctx.userId), eq(userProfiles.addActivityCalories, true), between(activities.date, from, to)),
+      and(
+        eq(activities.userId, ctx.userId),
+        eq(userProfiles.addActivityCalories, true),
+        between(activities.date, from, to),
+      ),
     )
     .groupBy(activities.date);
   return Object.fromEntries(rows.map((r) => [r.date, r.kcal]));

@@ -23,7 +23,11 @@ export async function getCurrentWeight(ctx: ServiceContext): Promise<CurrentWeig
   const mine = and(eq(weightEntries.userId, ctx.userId), lte(weightEntries.date, today));
 
   const [latest] = await ctx.db
-    .select({ weightKg: weightEntries.weightKg, date: weightEntries.date, bodyFatPct: weightEntries.bodyFatPct })
+    .select({
+      weightKg: weightEntries.weightKg,
+      date: weightEntries.date,
+      bodyFatPct: weightEntries.bodyFatPct,
+    })
     .from(weightEntries)
     .where(mine)
     .orderBy(desc(weightEntries.date))

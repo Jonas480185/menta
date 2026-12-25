@@ -86,8 +86,8 @@ export function DeleteAccount() {
             </h2>
             <p id="delete-account-desc" className="mt-2 text-body-sm text-muted-foreground">
               Dein Profil, deine Ziele, alle Tagebucheinträge, eigenen Lebensmittel, Rezepte sowie Gewichts-,
-              Aktivitäts- und Wasserdaten werden sofort und unwiderruflich gelöscht. Tipp: Lade vorher deine Daten
-              herunter.
+              Aktivitäts- und Wasserdaten werden sofort und unwiderruflich gelöscht. Tipp: Lade vorher deine
+              Daten herunter.
             </p>
           </div>
 

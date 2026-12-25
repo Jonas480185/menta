@@ -16,7 +16,8 @@ export interface AddActivityCaloriesToggleProps {
 export function AddActivityCaloriesToggle({ enabled, className }: AddActivityCaloriesToggleProps) {
   const id = useId();
   const { execute, isPending } = useAction(setAddActivityCaloriesAction, {
-    successMessage: ({ enabled: next }) => (next ? "Aktivitätskalorien werden addiert." : "Aktivitätskalorien werden nicht mehr addiert."),
+    successMessage: ({ enabled: next }) =>
+      next ? "Aktivitätskalorien werden addiert." : "Aktivitätskalorien werden nicht mehr addiert.",
   });
 
   return (
@@ -33,8 +34,8 @@ export function AddActivityCaloriesToggle({ enabled, className }: AddActivityCal
         />
       </div>
       <p className="mt-1 max-w-lg text-body-sm text-muted-foreground">
-        Eingetragene Aktivitäten erhöhen dann dein Tagesziel. Schritte zählen nicht, sie stecken schon in deinem
-        Aktivitätslevel.
+        Eingetragene Aktivitäten erhöhen dann dein Tagesziel. Schritte zählen nicht, sie stecken schon in
+        deinem Aktivitätslevel.
       </p>
     </div>
   );

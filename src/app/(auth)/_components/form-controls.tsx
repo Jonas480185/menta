@@ -11,7 +11,7 @@ export { buttonClass };
 
 const inputClass = cn(
   "h-12 w-full rounded-control border border-input bg-card px-3.5 text-body text-foreground",
-  "placeholder:text-muted-foreground outline-none transition-[border-color,box-shadow] duration-150",
+  "transition-[border-color,box-shadow] duration-150 outline-none placeholder:text-muted-foreground",
   "focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/25",
   "aria-[invalid=true]:border-destructive aria-[invalid=true]:focus-visible:ring-destructive/25",
   "disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none",

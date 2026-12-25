@@ -10,14 +10,7 @@
 import type { MiloFace } from "./reactions";
 
 export type MiloMood =
-  | "neutral"
-  | "happy"
-  | "celebrating"
-  | "thinking"
-  | "sleepy"
-  | "encouraging"
-  | "streak"
-  | "goal_reached";
+  "neutral" | "happy" | "celebrating" | "thinking" | "sleepy" | "encouraging" | "streak" | "goal_reached";
 
 export interface MiloProps {
   mood?: MiloMood;
@@ -70,9 +63,27 @@ export function MiloBody() {
 export function MiloSprout() {
   return (
     <g>
-      <path d="M40 2q-1-7 3-12" fill="none" stroke="var(--color-primary-strong, #167957)" strokeWidth="3" strokeLinecap="round" />
-      <path d="M43-10q10-6 17 1q-9 7-17-1z" fill="var(--color-primary, #1FC98E)" stroke="var(--color-primary-strong, #167957)" strokeWidth="2" strokeLinejoin="round" />
-      <path d="M33-6q-7-6-13-1q7 6 13 1z" fill="var(--color-primary, #1FC98E)" stroke="var(--color-primary-strong, #167957)" strokeWidth="2" strokeLinejoin="round" />
+      <path
+        d="M40 2q-1-7 3-12"
+        fill="none"
+        stroke="var(--color-primary-strong, #167957)"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+      <path
+        d="M43-10q10-6 17 1q-9 7-17-1z"
+        fill="var(--color-primary, #1FC98E)"
+        stroke="var(--color-primary-strong, #167957)"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M33-6q-7-6-13-1q7 6 13 1z"
+        fill="var(--color-primary, #1FC98E)"
+        stroke="var(--color-primary-strong, #167957)"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
     </g>
   );
 }
@@ -159,7 +170,9 @@ export function MiloEyes({ mood, face = "mood" }: { mood: MiloMood; face?: MiloF
 }
 
 export function MiloMouth({ mood, face = "mood" }: { mood: MiloMood; face?: MiloFace }) {
-  const smile = <path d="M45 60q8 7 16 0" fill="none" stroke={MILO_INK} strokeWidth="4" strokeLinecap="round" />;
+  const smile = (
+    <path d="M45 60q8 7 16 0" fill="none" stroke={MILO_INK} strokeWidth="4" strokeLinecap="round" />
+  );
   const grin = (
     <g>
       <path d="M43 59q10 13 20 0z" fill={MILO_INK} />
@@ -173,7 +186,15 @@ export function MiloMouth({ mood, face = "mood" }: { mood: MiloMood; face?: Milo
     case "love":
       return grin;
     case "dizzy":
-      return <path d="M44 62q3-3 6 0t6 0t6 0" fill="none" stroke={MILO_INK} strokeWidth="3.5" strokeLinecap="round" />;
+      return (
+        <path
+          d="M44 62q3-3 6 0t6 0t6 0"
+          fill="none"
+          stroke={MILO_INK}
+          strokeWidth="3.5"
+          strokeLinecap="round"
+        />
+      );
     case "wink":
       return (
         <g>
@@ -188,13 +209,18 @@ export function MiloMouth({ mood, face = "mood" }: { mood: MiloMood; face?: Milo
   }
   if (mood === "celebrating" || mood === "goal_reached") return grin;
   if (mood === "happy" || mood === "encouraging" || mood === "streak") return smile;
-  if (mood === "thinking") return <path d="M47 62h11" stroke={MILO_INK} strokeWidth="4" strokeLinecap="round" />;
+  if (mood === "thinking")
+    return <path d="M47 62h11" stroke={MILO_INK} strokeWidth="4" strokeLinecap="round" />;
   if (mood === "sleepy") return <circle cx="53" cy="62" r="3" fill={MILO_INK} />;
   return <path d="M48 60q5 4 10 0" fill="none" stroke={MILO_INK} strokeWidth="3.5" strokeLinecap="round" />;
 }
 
 export function MiloCheeks({ mood, face = "mood" }: { mood: MiloMood; face?: MiloFace }) {
-  const show = face === "love" || face === "squint" || face === "wink" || (face === "mood" && (JOYFUL.includes(mood) || mood === "encouraging"));
+  const show =
+    face === "love" ||
+    face === "squint" ||
+    face === "wink" ||
+    (face === "mood" && (JOYFUL.includes(mood) || mood === "encouraging"));
   if (!show) return null;
   return (
     <g fill="#FF94B0" opacity="0.9">
@@ -225,7 +251,14 @@ export function MiloAccent({ mood }: { mood: MiloMood }) {
       return (
         <g className="milo-spark">
           <circle cx="88" cy="86" r="12" fill="var(--color-success, #16A34A)" />
-          <path d="M82 86l4 4 8-8" fill="none" stroke={SHINE} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path
+            d="M82 86l4 4 8-8"
+            fill="none"
+            stroke={SHINE}
+            strokeWidth="3.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </g>
       );
     case "thinking":
@@ -242,7 +275,14 @@ export function MiloAccent({ mood }: { mood: MiloMood }) {
         </text>
       );
     case "encouraging":
-      return <path d="M90 76l6-6m-2 12h8" stroke="var(--color-primary-strong, #167957)" strokeWidth="3.5" strokeLinecap="round" />;
+      return (
+        <path
+          d="M90 76l6-6m-2 12h8"
+          stroke="var(--color-primary-strong, #167957)"
+          strokeWidth="3.5"
+          strokeLinecap="round"
+        />
+      );
     default:
       return null;
   }
@@ -267,7 +307,10 @@ export function Milo({ mood = "neutral", size = 96, animated = true, className, 
         {small ? (
           <>
             <path d={BODY} fill="var(--color-primary, #1FC98E)" />
-            <path fill={MILO_INK} d="M37.5 42.7a7.3 7.3 0 0 1 14.6 0v4.2a7.3 7.3 0 0 1-14.6 0zM62.5 42.7a7.3 7.3 0 0 1 14.6 0v4.2a7.3 7.3 0 0 1-14.6 0z" />
+            <path
+              fill={MILO_INK}
+              d="M37.5 42.7a7.3 7.3 0 0 1 14.6 0v4.2a7.3 7.3 0 0 1-14.6 0zM62.5 42.7a7.3 7.3 0 0 1 14.6 0v4.2a7.3 7.3 0 0 1-14.6 0z"
+            />
           </>
         ) : (
           <>

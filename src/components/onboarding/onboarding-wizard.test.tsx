@@ -18,7 +18,8 @@ const heading = () => screen.getByRole("heading", { level: 1 }).textContent;
 
 const type = (name: string, value: string) =>
   fireEvent.change(screen.getByRole("textbox", { name }), { target: { value } });
-const birthday = (value: string) => fireEvent.change(screen.getByLabelText(/^Geburtsdatum/), { target: { value } });
+const birthday = (value: string) =>
+  fireEvent.change(screen.getByLabelText(/^Geburtsdatum/), { target: { value } });
 
 const ADULT = { birthDate: "1990-05-01", height: "175", weight: "80" };
 
@@ -41,7 +42,12 @@ describe("OnboardingWizard", () => {
   it("shows how the calorie target is calculated", () => {
     render(<OnboardingWizard today="2026-03-18" userKey="u1" />);
     walkTo("Dein Kalorienziel");
-    for (const term of ["Grundumsatz", "Geschätzter Erhaltungsbedarf", "Gewähltes Defizit", "Berechnetes Tagesziel"]) {
+    for (const term of [
+      "Grundumsatz",
+      "Geschätzter Erhaltungsbedarf",
+      "Gewähltes Defizit",
+      "Berechnetes Tagesziel",
+    ]) {
       expect(screen.getByText(term)).toBeInTheDocument();
     }
   });
@@ -50,14 +56,18 @@ describe("OnboardingWizard", () => {
     render(<OnboardingWizard today="2026-03-18" userKey="u1" />);
     walkTo("Dein Kalorienziel");
     expect(screen.queryByText(/ohne ärztliche Begleitung/)).not.toBeInTheDocument();
-    fireEvent.change(screen.getByRole("textbox", { name: "Eigenes Kalorienziel" }), { target: { value: "1000" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "Eigenes Kalorienziel" }), {
+      target: { value: "1000" },
+    });
     expect(screen.getByText(/empfehlen wir kein Ziel ohne ärztliche Begleitung/)).toBeInTheDocument();
   });
 
   it("ends with an empty band that carries the chosen target", () => {
     const { container } = render(<OnboardingWizard today="2026-03-18" userKey="u1" />);
     walkTo("Dein Kalorienziel");
-    fireEvent.change(screen.getByRole("textbox", { name: "Eigenes Kalorienziel" }), { target: { value: "2100" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "Eigenes Kalorienziel" }), {
+      target: { value: "2100" },
+    });
     walkTo("Dein Tag ist bereit");
     expect(container.querySelector("[data-slot=tagesband]")).toHaveAttribute("data-status", "empty");
     expect(container.querySelector("[data-slot=band-balance]")?.textContent).toContain("2.100");

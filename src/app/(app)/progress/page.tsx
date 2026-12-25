@@ -95,7 +95,10 @@ export default async function ProgressPage({ searchParams }: PageProps<"/progres
                   description="Höchstens 10 % darüber oder darunter"
                   trailing={<Count of={summary.nearDays} total={summary.targetDays} />}
                 />
-                <ListItem title="Protein-Ziel erreicht" trailing={<Count of={summary.proteinHitDays} total={summary.targetDays} />} />
+                <ListItem
+                  title="Protein-Ziel erreicht"
+                  trailing={<Count of={summary.proteinHitDays} total={summary.targetDays} />}
+                />
               </>
             )}
             <ListItem title="Tage mit Einträgen" trailing={<Count of={summary.days} total={rangeDays} />} />
@@ -118,7 +121,8 @@ export default async function ProgressPage({ searchParams }: PageProps<"/progres
 function Count({ of, total }: { of: number; total: number }) {
   return (
     <span className="text-body-sm text-muted-foreground">
-      <span className="text-body font-semibold text-foreground">{formatNumber(of)}</span> von {formatNumber(total)}
+      <span className="text-body font-semibold text-foreground">{formatNumber(of)}</span> von{" "}
+      {formatNumber(total)}
     </span>
   );
 }
@@ -159,7 +163,9 @@ function Eating({
         {summary.days > 0 && (
           <div>
             <p className="flex flex-wrap items-baseline gap-x-2.5">
-              <span className="numeric text-hero text-foreground lg:text-hero-lg">{formatNumber(average)}</span>
+              <span className="numeric text-hero text-foreground lg:text-hero-lg">
+                {formatNumber(average)}
+              </span>
               <span className="text-body font-medium text-muted-foreground">kcal am Tag</span>
             </p>
             <p className="mt-1 text-body text-muted-foreground">{comparison}</p>
@@ -213,18 +219,25 @@ function Weight({ trend, from }: { trend: WeightTrend; from: IsoDate }) {
             <span className="numeric text-stat text-foreground">
               {formatNumber(current, { minFractionDigits: 1, maxFractionDigits: 1 })}
             </span>
-            <span className="text-body-sm text-muted-foreground">kg {hasTrend ? "Trend" : "zuletzt gemessen"}</span>
+            <span className="text-body-sm text-muted-foreground">
+              kg {hasTrend ? "Trend" : "zuletzt gemessen"}
+            </span>
             {change !== null && (
-              <span className="tabular ml-auto text-body-sm font-semibold text-foreground">
+              <span className="ml-auto text-body-sm font-semibold text-foreground tabular">
                 {formatWeightKg(change, { signed: true })} im Zeitraum
               </span>
             )}
           </p>
           {change !== null && first && last ? (
             <>
-              <WeightTrendChart points={trend.points} goalKg={trend.goal?.targetKg ?? null} height={40} compact />
+              <WeightTrendChart
+                points={trend.points}
+                goalKg={trend.goal?.targetKg ?? null}
+                height={40}
+                compact
+              />
               {/* The two ends of the line, labelled directly. */}
-              <p className="tabular flex justify-between gap-3 text-caption text-muted-foreground">
+              <p className="flex justify-between gap-3 text-caption text-muted-foreground tabular">
                 <span>
                   {formatDateShort(first.date)} · {formatWeightKg(first.trend)}
                 </span>
@@ -237,7 +250,9 @@ function Weight({ trend, from }: { trend: WeightTrend; from: IsoDate }) {
               )}
             </>
           ) : (
-            <p className="text-body-sm text-muted-foreground">Ab drei Messungen zeigt Menta eine Trendlinie.</p>
+            <p className="text-body-sm text-muted-foreground">
+              Ab drei Messungen zeigt Menta eine Trendlinie.
+            </p>
           )}
         </div>
       )}
@@ -263,7 +278,9 @@ function Expenditure({ report }: { report: EnergyBalanceReport }) {
         {estimate.status === "ok" ? (
           <>
             <p className="flex flex-wrap items-baseline gap-x-2">
-              <span className="numeric text-stat text-foreground">{formatNumber(roundKcal(estimate.expenditureKcal))}</span>
+              <span className="numeric text-stat text-foreground">
+                {formatNumber(roundKcal(estimate.expenditureKcal))}
+              </span>
               <span className="text-body-sm text-muted-foreground">kcal am Tag, geschätzt</span>
             </p>
             <ExpenditureRange
@@ -277,7 +294,10 @@ function Expenditure({ report }: { report: EnergyBalanceReport }) {
             {suggestion.status === "available" && (
               <p className="text-body-sm text-muted-foreground">
                 Menta schlägt ein Tagesziel von{" "}
-                <span className="tabular font-semibold text-foreground">{formatNumber(suggestion.targetKcal)} kcal</span> vor.
+                <span className="font-semibold text-foreground tabular">
+                  {formatNumber(suggestion.targetKcal)} kcal
+                </span>{" "}
+                vor.
               </p>
             )}
           </>
@@ -290,7 +310,10 @@ function Expenditure({ report }: { report: EnergyBalanceReport }) {
             <span aria-hidden className="flex gap-1">
               {/* One segment per requirement, filled from the left as they are met: it draws the count. */}
               {requirements.map((r, index) => (
-                <span key={r.kind} className={cn("h-1.5 flex-1 rounded-full", index < done ? "bg-band-1" : "bg-band-free")} />
+                <span
+                  key={r.kind}
+                  className={cn("h-1.5 flex-1 rounded-full", index < done ? "bg-band-1" : "bg-band-free")}
+                />
               ))}
             </span>
           </>
@@ -323,10 +346,13 @@ function Week({ review, today }: { review: Awaited<ReturnType<typeof getWeeklyRe
         <Link
           href={`/progress/week/${weekStartOf(today)}`}
           aria-label={`Wochenrückblick öffnen, ${review.days.filter((d) => d.entryCount > 0).length} Tage mit Einträgen`}
-          className="focus-ring -mx-1 grid grid-cols-7 rounded-control px-1 py-1.5 hover:bg-accent"
+          className="-mx-1 grid grid-cols-7 rounded-control px-1 py-1.5 focus-ring hover:bg-accent"
         >
           {review.days.map((d) => (
-            <span key={d.date} className="flex flex-col items-center gap-1.5 text-caption text-muted-foreground">
+            <span
+              key={d.date}
+              className="flex flex-col items-center gap-1.5 text-caption text-muted-foreground"
+            >
               <span className={d.date === today ? "font-semibold text-foreground" : undefined}>
                 {formatWeekdayShort(d.date).replace(".", "")}
               </span>

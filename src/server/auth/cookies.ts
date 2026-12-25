@@ -13,6 +13,10 @@ interface CookieJar {
 export function clearAuthCookies(jar: CookieJar, names: string[] = jar.getAll().map((c) => c.name)): void {
   for (const name of names) {
     if (!AUTH_COOKIE_RE.test(name)) continue;
-    jar.set(name, "", { path: "/", maxAge: 0, secure: name.startsWith("__Secure-") || name.startsWith("__Host-") });
+    jar.set(name, "", {
+      path: "/",
+      maxAge: 0,
+      secure: name.startsWith("__Secure-") || name.startsWith("__Host-"),
+    });
   }
 }

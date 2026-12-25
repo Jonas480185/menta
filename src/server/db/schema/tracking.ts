@@ -36,20 +36,11 @@ export const weightEntries = pgTable(
     /** One entry per day; also serves the weight trend range scan. */
     uniqueIndex("weight_entries_user_date_uq").on(t.userId, t.date),
     check("weight_entries_weight_range", sql`${t.weightKg} between 20 and 400`),
-    check(
-      "weight_entries_body_fat_range",
-      sql`${t.bodyFatPct} is null or ${t.bodyFatPct} between 0 and 100`,
-    ),
+    check("weight_entries_body_fat_range", sql`${t.bodyFatPct} is null or ${t.bodyFatPct} between 0 and 100`),
   ],
 );
 
-export const activityTypeEnum = pgEnum("activity_type", [
-  "steps",
-  "cardio",
-  "strength",
-  "sport",
-  "other",
-]);
+export const activityTypeEnum = pgEnum("activity_type", ["steps", "cardio", "strength", "sport", "other"]);
 /** Integration source: manual today, wearables later. */
 export const activitySourceEnum = pgEnum("activity_source", [
   "manual",
@@ -107,9 +98,7 @@ export const waterEntries = pgTable(
       .references(() => user.id, { onDelete: "cascade" }),
     date: date("date", { mode: "string" }).notNull(),
     amountMl: integer("amount_ml").notNull(),
-    loggedAt: timestamp("logged_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
+    loggedAt: timestamp("logged_at", { withTimezone: true }).notNull().defaultNow(),
     ...timestamps,
   },
   (t) => [
@@ -126,9 +115,7 @@ export const userAchievements = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     achievementKey: text("achievement_key").notNull(),
-    unlockedAt: timestamp("unlocked_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
+    unlockedAt: timestamp("unlocked_at", { withTimezone: true }).notNull().defaultNow(),
     meta: jsonb("meta").$type<Record<string, unknown>>(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.achievementKey] })],
@@ -145,9 +132,7 @@ export const mascotInteractions = pgTable(
     date: date("date", { mode: "string" }).notNull(),
     messageKey: text("message_key").notNull(),
     action: text("action").notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("mascot_interactions_user_date_idx").on(t.userId, t.date)],
 );

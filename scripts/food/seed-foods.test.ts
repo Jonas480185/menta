@@ -25,7 +25,15 @@ const food = (sourceId: string, over: Partial<NormalizedFood> = {}): NormalizedF
   imageUrl: null,
   nutrientBasis: "g",
   densityGPerMl: null,
-  nutrients: { kcal: 52, proteinG: 0.3, carbsG: 13.8, fatG: 0.2, fiberG: 2.4, sugarG: null, micronutrients: { vitamin_c_mg: 4.6 } },
+  nutrients: {
+    kcal: 52,
+    proteinG: 0.3,
+    carbsG: 13.8,
+    fatG: 0.2,
+    fiberG: 2.4,
+    sugarG: null,
+    micronutrients: { vitamin_c_mg: 4.6 },
+  },
   servings: [
     { label: "1 Stück (mittel)", amount: 1, unit: "piece", grams: 180, isDefault: true },
     { label: "100 g", amount: 100, unit: "g", grams: 100 },
@@ -73,7 +81,9 @@ describe("seed snapshot files", () => {
     const x = await writeSnapshotFile(path.join(dir, "x.jsonl.gz"), [food("a"), food("b")]);
     const y = await writeSnapshotFile(path.join(dir, "y.jsonl.gz"), [food("b"), food("a")]);
     expect(x.sha256).toBe(y.sha256);
-    expect(await readFile(path.join(dir, "x.jsonl.gz"))).toEqual(await readFile(path.join(dir, "y.jsonl.gz")));
+    expect(await readFile(path.join(dir, "x.jsonl.gz"))).toEqual(
+      await readFile(path.join(dir, "y.jsonl.gz")),
+    );
   });
 
   it("reads the manifest (null when missing)", async () => {
@@ -99,6 +109,9 @@ describe("seedFoods", () => {
 
   it("filters by source and tolerates a missing snapshot", async () => {
     expect(await seedFoods(db, { dir, only: ["off"], log: () => {} })).toEqual({ inserted: 0, updated: 1 });
-    expect(await seedFoods(db, { dir: path.join(dir, "none"), log: () => {} })).toEqual({ inserted: 0, updated: 0 });
+    expect(await seedFoods(db, { dir: path.join(dir, "none"), log: () => {} })).toEqual({
+      inserted: 0,
+      updated: 0,
+    });
   });
 });

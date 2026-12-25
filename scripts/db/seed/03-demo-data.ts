@@ -49,39 +49,115 @@ const UNFINISHED_DAY = 17;
 type Item = [string, string, number];
 
 const BREAKFASTS: Item[][] = [
-  [["Haferflocken", "100 g", 0.7], ["Skyr natur", "1 Becher", 1], ["Banane", "1 Stück (mittel)", 1], ["Walnüsse", "100 g", 0.15]],
-  [["Overnight Oats mit Beeren", "1 Portion", 1], ["Banane", "1 Stück (mittel)", 1]],
-  [["Vollkornbrot", "1 Scheibe", 2], ["Hühnerei", "1 Ei (M)", 2], ["Butter", "1 TL", 2], ["Tomate", "1 Stück (mittel)", 1]],
-  [["Magerquark", "100 g", 2.5], ["Heidelbeeren", "1 Schale", 1], ["Haferflocken", "100 g", 0.4], ["Honig", "1 TL", 1]],
+  [
+    ["Haferflocken", "100 g", 0.7],
+    ["Skyr natur", "1 Becher", 1],
+    ["Banane", "1 Stück (mittel)", 1],
+    ["Walnüsse", "100 g", 0.15],
+  ],
+  [
+    ["Overnight Oats mit Beeren", "1 Portion", 1],
+    ["Banane", "1 Stück (mittel)", 1],
+  ],
+  [
+    ["Vollkornbrot", "1 Scheibe", 2],
+    ["Hühnerei", "1 Ei (M)", 2],
+    ["Butter", "1 TL", 2],
+    ["Tomate", "1 Stück (mittel)", 1],
+  ],
+  [
+    ["Magerquark", "100 g", 2.5],
+    ["Heidelbeeren", "1 Schale", 1],
+    ["Haferflocken", "100 g", 0.4],
+    ["Honig", "1 TL", 1],
+  ],
 ];
 
 const LUNCHES: Item[][] = [
-  [["Hähnchen-Reis-Pfanne", "1 Portion", 1], ["Griechischer Joghurt 10 %", "1 EL", 3]],
-  [["Hähnchenbrust, gebraten", "100 g", 1.6], ["Reis, weiß (gekocht)", "100 g", 2], ["Brokkoli", "1 Portion", 1], ["Olivenöl", "1 EL", 1]],
-  [["Linsen-Bolognese", "1 Portion", 1], ["Nudeln (gekocht)", "100 g", 2]],
-  [["Vollkornbrot", "1 Scheibe", 3], ["Thunfisch im eigenen Saft (Dose)", "1 Dose (abgetropft)", 1], ["Gouda", "1 Scheibe", 2], ["Paprika, rot", "1 Stück", 1]],
+  [
+    ["Hähnchen-Reis-Pfanne", "1 Portion", 1],
+    ["Griechischer Joghurt 10 %", "1 EL", 3],
+  ],
+  [
+    ["Hähnchenbrust, gebraten", "100 g", 1.6],
+    ["Reis, weiß (gekocht)", "100 g", 2],
+    ["Brokkoli", "1 Portion", 1],
+    ["Olivenöl", "1 EL", 1],
+  ],
+  [
+    ["Linsen-Bolognese", "1 Portion", 1],
+    ["Nudeln (gekocht)", "100 g", 2],
+  ],
+  [
+    ["Vollkornbrot", "1 Scheibe", 3],
+    ["Thunfisch im eigenen Saft (Dose)", "1 Dose (abgetropft)", 1],
+    ["Gouda", "1 Scheibe", 2],
+    ["Paprika, rot", "1 Stück", 1],
+  ],
 ];
 
 const DINNERS: Item[][] = [
-  [["Lachs, gebraten", "1 Filet", 1.5], ["Kartoffel, roh", "100 g", 2.5], ["Brokkoli", "1 Portion", 1], ["Olivenöl", "1 EL", 1]],
-  [["Linsen-Bolognese", "1 Portion", 1], ["Nudeln (gekocht)", "100 g", 2.2], ["Gouda", "1 Scheibe", 1]],
-  [["Tofu (natur)", "1 Packung", 1], ["Reis, weiß (gekocht)", "100 g", 1.8], ["Paprika, rot", "1 Stück", 1], ["Zucchini", "1 Stück", 1], ["Olivenöl", "1 EL", 1.5]],
-  [["Vollkornbrot", "1 Scheibe", 3], ["Mozzarella light", "1 Kugel", 1], ["Tomate", "1 Stück (mittel)", 2], ["Avocado", "½ Stück", 1]],
+  [
+    ["Lachs, gebraten", "1 Filet", 1.5],
+    ["Kartoffel, roh", "100 g", 2.5],
+    ["Brokkoli", "1 Portion", 1],
+    ["Olivenöl", "1 EL", 1],
+  ],
+  [
+    ["Linsen-Bolognese", "1 Portion", 1],
+    ["Nudeln (gekocht)", "100 g", 2.2],
+    ["Gouda", "1 Scheibe", 1],
+  ],
+  [
+    ["Tofu (natur)", "1 Packung", 1],
+    ["Reis, weiß (gekocht)", "100 g", 1.8],
+    ["Paprika, rot", "1 Stück", 1],
+    ["Zucchini", "1 Stück", 1],
+    ["Olivenöl", "1 EL", 1.5],
+  ],
+  [
+    ["Vollkornbrot", "1 Scheibe", 3],
+    ["Mozzarella light", "1 Kugel", 1],
+    ["Tomate", "1 Stück (mittel)", 2],
+    ["Avocado", "½ Stück", 1],
+  ],
   [["Hähnchen-Reis-Pfanne", "1 Portion", 1]],
 ];
 
 const WEEKEND_DINNERS: Item[][] = [
-  [["Pizza Margherita (TK)", "1 Pizza", 1], ["Bier (Pils)", "1 Flasche (0,33 l)", 1]],
-  [["Kartoffelgratin", "100 g", 3], ["Hähnchenbrust, gebraten", "100 g", 1.5]],
+  [
+    ["Pizza Margherita (TK)", "1 Pizza", 1],
+    ["Bier (Pils)", "1 Flasche (0,33 l)", 1],
+  ],
+  [
+    ["Kartoffelgratin", "100 g", 3],
+    ["Hähnchenbrust, gebraten", "100 g", 1.5],
+  ],
   ...DINNERS.slice(0, 2),
 ];
 
 const SNACKS: Item[][] = [
-  [["Apfel", "1 Stück (mittel)", 1], ["Mandeln", "1 Handvoll", 1]],
-  [["Magerquark", "100 g", 2], ["Heidelbeeren", "1 Handvoll", 1]],
-  [["Zartbitterschokolade 70–85 %", "1 Rippe", 2], ["Kaffee, schwarz", "1 Tasse", 1], ["Vollmilch 3,5 %", "1 Schuss", 1]],
-  [["Skyr natur", "1 Becher", 1], ["Banane", "1 Stück (mittel)", 1]],
-  [["Hüttenkäse", "1 Becher", 1], ["Reiswaffeln", "1 Stück", 3]],
+  [
+    ["Apfel", "1 Stück (mittel)", 1],
+    ["Mandeln", "1 Handvoll", 1],
+  ],
+  [
+    ["Magerquark", "100 g", 2],
+    ["Heidelbeeren", "1 Handvoll", 1],
+  ],
+  [
+    ["Zartbitterschokolade 70–85 %", "1 Rippe", 2],
+    ["Kaffee, schwarz", "1 Tasse", 1],
+    ["Vollmilch 3,5 %", "1 Schuss", 1],
+  ],
+  [
+    ["Skyr natur", "1 Becher", 1],
+    ["Banane", "1 Stück (mittel)", 1],
+  ],
+  [
+    ["Hüttenkäse", "1 Becher", 1],
+    ["Reiswaffeln", "1 Stück", 3],
+  ],
 ];
 
 const RECIPES: { name: string; description: string; servings: number; ingredients: [string, number][] }[] = [
@@ -89,23 +165,48 @@ const RECIPES: { name: string; description: string; servings: number; ingredient
     name: "Overnight Oats mit Beeren",
     description: "Am Abend angerührt, morgens fertig.",
     servings: 3,
-    ingredients: [["Haferflocken", 180], ["Skyr natur", 300], ["Vollmilch 3,5 %", 250], ["Heidelbeeren", 150], ["Honig", 24]],
+    ingredients: [
+      ["Haferflocken", 180],
+      ["Skyr natur", 300],
+      ["Vollmilch 3,5 %", 250],
+      ["Heidelbeeren", 150],
+      ["Honig", 24],
+    ],
   },
   {
     name: "Linsen-Bolognese",
     description: "Reicht für vier Portionen, lässt sich gut einfrieren.",
     servings: 4,
-    ingredients: [["Linsen (roh)", 240], ["Passierte Tomaten", 700], ["Zwiebel", 110], ["Karotte (Möhre)", 160], ["Olivenöl", 20]],
+    ingredients: [
+      ["Linsen (roh)", 240],
+      ["Passierte Tomaten", 700],
+      ["Zwiebel", 110],
+      ["Karotte (Möhre)", 160],
+      ["Olivenöl", 20],
+    ],
   },
   {
     name: "Hähnchen-Reis-Pfanne",
     description: "Meal Prep für die Arbeitswoche.",
     servings: 4,
-    ingredients: [["Hähnchenbrust, gebraten", 600], ["Reis, weiß (gekocht)", 800], ["Paprika, rot", 320], ["Zucchini", 400], ["Olivenöl", 30]],
+    ingredients: [
+      ["Hähnchenbrust, gebraten", 600],
+      ["Reis, weiß (gekocht)", 800],
+      ["Paprika, rot", 320],
+      ["Zucchini", 400],
+      ["Olivenöl", 30],
+    ],
   },
 ];
 
-const FAVORITES = ["Skyr natur", "Haferflocken", "Hähnchenbrust, gebraten", "Banane", "Overnight Oats mit Beeren", "Linsen-Bolognese"];
+const FAVORITES = [
+  "Skyr natur",
+  "Haferflocken",
+  "Hähnchenbrust, gebraten",
+  "Banane",
+  "Overnight Oats mit Beeren",
+  "Linsen-Bolognese",
+];
 
 /** Curated foods by name; recipe names are resolved separately. */
 const FOOD_NAMES = [
@@ -138,7 +239,8 @@ function noise(day: number, purpose: number): number {
 const gaussian = (day: number, purpose: number) =>
   Math.sqrt(-2 * Math.log(1 - noise(day, purpose))) * Math.cos(2 * Math.PI * noise(day, purpose + 1000));
 
-const pick = <T>(list: readonly T[], day: number, purpose: number): T => list[Math.floor(noise(day, purpose) * list.length)];
+const pick = <T>(list: readonly T[], day: number, purpose: number): T =>
+  list[Math.floor(noise(day, purpose) * list.length)];
 
 // ── Building the rows ───────────────────────────────────────────────────────
 
@@ -161,7 +263,8 @@ function planned(pantry: Map<string, Pantry>, mealIndex: number, items: Item[]):
   return items.flatMap(([name, label, quantity]) => {
     const item = pantry.get(name);
     if (!item) return [];
-    const serving = item.servings.find((s) => s.label === label) ?? item.servings.find((s) => s.isDefault) ?? null;
+    const serving =
+      item.servings.find((s) => s.label === label) ?? item.servings.find((s) => s.isDefault) ?? null;
     return [{ mealIndex, item, serving, quantity }];
   });
 }
@@ -209,7 +312,11 @@ async function demoUser(db: ServiceContext["db"]) {
   const find = async () => (await db.select().from(user).where(eq(user.email, DEMO_EMAIL)))[0];
   const existing = await find();
   if (existing) return existing;
-  const auth = createAuth(db, { secret: "seed-secret-seed-secret-seed-secret-00", baseURL: "http://localhost:3000", nextCookies: false });
+  const auth = createAuth(db, {
+    secret: "seed-secret-seed-secret-seed-secret-00",
+    baseURL: "http://localhost:3000",
+    nextCookies: false,
+  });
   await auth.api.signUpEmail({ body: { email: DEMO_EMAIL, password: DEMO_PASSWORD, name: "Demo" } });
   return find();
 }
@@ -265,9 +372,19 @@ async function stockPantry(ctx: ServiceContext): Promise<Map<string, Pantry>> {
     .where(eq(recipes.userId, ctx.userId));
   const all = [...curated.map((food) => ({ food, recipeId: null as string | null })), ...own];
   const servings = all.length
-    ? await ctx.db.select().from(foodServings).where(inArray(foodServings.foodId, all.map((a) => a.food.id)))
+    ? await ctx.db
+        .select()
+        .from(foodServings)
+        .where(
+          inArray(
+            foodServings.foodId,
+            all.map((a) => a.food.id),
+          ),
+        )
     : [];
-  return new Map(all.map((a) => [a.food.name, { ...a, servings: servings.filter((s) => s.foodId === a.food.id) }]));
+  return new Map(
+    all.map((a) => [a.food.name, { ...a, servings: servings.filter((s) => s.foodId === a.food.id) }]),
+  );
 }
 
 // ── The step ────────────────────────────────────────────────────────────────
@@ -292,8 +409,16 @@ export const demoDataStep: SeedStep = {
     const goal = await getDefaultGoalProfile(ctx);
 
     const datesWith = async (table: typeof mealEntries | typeof waterEntries | typeof activities) =>
-      new Set((await db.selectDistinct({ date: table.date }).from(table).where(eq(table.userId, u.id))).map((r) => r.date));
-    const [fed, watered, moved] = await Promise.all([datesWith(mealEntries), datesWith(waterEntries), datesWith(activities)]);
+      new Set(
+        (await db.selectDistinct({ date: table.date }).from(table).where(eq(table.userId, u.id))).map(
+          (r) => r.date,
+        ),
+      );
+    const [fed, watered, moved] = await Promise.all([
+      datesWith(mealEntries),
+      datesWith(waterEntries),
+      datesWith(activities),
+    ]);
     const firstRun = fed.size === 0;
 
     const entryRows: (typeof mealEntries.$inferInsert)[] = [];
@@ -314,7 +439,11 @@ export const demoDataStep: SeedStep = {
       // Morning weigh-in: yesterday's balance plus water that drifts over a few days.
       waterWeightKg = 0.45 * waterWeightKg + 0.3 * gaussian(day, 6);
       if (day === 0 || day === DEMO_DAYS - 1 || noise(day, 7) < 0.74) {
-        weightRows.push({ userId: u.id, date, weightKg: Math.round((trueWeightKg + waterWeightKg) * 10) / 10 });
+        weightRows.push({
+          userId: u.id,
+          date,
+          weightKg: Math.round((trueWeightKg + waterWeightKg) * 10) / 10,
+        });
       }
       // Today is still running; unlogged days were still lived, so the body keeps its balance.
       const eaten = missing || day === 0 || day === UNFINISHED_DAY ? 2350 : kcal;
@@ -327,7 +456,11 @@ export const demoDataStep: SeedStep = {
           const meal = mealRows[e.mealIndex];
           if (!meal) continue;
           const servingGrams = e.serving?.grams ?? 100;
-          const { grams, totals } = computeEntryNutrients({ per100: e.item.food, servingGrams, quantity: e.quantity });
+          const { grams, totals } = computeEntryNutrients({
+            per100: e.item.food,
+            servingGrams,
+            quantity: e.quantity,
+          });
           const sortOrder = position.get(e.mealIndex) ?? 0;
           position.set(e.mealIndex, sortOrder + 1);
           const at = loggedAt(date, MEAL_HOURS[e.mealIndex], 10 + sortOrder * 2, now);
@@ -401,8 +534,15 @@ export const demoDataStep: SeedStep = {
             type: met.type,
             name: met.name,
             durationMin,
-            caloriesBurned: Math.round(estimateActivityKcal({ met: met.met, weightKg: trueWeightKg, durationMin })),
-            details: { metKey: met.key, met: met.met, kcalEstimated: true, weightKg: Math.round(trueWeightKg) },
+            caloriesBurned: Math.round(
+              estimateActivityKcal({ met: met.met, weightKg: trueWeightKg, durationMin }),
+            ),
+            details: {
+              metKey: met.key,
+              met: met.met,
+              kcalEstimated: true,
+              weightKg: Math.round(trueWeightKg),
+            },
           });
         }
       }
@@ -410,7 +550,9 @@ export const demoDataStep: SeedStep = {
 
     await db.transaction(async (tx) => {
       await insertInChunks(entryRows, (rows) => tx.insert(mealEntries).values(rows));
-      await insertInChunks(targetRows, (rows) => tx.insert(dailyNutrition).values(rows).onConflictDoNothing());
+      await insertInChunks(targetRows, (rows) =>
+        tx.insert(dailyNutrition).values(rows).onConflictDoNothing(),
+      );
       await insertInChunks(waterRows, (rows) => tx.insert(waterEntries).values(rows));
       await insertInChunks(activityRows, (rows) => tx.insert(activities).values(rows).onConflictDoNothing());
       const weighIns = tx.insert(weightEntries).values(weightRows);
@@ -427,7 +569,10 @@ export const demoDataStep: SeedStep = {
           .values([...usage.values()])
           .onConflictDoUpdate({
             target: [foodUsage.userId, foodUsage.foodId],
-            set: { useCount: sql`${foodUsage.useCount} + excluded.use_count`, lastUsedAt: sql`excluded.last_used_at` },
+            set: {
+              useCount: sql`${foodUsage.useCount} + excluded.use_count`,
+              lastUsedAt: sql`excluded.last_used_at`,
+            },
           });
       }
       const favorites = FAVORITES.flatMap((name) => {
@@ -435,7 +580,8 @@ export const demoDataStep: SeedStep = {
         return item ? [{ userId: u.id, foodId: item.food.id }] : [];
       });
       // Only once: visitors of the public demo may remove favorites.
-      if (firstRun && favorites.length) await tx.insert(favoriteFoods).values(favorites).onConflictDoNothing();
+      if (firstRun && favorites.length)
+        await tx.insert(favoriteFoods).values(favorites).onConflictDoNothing();
     });
 
     // The formula values follow the current weight, not the one from the first day.

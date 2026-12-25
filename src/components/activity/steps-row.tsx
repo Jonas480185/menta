@@ -32,7 +32,7 @@ export function StepsRow({ date, steps, stepGoal, stepsKcalEstimate, weightIsFal
   return (
     <div className="flex items-center gap-3 border-y border-border py-3">
       <div className="min-w-0 flex-1">
-        <p className="tabular flex flex-wrap items-baseline gap-x-2" aria-live="polite">
+        <p className="flex flex-wrap items-baseline gap-x-2 tabular" aria-live="polite">
           <span className="text-headline">{formatNumber(steps)}</span>
           <span className="text-body-sm text-muted-foreground">
             {stepGoal > 0 ? `von ${formatNumber(stepGoal)} Schritten` : "Schritte"}
@@ -61,7 +61,11 @@ export function StepsRow({ date, steps, stepGoal, stepsKcalEstimate, weightIsFal
               }, zählt nicht zum Budget.`}
         </p>
       </div>
-      <IconButton label="Schritte bearbeiten" className="rounded-control text-primary-strong" onClick={() => setEditOpen(true)}>
+      <IconButton
+        label="Schritte bearbeiten"
+        className="rounded-control text-primary-strong"
+        onClick={() => setEditOpen(true)}
+      >
         <Pencil />
       </IconButton>
 

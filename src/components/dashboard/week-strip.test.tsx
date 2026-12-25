@@ -26,6 +26,8 @@ describe("WeekStrip", () => {
 
   it("links days still to come only where they can be planned", () => {
     render(<WeekStrip days={week} selected="2026-03-18" today="2026-03-18" linkFuture />);
-    expect(screen.getByRole("link", { name: "Do. 19.: noch nichts geplant" }).getAttribute("href")).toBe("/diary/2026-03-19");
+    expect(screen.getByRole("link", { name: "Do. 19.: noch nichts geplant" }).getAttribute("href")).toBe(
+      "/diary/2026-03-19",
+    );
   });
 });

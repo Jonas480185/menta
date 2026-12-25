@@ -224,7 +224,9 @@ function SearchStep({
                   )}
                 >
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="line-clamp-2 text-body font-medium break-words text-foreground">{food.name}</span>
+                    <span className="line-clamp-2 text-body font-medium break-words text-foreground">
+                      {food.name}
+                    </span>
                     <span className="truncate text-body-sm text-muted-foreground">
                       {food.source === "recipe" ? "Eigenes Rezept" : (food.brandName ?? sourceLabel(food))}
                     </span>
@@ -358,13 +360,12 @@ function AmountStep({
           aria-invalid={!valid || undefined}
           aria-describedby={`${amountId}-preview`}
         />
-        {!valid && <p className="text-body-sm text-destructive">Bitte gib eine Menge über 0 und bis 100.000 an.</p>}
+        {!valid && (
+          <p className="text-body-sm text-destructive">Bitte gib eine Menge über 0 und bis 100.000 an.</p>
+        )}
       </div>
 
-      <div
-        id={`${amountId}-preview`}
-        className="flex flex-col gap-1.5 border-y border-border py-3"
-      >
+      <div id={`${amountId}-preview`} className="flex flex-col gap-1.5 border-y border-border py-3">
         <span className="text-body-sm text-muted-foreground tabular">
           {formatNumber(grams, { maxFractionDigits: grams < 10 ? 1 : 0 })}
           {NBSP}

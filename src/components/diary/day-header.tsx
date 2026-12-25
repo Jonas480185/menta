@@ -14,7 +14,10 @@ export function dayTitle(date: IsoDate, today: IsoDate): { title: string; subtit
   const short = (text: string) => (sameYear ? text.replace(/ \d{4}$/, "") : text);
   return relative
     ? { title: formatRelativeDay(date, today), subtitle: short(formatDateLong(date)) }
-    : { title: formatDateLong(date).split(",")[0]!, subtitle: short(formatDateLong(date, { weekday: false })) };
+    : {
+        title: formatDateLong(date).split(",")[0]!,
+        subtitle: short(formatDateLong(date, { weekday: false })),
+      };
 }
 
 export interface DayHeaderProps {
@@ -29,10 +32,20 @@ export interface DayHeaderProps {
 }
 
 /** Page title of a dated screen with stepping back and forth through the days. */
-export function DayHeader({ title, subtitle, date, today, hrefFor, allowFuture = true, className }: DayHeaderProps) {
+export function DayHeader({
+  title,
+  subtitle,
+  date,
+  today,
+  hrefFor,
+  allowFuture = true,
+  className,
+}: DayHeaderProps) {
   const atEnd = !allowFuture && date >= today;
   return (
-    <header className={cn("flex min-w-0 items-center justify-between gap-3 lg:justify-start lg:gap-6", className)}>
+    <header
+      className={cn("flex min-w-0 items-center justify-between gap-3 lg:justify-start lg:gap-6", className)}
+    >
       <div className="min-w-0">
         <h1 className="text-title break-words lg:text-[2.25rem]">{title}</h1>
         <p className="text-body-sm text-muted-foreground">{subtitle}</p>

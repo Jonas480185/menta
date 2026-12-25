@@ -7,7 +7,9 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   const user = await getCurrentUser();
   return (
     <div className="min-h-dvh lg:pl-60">
-      <div className="pb-[calc(var(--bottom-nav-height)+env(safe-area-inset-bottom)+1rem)] lg:pb-8">{children}</div>
+      <div className="pb-[calc(var(--bottom-nav-height)+env(safe-area-inset-bottom)+1rem)] lg:pb-8">
+        {children}
+      </div>
       <AppNav userName={user?.name} />
       <KeyboardShortcuts />
     </div>

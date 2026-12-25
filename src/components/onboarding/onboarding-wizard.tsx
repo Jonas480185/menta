@@ -39,9 +39,15 @@ const STEPS = ["welcome", "goal", "body", "activity", "weightGoal", "calories", 
 type Step = (typeof STEPS)[number];
 
 const QUESTIONS: Record<Exclude<Step, "welcome" | "review">, { title: string; why: string }> = {
-  goal: { title: "Was ist dein Ziel?", why: "Davon hängt ab, ob dein Tagesziel unter oder über deinem Verbrauch liegt." },
+  goal: {
+    title: "Was ist dein Ziel?",
+    why: "Davon hängt ab, ob dein Tagesziel unter oder über deinem Verbrauch liegt.",
+  },
   body: { title: "Ein paar Eckdaten", why: "Daraus schätze ich, was dein Körper in Ruhe verbraucht." },
-  activity: { title: "Wie aktiv ist dein Alltag?", why: "Denk an einen normalen Tag. Sport kannst du später einzeln eintragen." },
+  activity: {
+    title: "Wie aktiv ist dein Alltag?",
+    why: "Denk an einen normalen Tag. Sport kannst du später einzeln eintragen.",
+  },
   weightGoal: { title: "Zielgewicht & Tempo", why: "Ein moderates Tempo ist leichter durchzuhalten." },
   calories: { title: "Dein Kalorienziel", why: "So komme ich darauf. Alle Werte sind Schätzungen." },
   macros: { title: "Makros", why: "Wie sich dein Ziel auf Protein, Kohlenhydrate und Fett verteilt." },
@@ -91,7 +97,10 @@ export function OnboardingWizard({ today, userKey }: { today: string; userKey: s
   const [manualKcal, setManualKcal] = useState<number | null>(null);
   const [macroMode, setMacroMode] = useState<"auto" | "percent" | "grams">("auto");
   const [percents, setPercents] = useState<MacroPercents>({ protein: 30, carbs: 40, fat: 30 });
-  const [grams, setGrams] = useState<{ proteinG: number | null; fatG: number | null }>({ proteinG: 150, fatG: 70 });
+  const [grams, setGrams] = useState<{ proteinG: number | null; fatG: number | null }>({
+    proteinG: 150,
+    fatG: 70,
+  });
 
   const age = useMemo(() => {
     try {
@@ -102,7 +111,9 @@ export function OnboardingWizard({ today, userKey }: { today: string; userKey: s
   }, [birthDate, today]);
 
   const bodyValid =
-    within(age, INPUT_LIMITS.ageYears) && within(heightCm, INPUT_LIMITS.heightCm) && within(weightKg, INPUT_LIMITS.weightKg);
+    within(age, INPUT_LIMITS.ageYears) &&
+    within(heightCm, INPUT_LIMITS.heightCm) &&
+    within(weightKg, INPUT_LIMITS.weightKg);
 
   // Under 18 or underweight today: losing weight is not on offer at all.
   const bodyBlock = bodyValid ? deficitBlock({ ageYears: age, heightCm, weightKg }) : null;
@@ -133,8 +144,21 @@ export function OnboardingWizard({ today, userKey }: { today: string; userKey: s
     try {
       if (macroMode === "percent") return computeMacroTargets({ mode: "percent", kcal, percents });
       if (macroMode === "grams")
-        return computeMacroTargets({ mode: "grams", kcal, proteinG: grams.proteinG ?? 0, fatG: grams.fatG ?? 0 });
-      return computeMacroTargets({ mode: "auto", kcal, weightKg: weightKg ?? 70, targetWeightKg: targetKg, heightCm, goal: effectiveGoal, activityLevel: activity });
+        return computeMacroTargets({
+          mode: "grams",
+          kcal,
+          proteinG: grams.proteinG ?? 0,
+          fatG: grams.fatG ?? 0,
+        });
+      return computeMacroTargets({
+        mode: "auto",
+        kcal,
+        weightKg: weightKg ?? 70,
+        targetWeightKg: targetKg,
+        heightCm,
+        goal: effectiveGoal,
+        activityLevel: activity,
+      });
     } catch (e) {
       return { error: (e as Error).message };
     }
@@ -272,7 +296,8 @@ export function OnboardingWizard({ today, userKey }: { today: string; userKey: s
   };
 
   const m = "error" in macros ? null : macros.macros;
-  const belowFloor = manualKcal != null && calc != null && effectiveGoal === "lose" && manualKcal < calc.floorKcal;
+  const belowFloor =
+    manualKcal != null && calc != null && effectiveGoal === "lose" && manualKcal < calc.floorKcal;
 
   return (
     <div className="flex flex-1 flex-col lg:flex-none">
@@ -308,8 +333,8 @@ export function OnboardingWizard({ today, userKey }: { today: string; userKey: s
                 Willkommen bei Menta
               </h1>
               <p className="mt-3 text-body text-pretty text-muted-foreground">
-                Ich bin Milo. In ein paar Schritten rechnen wir dein Tagesziel aus, und du siehst, wie. Alles bleibt
-                änderbar.
+                Ich bin Milo. In ein paar Schritten rechnen wir dein Tagesziel aus, und du siehst, wie. Alles
+                bleibt änderbar.
               </p>
             </div>
             <figure className="border-t border-border pt-5">
@@ -371,7 +396,7 @@ export function OnboardingWizard({ today, userKey }: { today: string; userKey: s
                   aria-invalid={birthError ? true : undefined}
                   aria-describedby={birthError ? "birth-error" : undefined}
                   onChange={(e) => setBirthDate(e.target.value)}
-                  className="focus-ring h-11 w-full rounded-control border border-input bg-card px-3.5 text-body aria-invalid:border-destructive"
+                  className="h-11 w-full rounded-control border border-input bg-card px-3.5 text-body focus-ring aria-invalid:border-destructive"
                 />
               </Field>
               {birthError && <FieldError id="birth-error">{birthError}</FieldError>}
@@ -379,13 +404,29 @@ export function OnboardingWizard({ today, userKey }: { today: string; userKey: s
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <Field label="Größe">
-                  <NumberInput value={heightCm} onValueChange={setHeight} {...INPUT_LIMITS.heightCm} unit="cm" placeholder="z. B. 172" aria-label="Größe" />
+                  <NumberInput
+                    value={heightCm}
+                    onValueChange={setHeight}
+                    {...INPUT_LIMITS.heightCm}
+                    unit="cm"
+                    placeholder="z. B. 172"
+                    aria-label="Größe"
+                  />
                 </Field>
                 {tried && heightCm === null && <FieldError>Bitte gib deine Größe an.</FieldError>}
               </div>
               <div>
                 <Field label="Aktuelles Gewicht">
-                  <NumberInput value={weightKg} onValueChange={setWeight} {...INPUT_LIMITS.weightKg} decimals={1} step={0.1} unit="kg" placeholder="z. B. 70" aria-label="Gewicht" />
+                  <NumberInput
+                    value={weightKg}
+                    onValueChange={setWeight}
+                    {...INPUT_LIMITS.weightKg}
+                    decimals={1}
+                    step={0.1}
+                    unit="kg"
+                    placeholder="z. B. 70"
+                    aria-label="Gewicht"
+                  />
                 </Field>
                 {tried && weightKg === null && <FieldError>Bitte gib dein Gewicht an.</FieldError>}
               </div>
@@ -400,7 +441,11 @@ export function OnboardingWizard({ today, userKey }: { today: string; userKey: s
             name="activity"
             value={activity}
             onChange={setActivity}
-            options={ACTIVITY_LEVELS.map((a) => ({ value: a.id, title: a.label, description: a.description }))}
+            options={ACTIVITY_LEVELS.map((a) => ({
+              value: a.id,
+              title: a.label,
+              description: a.description,
+            }))}
           />
         )}
 
@@ -408,7 +453,16 @@ export function OnboardingWizard({ today, userKey }: { today: string; userKey: s
           <div className="space-y-5">
             <div>
               <Field label="Zielgewicht">
-                <NumberInput value={targetKg} onValueChange={setTarget} {...INPUT_LIMITS.weightKg} decimals={1} step={0.5} unit="kg" placeholder={targetExample(effectiveGoal, weightKg, heightCm)} aria-label="Zielgewicht" />
+                <NumberInput
+                  value={targetKg}
+                  onValueChange={setTarget}
+                  {...INPUT_LIMITS.weightKg}
+                  decimals={1}
+                  step={0.5}
+                  unit="kg"
+                  placeholder={targetExample(effectiveGoal, weightKg, heightCm)}
+                  aria-label="Zielgewicht"
+                />
               </Field>
               {tried && targetKg === null && <FieldError>Bitte gib dein Zielgewicht an.</FieldError>}
               {targetBlock && within(targetKg, INPUT_LIMITS.weightKg) && heightCm && (
@@ -450,7 +504,15 @@ export function OnboardingWizard({ today, userKey }: { today: string; userKey: s
             {calc && <Calculation calc={calc} activity={activity} pace={paceLabel} />}
             {bodyBlock && <Note>{DEFICIT_BLOCK_MESSAGES[bodyBlock]}</Note>}
             <Field label="Eigenes Ziel (optional)" hint="Leer lassen, um das berechnete Ziel zu nehmen.">
-              <NumberInput value={manualKcal} onValueChange={setManualKcal} {...INPUT_LIMITS.kcal} step={50} unit="kcal" aria-label="Eigenes Kalorienziel" placeholder={calc ? String(Math.round(calc.target)) : "2000"} />
+              <NumberInput
+                value={manualKcal}
+                onValueChange={setManualKcal}
+                {...INPUT_LIMITS.kcal}
+                step={50}
+                unit="kcal"
+                aria-label="Eigenes Kalorienziel"
+                placeholder={calc ? String(Math.round(calc.target)) : "2000"}
+              />
             </Field>
             {belowMaintenance && <FieldError>{belowMaintenance}</FieldError>}
             {belowFloor && (
@@ -486,11 +548,18 @@ export function OnboardingWizard({ today, userKey }: { today: string; userKey: s
                 <div className="grid grid-cols-3 gap-3">
                   {(["protein", "carbs", "fat"] as const).map((k) => (
                     <Field key={k} label={{ protein: "Protein", carbs: "KH", fat: "Fett" }[k]}>
-                      <NumberInput value={percents[k]} onValueChange={(v) => setPercents((p) => ({ ...p, [k]: v ?? 0 }))} min={0} max={100} unit="%" aria-label={k} />
+                      <NumberInput
+                        value={percents[k]}
+                        onValueChange={(v) => setPercents((p) => ({ ...p, [k]: v ?? 0 }))}
+                        min={0}
+                        max={100}
+                        unit="%"
+                        aria-label={k}
+                      />
                     </Field>
                   ))}
                 </div>
-                <p className="tabular text-body-sm text-muted-foreground">
+                <p className="text-body-sm text-muted-foreground tabular">
                   Summe: {percents.protein + percents.carbs + percents.fat} %
                 </p>
               </div>
@@ -499,13 +568,29 @@ export function OnboardingWizard({ today, userKey }: { today: string; userKey: s
               <div className="space-y-3">
                 <div className="grid grid-cols-2 gap-3">
                   <Field label="Protein">
-                    <NumberInput value={grams.proteinG} onValueChange={(v) => setGrams((g) => ({ ...g, proteinG: v }))} min={0} max={500} unit="g" aria-label="Protein in Gramm" />
+                    <NumberInput
+                      value={grams.proteinG}
+                      onValueChange={(v) => setGrams((g) => ({ ...g, proteinG: v }))}
+                      min={0}
+                      max={500}
+                      unit="g"
+                      aria-label="Protein in Gramm"
+                    />
                   </Field>
                   <Field label="Fett">
-                    <NumberInput value={grams.fatG} onValueChange={(v) => setGrams((g) => ({ ...g, fatG: v }))} min={0} max={300} unit="g" aria-label="Fett in Gramm" />
+                    <NumberInput
+                      value={grams.fatG}
+                      onValueChange={(v) => setGrams((g) => ({ ...g, fatG: v }))}
+                      min={0}
+                      max={300}
+                      unit="g"
+                      aria-label="Fett in Gramm"
+                    />
                   </Field>
                 </div>
-                <p className="text-body-sm text-muted-foreground">Kohlenhydrate ergeben sich aus den restlichen Kalorien.</p>
+                <p className="text-body-sm text-muted-foreground">
+                  Kohlenhydrate ergeben sich aus den restlichen Kalorien.
+                </p>
               </div>
             )}
             {"error" in macros ? (
@@ -515,8 +600,9 @@ export function OnboardingWizard({ today, userKey }: { today: string; userKey: s
             ) : (
               <div className="border-t border-border pt-5">
                 <MacroSplit {...macros.macros} />
-                <p className="tabular mt-3 text-caption text-muted-foreground">
-                  Zusammen {formatNumber(macros.macroKcal)} kcal bei 4 kcal je g Protein und Kohlenhydrate, 9 je g Fett.
+                <p className="mt-3 text-caption text-muted-foreground tabular">
+                  Zusammen {formatNumber(macros.macroKcal)} kcal bei 4 kcal je g Protein und Kohlenhydrate, 9
+                  je g Fett.
                 </p>
               </div>
             )}

@@ -18,7 +18,10 @@ const DATE = "2026-09-28";
 beforeEach(() => {
   addWaterAction.mockReset();
   deleteWaterAction.mockReset();
-  deleteWaterAction.mockResolvedValue({ ok: true, data: { id: "w1", date: DATE, amountMl: 250, loggedAt: new Date().toISOString() } });
+  deleteWaterAction.mockResolvedValue({
+    ok: true,
+    data: { id: "w1", date: DATE, amountMl: 250, loggedAt: new Date().toISOString() },
+  });
   sonnerToast.mockReset();
   toastError.mockReset();
 });
@@ -26,7 +29,10 @@ afterEach(cleanup);
 
 describe("AddWaterButton quick-add", () => {
   it("logs the amount, calls the optimistic callback and offers undo", async () => {
-    addWaterAction.mockResolvedValue({ ok: true, data: { id: "w1", date: DATE, amountMl: 250, loggedAt: new Date().toISOString() } });
+    addWaterAction.mockResolvedValue({
+      ok: true,
+      data: { id: "w1", date: DATE, amountMl: 250, loggedAt: new Date().toISOString() },
+    });
     const onOptimisticAdd = vi.fn();
     const user = userEvent.setup();
 
@@ -46,7 +52,10 @@ describe("AddWaterButton quick-add", () => {
   });
 
   it("shows an error toast and does not call onOptimisticAdd's follow-up on failure", async () => {
-    addWaterAction.mockResolvedValue({ ok: false, error: { code: "VALIDATION", message: "Menge ungültig." } });
+    addWaterAction.mockResolvedValue({
+      ok: false,
+      error: { code: "VALIDATION", message: "Menge ungültig." },
+    });
     const user = userEvent.setup();
 
     render(<AddWaterButton date={DATE} amountMl={330} />);
