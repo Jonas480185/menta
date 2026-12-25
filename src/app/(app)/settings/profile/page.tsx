@@ -12,6 +12,9 @@ export const metadata: Metadata = { title: "Körperdaten" };
 export default async function ProfilePage() {
   const ctx = await getServiceContext();
   const [p, weightKg] = await Promise.all([getProfile(ctx), getCurrentWeightKg(ctx)]);
+  // Listed on the server: browsers disagree about the set, which would break hydration.
+  const zones = Intl.supportedValuesOf("timeZone");
+  if (!zones.includes(p.timezone)) zones.unshift(p.timezone);
   return (
     <Page>
       {/* Same left edge as the other settings pages, the form itself stays narrow. */}
@@ -20,6 +23,7 @@ export default async function ProfilePage() {
         <ProfileForm
           today={todayInTimezone(ctx.timezone)}
           weightKg={weightKg}
+          timezones={zones}
           initial={{
             sex: p.sex,
             birthDate: p.birthDate,
@@ -30,6 +34,7 @@ export default async function ProfilePage() {
             goalPace: p.goalPace,
             waterGoalMl: p.waterGoalMl,
             stepGoal: p.stepGoal,
+            timezone: p.timezone,
           }}
         />
         <p className="mt-4 text-body-sm text-muted-foreground">

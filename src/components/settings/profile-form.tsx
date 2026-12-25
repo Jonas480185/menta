@@ -33,6 +33,7 @@ export interface ProfileFormValues {
   goalPace: GoalPace | null;
   waterGoalMl: number;
   stepGoal: number;
+  timezone: string;
 }
 
 const selectClass = "focus-ring h-11 w-full rounded-control border border-input bg-card px-3 text-body";
@@ -53,10 +54,12 @@ export function ProfileForm({
   initial,
   today,
   weightKg,
+  timezones,
 }: {
   initial: ProfileFormValues;
   today: string;
   weightKg: number | null;
+  timezones: string[];
 }) {
   const router = useRouter();
   const [v, setV] = useState(initial);
@@ -177,7 +180,8 @@ export function ProfileForm({
               >
                 {GOAL_PACES.filter((p) => p.goal === goalType).map((p) => (
                   <option key={p.pace} value={p.pace}>
-                    {p.label}
+                    {/* The full label does not fit the control column. */}
+                    {p.shortLabel}, ≈ {formatNumber(p.approxWeeklyKg, { maxFractionDigits: 2 })} kg pro Woche
                   </option>
                 ))}
               </select>
@@ -223,6 +227,22 @@ export function ProfileForm({
             step={500}
             aria-label="Schrittziel"
           />
+        </Row>
+      </RowGroup>
+
+      <RowGroup title="Tag und Uhrzeit">
+        <Row label="Zeitzone">
+          <select
+            className={selectClass}
+            value={v.timezone}
+            onChange={(e) => set("timezone", e.target.value)}
+          >
+            {timezones.map((zone) => (
+              <option key={zone} value={zone}>
+                {zone.replaceAll("_", " ")}
+              </option>
+            ))}
+          </select>
         </Row>
       </RowGroup>
 

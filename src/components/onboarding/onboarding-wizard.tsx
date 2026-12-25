@@ -165,6 +165,7 @@ export function OnboardingWizard({ today, userKey }: { today: string; userKey: s
   }, [macroMode, kcal, percents, grams, weightKg, targetKg, heightCm, effectiveGoal, activity]);
 
   const finish = useAction(completeOnboardingAction, {
+    toastOnError: "auto",
     onSuccess: () => {
       clearDraft(userKey);
       router.replace("/today");
@@ -292,6 +293,7 @@ export function OnboardingWizard({ today, userKey }: { today: string; userKey: s
       macroMode,
       percents: macroMode === "percent" ? percents : undefined,
       grams: macroMode === "grams" ? { proteinG: grams.proteinG ?? 0, fatG: grams.fatG ?? 0 } : undefined,
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     });
   };
 

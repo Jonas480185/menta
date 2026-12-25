@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { inTransaction, type ServiceContext } from "@/server/context";
 import { userProfiles } from "@/server/db/schema";
-import { calculateAge, deficitBlock } from "@/domain/calories";
+import { calculateAge, deficitBlock, TimezoneSchema } from "@/domain/calories";
 import { todayInTimezone } from "@/lib/dates";
 import { updateProfile } from "@/server/services/profile";
 import { assertTargetAllowed, recalculateAndStore } from "@/server/services/calories";
@@ -24,6 +24,8 @@ export const onboardingSchema = z.object({
   macroMode: z.enum(["percent", "grams", "auto"]),
   percents: z.object({ protein: z.number(), carbs: z.number(), fat: z.number() }).optional(),
   grams: z.object({ proteinG: z.number(), fatG: z.number() }).optional(),
+  /** IANA name as the browser reports it; decides which calendar day "today" is. */
+  timezone: z.string().optional(),
 });
 export type OnboardingInput = z.infer<typeof onboardingSchema>;
 
@@ -33,7 +35,10 @@ export type OnboardingInput = z.infer<typeof onboardingSchema>;
  */
 export async function completeOnboarding(ctx: ServiceContext, raw: OnboardingInput): Promise<void> {
   const input = onboardingSchema.parse(raw);
-  await inTransaction(ctx, async (tx) => {
+  // A zone the server cannot read must not stop the onboarding: the current one stays.
+  const zone = TimezoneSchema.safeParse(input.timezone);
+  const timezone = zone.success ? zone.data : ctx.timezone;
+  await inTransaction({ ...ctx, timezone }, async (tx) => {
     const today = todayInTimezone(tx.timezone);
     const blocked =
       input.goalType === "lose" &&
@@ -51,6 +56,7 @@ export async function completeOnboarding(ctx: ServiceContext, raw: OnboardingInp
       activityLevel: input.activityLevel,
       goalType,
       goalPace: goalType === "maintain" ? null : input.goalPace,
+      timezone,
     });
     await upsertWeight(tx, { date: today, weightKg: input.weightKg });
     await recalculateAndStore(tx);
