@@ -1322,6 +1322,7 @@
       "usdaDescription": "Snacks, potato chips, plain, salted",
       "servings": [
         { "label": "1 Handvoll", "unit": "serving", "grams": 25 },
+        { "label": "1 Stück", "unit": "piece", "grams": 2 },
         { "label": "1 Tüte", "unit": "package", "grams": 175 }
       ]
     },
@@ -3449,7 +3450,8 @@
       "fdcId": 170581,
       "usdaDescription": "Nuts, hazelnuts or filberts",
       "servings": [
-        { "label": "1 Handvoll", "unit": "serving", "grams": 30 }
+        { "label": "1 Handvoll", "unit": "serving", "grams": 30 },
+        { "label": "1 Stück", "unit": "piece", "grams": 1.5 }
       ]
     },
     {
@@ -3459,7 +3461,8 @@
       "fdcId": 170162,
       "usdaDescription": "Nuts, cashew nuts, raw",
       "servings": [
-        { "label": "1 Handvoll", "unit": "serving", "grams": 30 }
+        { "label": "1 Handvoll", "unit": "serving", "grams": 30 },
+        { "label": "1 Stück", "unit": "piece", "grams": 1.6 }
       ]
     },
     {
@@ -3469,7 +3472,8 @@
       "fdcId": 174262,
       "usdaDescription": "Peanuts, all types, dry-roasted, with salt",
       "servings": [
-        { "label": "1 Handvoll", "unit": "serving", "grams": 30 }
+        { "label": "1 Handvoll", "unit": "serving", "grams": 30 },
+        { "label": "1 Stück", "unit": "piece", "grams": 0.8 }
       ]
     },
     {
@@ -3479,7 +3483,8 @@
       "fdcId": 172430,
       "usdaDescription": "Peanuts, all types, raw",
       "servings": [
-        { "label": "1 Handvoll", "unit": "serving", "grams": 30 }
+        { "label": "1 Handvoll", "unit": "serving", "grams": 30 },
+        { "label": "1 Stück", "unit": "piece", "grams": 0.8 }
       ]
     },
     {
@@ -3500,7 +3505,8 @@
       "fdcId": 169426,
       "usdaDescription": "Nuts, pistachio nuts, dry roasted, with salt added",
       "servings": [
-        { "label": "1 Handvoll", "unit": "serving", "grams": 30 }
+        { "label": "1 Handvoll", "unit": "serving", "grams": 30 },
+        { "label": "1 Stück", "unit": "piece", "grams": 0.7 }
       ]
     },
     {
@@ -3520,7 +3526,8 @@
       "fdcId": 170178,
       "usdaDescription": "Nuts, macadamia nuts, raw",
       "servings": [
-        { "label": "1 Handvoll", "unit": "serving", "grams": 30 }
+        { "label": "1 Handvoll", "unit": "serving", "grams": 30 },
+        { "label": "1 Stück", "unit": "piece", "grams": 2.5 }
       ]
     },
     {
@@ -3530,7 +3537,8 @@
       "fdcId": 170182,
       "usdaDescription": "Nuts, pecans",
       "servings": [
-        { "label": "1 Handvoll", "unit": "serving", "grams": 30 }
+        { "label": "1 Handvoll", "unit": "serving", "grams": 30 },
+        { "label": "1 Stück", "unit": "piece", "grams": 2 }
       ]
     },
     {
@@ -4189,7 +4197,8 @@
       "fdcId": 167558,
       "usdaDescription": "Snacks, tortilla chips, plain, white corn, salted",
       "servings": [
-        { "label": "1 Handvoll", "unit": "serving", "grams": 25 }
+        { "label": "1 Handvoll", "unit": "serving", "grams": 25 },
+        { "label": "1 Stück", "unit": "piece", "grams": 2.5 }
       ]
     },
     {

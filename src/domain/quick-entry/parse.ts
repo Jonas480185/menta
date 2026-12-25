@@ -45,6 +45,10 @@ export interface ParsedItem {
   size?: ItemSize;
   /** "etwas", "ein paar": an amount was meant but not stated. */
   vague?: boolean;
+  /** A zero was typed, which is not the same as leaving the amount out. */
+  zero?: boolean;
+  /** The typed number was larger than the limit and got cut. */
+  cut?: boolean;
 }
 
 export interface ParsedPhrase {
@@ -178,7 +182,12 @@ const UNICODE_FRACTIONS: Record<string, string> = {
   "⅔": "2/3",
 };
 
-const DIGITS_RE = /^(\d+(?:[.,]\d+)?|\d+\/\d+)$/;
+/** German grouping ("1.500", "1.000,5"). A leading zero means the dot is a decimal point. */
+const GROUPED = String.raw`[1-9]\d{0,2}(?:\.\d{3})+(?:,\d+)?`;
+const DECIMAL = String.raw`${GROUPED}|\d+(?:[.,]\d+)?`;
+const GROUPED_RE = new RegExp(`^${GROUPED}$`);
+const DIGITS_RE = new RegExp(`^(${DECIMAL}|\\d+/\\d+)$`);
+const RANGE_RE = new RegExp(`^(${DECIMAL})-(${DECIMAL})$`);
 
 function digitValue(token: string): number | null {
   if (!DIGITS_RE.test(token)) return null;
@@ -186,7 +195,8 @@ function digitValue(token: string): number | null {
     const [a, b] = token.split("/").map(Number);
     return b === 0 ? null : a / b;
   }
-  return Number(token.replace(",", "."));
+  const plain = GROUPED_RE.test(token) ? token.replaceAll(".", "") : token;
+  return Number(plain.replace(",", "."));
 }
 
 interface NumberRead {
@@ -216,7 +226,7 @@ function readSimpleNumber(tokens: string[], i: number): NumberRead | null {
 
 /** Number or range: "2-3", "2 bis 3". */
 function readNumber(tokens: string[], i: number): NumberRead | null {
-  const dashed = /^(\d+(?:[.,]\d+)?)-(\d+(?:[.,]\d+)?)$/.exec(tokens[i] ?? "");
+  const dashed = RANGE_RE.exec(tokens[i] ?? "");
   const ranged = (min: number, max: number, next: number): NumberRead => ({
     value: (min + max) / 2,
     next,
@@ -376,6 +386,8 @@ export function parseItem(raw: string): ParsedItem | null {
     ...(amount.range && { range: amount.range }),
     ...(amount.size && { size: amount.size }),
     ...(amount.vague && { vague: true }),
+    ...(amount.quantity === 0 && { zero: true }),
+    ...(amount.quantity !== null && amount.quantity > MAX_QUANTITY && { cut: true }),
   };
 }
 
@@ -389,6 +401,12 @@ function asAddition(item: ParsedItem, first: ParsedItem): ParsedItem {
   return { ...item, unit: "splash", unitWord: "Schuss" };
 }
 
+/**
+ * A full stop between two items. Not after a list number ("1. Banane"), a single letter ("i. Tr.")
+ * or a common abbreviation; the next part has to start like a new item.
+ */
+const SENTENCE_END =
+  /(?<!(?:^|\s)\d{1,2})(?<!(?<!\p{L})(?:\p{L}|[Ss]tk|[Ss]t|[Cc]a|[Gg]r|EL|el|TL|tl|[Pp]ck|[Mm]in|bzw|inkl|evtl|ggf|[Ee]ssl|[Nn]r|[Tt]r))\.\s+(?=[\p{Lu}\d])/gu;
 const HARD_SPLIT = /[\n\r;+•]|(?<!\d),|,(?!\d)|\s(?:plus|sowie|dazu)\s(?!$)/i;
 const SOFT_SPLIT = /\s+(?:und|mit(?!\s+\d+(?:[.,]\d+)?\s*%)|&)\s+/i;
 
@@ -404,7 +422,10 @@ function cleanSegment(segment: string): string {
 
 export function parseQuickEntry(input: string): ParseResult {
   const truncated = input.length > MAX_TEXT_LENGTH;
-  const text = input.slice(0, MAX_TEXT_LENGTH).replace(/\bhalb\s+und\s+halb\b/gi, "halb-und-halb");
+  const text = input
+    .slice(0, MAX_TEXT_LENGTH)
+    .replace(/\bhalb\s+und\s+halb\b/gi, "halb-und-halb")
+    .replace(SENTENCE_END, "\n");
   const restore = (s: string) => s.replace(/halb-und-halb/g, "halb und halb");
 
   const phrases: ParsedPhrase[] = [];

@@ -33,9 +33,34 @@ export interface ServingChoice {
   /** Total amount in the food's basis (g or ml). */
   grams: number;
   assumptions: string[];
+  /** The portion does not answer the typed number; the user has to look at it. */
+  uncertain?: true;
+  /** A zero was typed: there is nothing to log until an amount is entered. */
+  needsAmount?: true;
 }
 
 export const MAX_GRAMS = 10_000;
+
+/** One line above this is far more likely a typing slip than a meal. */
+const MAX_PLAUSIBLE_GRAMS = 3000;
+const MAX_PLAUSIBLE_KCAL = 5000;
+
+/** Judged on what would be logged, because "10000" is harmless or absurd depending on the unit. */
+export function isImplausibleAmount(grams: number, kcal: number): boolean {
+  return grams > MAX_PLAUSIBLE_GRAMS || kcal > MAX_PLAUSIBLE_KCAL;
+}
+
+/** Pieces below this weight are eaten by the handful, so one of them is never the usual portion. */
+const SMALL_PIECE_GRAMS = 10;
+const MAX_SMALL_PIECES = 100;
+
+/** Servings that a bare number counts: pieces, slices and containers, not handfuls or portions. */
+function countsNaturally(s: ServingOption): boolean {
+  return (
+    ["piece", "slice", "cup", "glass", "can", "bottle", "package"].includes(s.unit) ||
+    /stück|riegel|becher|scheibe/i.test(s.label)
+  );
+}
 
 const number = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 2 });
 
@@ -107,6 +132,7 @@ function describe(s: ServingOption, basis: NutrientBasis): string {
 }
 
 function byGrams(food: ServingFood, grams: number, assumptions: string[]): ServingChoice {
+  if (grams > MAX_GRAMS) assumptions = [...assumptions, "Menge auf 10 kg gekürzt"];
   const capped = Math.min(Math.max(grams, 0.1), MAX_GRAMS);
   return {
     servingId: null,
@@ -127,7 +153,7 @@ function byServing(
   const quantity =
     Math.round((count / (serving.amount > 0 && !isMeasure(serving) ? serving.amount : 1)) * 1000) / 1000;
   const grams = serving.grams * quantity;
-  if (grams > MAX_GRAMS) return byGrams(food, MAX_GRAMS, [...assumptions, "Menge auf 10 kg begrenzt"]);
+  if (grams > MAX_GRAMS) return byGrams(food, MAX_GRAMS, [...assumptions, "Menge auf 10 kg gekürzt"]);
   return {
     servingId: serving.id,
     servingLabel: serving.label,
@@ -137,8 +163,24 @@ function byServing(
   };
 }
 
-export function chooseServing(
-  item: Pick<ParsedItem, "quantity" | "unit" | "unitWord" | "range" | "size" | "vague">,
+type Amount = Pick<
+  ParsedItem,
+  "quantity" | "unit" | "unitWord" | "range" | "size" | "vague" | "zero" | "cut"
+>;
+
+export function chooseServing(item: Amount, food: ServingFood, last?: LastPortion | null): ServingChoice {
+  if (item.zero) {
+    // The usual portion stays selected, so that typing a number is all that is left to do.
+    const choice = portionFor({ ...item, zero: false }, food, null);
+    return { ...choice, assumptions: ["0 angegeben. Bitte trag eine Menge ein."], needsAmount: true };
+  }
+  const choice = portionFor(item, food, last);
+  if (!item.cut || choice.assumptions.some((a) => a.includes("gekürzt"))) return choice;
+  return { ...choice, assumptions: [...choice.assumptions, "Zahl auf 10.000 gekürzt"] };
+}
+
+function portionFor(
+  item: Amount,
   food: ServingFood,
   last?: LastPortion | null,
 ): ServingChoice {
@@ -183,10 +225,23 @@ export function chooseServing(
 
   const counted = countableServing(food, item.size);
   if (item.quantity !== null) {
+    const smallPiece = counted?.unit === "piece" && counted.grams < SMALL_PIECE_GRAMS;
+    if (smallPiece && item.quantity <= MAX_SMALL_PIECES) return byServing(food, counted, item.quantity, notes);
     // "200 Quark" means grams, nobody eats 200 pieces.
     if (item.quantity >= 20) {
       notes.push(`Als ${number.format(item.quantity)} ${basis} gelesen`);
       return byGrams(food, item.quantity, notes);
+    }
+    if (counted && item.quantity > 1 && !countsNaturally(counted)) {
+      const one = byServing(food, counted, counted.amount, []);
+      return {
+        ...one,
+        assumptions: [
+          ...notes,
+          `${number.format(item.quantity)} nicht hochgerechnet, eingesetzt ist ${describe(counted, basis)}`,
+        ],
+        uncertain: true,
+      };
     }
     if (counted) {
       if (counted.unit !== "piece") notes.push(`Gezählt als ${describe(counted, basis)}`);
@@ -211,7 +266,9 @@ export function chooseServing(
       return byGrams(food, last.quantity * 100, [...notes, "Menge wie beim letzten Mal"]);
   }
   // Without a count the default serving is still the best guess, even a large package.
-  const fallback = counted ?? food.servings.find((s) => s.isDefault);
+  const tooSmall = counted?.unit === "piece" && counted.grams < SMALL_PIECE_GRAMS;
+  const standard = food.servings.find((s) => s.isDefault);
+  const fallback = tooSmall ? (standard ?? counted) : (counted ?? standard);
   const why = item.vague ? "Ungenaue Menge, angenommen" : "Menge angenommen";
   if (fallback)
     return byServing(food, fallback, isMeasure(fallback) ? 1 : fallback.amount, [

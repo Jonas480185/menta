@@ -154,3 +154,45 @@ describe("junk and limits", () => {
     expect(parseItem("99999999 g Reis")!.quantity).toBe(10_000);
   });
 });
+
+describe("German number formatting", () => {
+  it.each([
+    ["1.000 g Reis", 1000, "g"],
+    ["1.500 ml Wasser", 1500, "ml"],
+    ["1,5 l Wasser", 1500, "ml"],
+    ["1.000,5 g Reis", 1000.5, "g"],
+    ["Reis 1.000 g", 1000, "g"],
+    ["1.000-1.200 g Reis", 1100, "g"],
+    ["0.500 l Saft", 500, "ml"],
+  ])("reads %s", (text, quantity, unit) => {
+    expect(parseItem(text)).toMatchObject({ quantity, unit });
+  });
+});
+
+describe("zero and cut amounts", () => {
+  it("keeps an explicit zero apart from a missing amount", () => {
+    expect(parseItem("0 Eier")).toMatchObject({ quantity: null, zero: true, name: "Ei" });
+    expect(parseItem("Eier")).not.toHaveProperty("zero");
+  });
+
+  it("says when an amount was cut", () => {
+    expect(parseItem("99999 kg Reis")).toMatchObject({ quantity: 10_000, cut: true });
+    expect(parseItem("500 g Reis")).not.toHaveProperty("cut");
+  });
+});
+
+describe("sentences", () => {
+  const names = (text: string) => parseQuickEntry(text).phrases.flatMap((p) => p.items.map((i) => i.name));
+
+  it("separates items at a full stop", () => {
+    expect(names("2 Eier. 1 Banane")).toEqual(["Ei", "Banane"]);
+    expect(names("Haferflocken. Banane.")).toEqual(["Haferflocken", "Banane"]);
+  });
+
+  it("leaves abbreviations and list numbers alone", () => {
+    expect(names("2 Stk. Toast")).toEqual(["Toast"]);
+    expect(names("ca. 100 g Reis")).toEqual(["Reis"]);
+    expect(names("1. Banane\n2. Apfel")).toEqual(["Banane", "Apfel"]);
+    expect(names("Schmelzkäse 45 % i. Tr. 30 g")).toHaveLength(1);
+  });
+});

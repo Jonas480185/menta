@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseItem } from "./parse";
-import { chooseServing, type ServingFood, type ServingOption } from "./serving";
+import { chooseServing, isImplausibleAmount, type ServingFood, type ServingOption } from "./serving";
 
 const serving = (
   id: string,
@@ -134,5 +134,53 @@ describe("chooseServing", () => {
 
   it("caps absurd amounts", () => {
     expect(choose("5000 Scheiben Brot", bread).grams).toBeLessThanOrEqual(10_000);
+  });
+});
+
+describe("counting things that have no piece size", () => {
+  const food = (servings: ServingOption[]): ServingFood => ({ basis: "g", densityGPerMl: null, servings });
+  const nuts = food([serving("handful", "1 Handvoll", "serving", 30, { isDefault: true })]);
+  const pasta = food([serving("plate", "1 Portion", "serving", 250, { isDefault: true })]);
+  const cashews = food([
+    serving("handful", "1 Handvoll", "serving", 30, { isDefault: true }),
+    serving("nut", "1 Stück", "piece", 1.6),
+  ]);
+
+  it.each([
+    ["10 Cashewkerne", nuts, 30],
+    ["12 Nudeln", pasta, 250],
+    ["3 Nüsse", nuts, 30],
+  ])("does not multiply a handful or portion: %s", (text, f, grams) => {
+    const choice = chooseServing(parseItem(text)!, f);
+    expect(choice).toMatchObject({ grams, quantity: 1, uncertain: true });
+    expect(choice.assumptions.join(" ")).toContain("eingesetzt ist");
+  });
+
+  it("counts small pieces once the food has a piece size", () => {
+    expect(chooseServing(parseItem("10 Cashewkerne")!, cashews)).toMatchObject({ servingId: "nut", grams: 16 });
+    expect(chooseServing(parseItem("25 Cashewkerne")!, cashews)).toMatchObject({ servingId: "nut", grams: 40 });
+    expect(chooseServing(parseItem("80 Cashewkerne")!, cashews).uncertain).toBeUndefined();
+  });
+
+  it("does not take one nut for an entry without a number", () => {
+    expect(chooseServing(parseItem("Cashewkerne")!, cashews)).toMatchObject({ servingId: "handful", grams: 30 });
+  });
+
+  it("marks a zero as missing", () => {
+    expect(chooseServing(parseItem("0 Cashewkerne")!, nuts)).toMatchObject({ needsAmount: true });
+  });
+
+  it("says when the weight was limited", () => {
+    expect(chooseServing(parseItem("99999 kg Cashewkerne")!, nuts).assumptions.join(" ")).toContain("gekürzt");
+  });
+});
+
+describe("isImplausibleAmount", () => {
+  it("judges the resulting weight and energy, not the count", () => {
+    expect(isImplausibleAmount(10_000, 14_300)).toBe(true);
+    expect(isImplausibleAmount(500_000, 715_000)).toBe(true);
+    expect(isImplausibleAmount(900, 8_000)).toBe(true);
+    expect(isImplausibleAmount(3000, 0)).toBe(false);
+    expect(isImplausibleAmount(400, 1000)).toBe(false);
   });
 });

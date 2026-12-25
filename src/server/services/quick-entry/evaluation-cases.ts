@@ -88,6 +88,7 @@ export const CASES: [input: string, expected: Expected[]][] = [
   ["ein Stück Pizza", [[/^Pizza Margherita/, 45]]],
   ["Hafermilch 200 ml", [[/haferm|hafer drink|haferdrink/i, 200]]],
   ["50 g Cashewkerne", [[/^Cashewkerne$/, 50]]],
+  ["10 Cashewkerne", [[/^Cashewkerne$/, 16]]],
   ["1 Tafel Schokolade", [[/^Vollmilchschokolade$/, 100]]],
   [
     "Semmel mit Leberwurst",

@@ -53,6 +53,8 @@ export interface QuickEntryChoice {
   nutrients: { kcal: number; proteinG: number; carbsG: number; fatG: number };
   /** German, user-facing: everything about this line that was guessed. */
   assumptions: string[];
+  /** A zero was typed: the amount field starts empty. */
+  needsAmount?: boolean;
 }
 
 export interface QuickEntryItem {
@@ -253,7 +255,8 @@ function toChoice(
       basis: food.nutrientBasis,
       per100: { kcal: food.kcal, proteinG: food.proteinG, carbsG: food.carbsG, fatG: food.fatG },
     },
-    confidence,
+    confidence: choice.uncertain ? "low" : confidence,
+    ...(choice.needsAmount && { needsAmount: true }),
     fromHistory: !!food.inHistory,
     servings: servings.map((s) => ({ id: s.id, label: s.label, grams: s.grams })),
     servingId: choice.servingId,
@@ -363,6 +366,8 @@ export const parsedAmountSchema = z.object({
   range: z.object({ min: z.number().nonnegative(), max: z.number().nonnegative() }).optional(),
   size: z.enum(["small", "medium", "large"]).optional(),
   vague: z.boolean().optional(),
+  zero: z.boolean().optional(),
+  cut: z.boolean().optional(),
 });
 
 /** Same portion logic for a food the user picked by hand (replacing a match or an unmatched item). */
