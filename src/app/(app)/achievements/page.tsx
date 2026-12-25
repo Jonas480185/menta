@@ -38,9 +38,10 @@ export default async function AchievementsPage() {
         eyebrow={`${reached.length} von ${achievements.length} erreicht`}
       />
 
-      <div className="flex items-center gap-4 border-y border-border py-4">
+      {/* Beside Milo the three labels wrap on a phone, so the figures take the full width under it. */}
+      <div className="flex flex-col items-start gap-3 border-y border-border py-4 sm:flex-row sm:items-center sm:gap-4">
         <MiloBuddy mood={streak.current >= 3 ? "streak" : "happy"} size={64} />
-        <div className="grid min-w-0 flex-1 grid-cols-3 gap-3">
+        <div className="grid w-full min-w-0 grid-cols-3 gap-3 sm:max-w-lg sm:flex-1">
           <Stat label="Serie" value={streak.current} unit={streak.current === 1 ? "Tag" : "Tage"} />
           <Stat label="Längste Serie" value={streak.longest} unit={streak.longest === 1 ? "Tag" : "Tage"} />
           <Stat label="Letzte 4 Wochen" value={streak.consistency} unit="%" />

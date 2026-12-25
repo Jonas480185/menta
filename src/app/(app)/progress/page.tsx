@@ -288,9 +288,9 @@ function Expenditure({ report }: { report: EnergyBalanceReport }) {
               {done} von {requirements.length} Voraussetzungen erfüllt.
             </p>
             <span aria-hidden className="flex gap-1">
-              {/* One segment per requirement, filled once it is met: the bar says what the count says. */}
-              {requirements.map((r) => (
-                <span key={r.kind} className={cn("h-1.5 flex-1 rounded-full", r.done ? "bg-band-1" : "bg-band-free")} />
+              {/* One segment per requirement, filled from the left as they are met: it draws the count. */}
+              {requirements.map((r, index) => (
+                <span key={r.kind} className={cn("h-1.5 flex-1 rounded-full", index < done ? "bg-band-1" : "bg-band-free")} />
               ))}
             </span>
           </>

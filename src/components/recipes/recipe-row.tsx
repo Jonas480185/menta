@@ -22,11 +22,12 @@ export function RecipeRow({ recipe }: { recipe: RecipeListItem }) {
     >
       <span className="min-w-0">
         <span className="block text-headline break-words hyphens-auto text-foreground">{recipe.name}</span>
-        {/* One line of facts: how much it makes and what one portion holds. */}
-        <span className="mt-0.5 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-body-sm text-muted-foreground">
-          <span>{formatPortions(recipe.servings)}</span>
-          {p && <MacroLine proteinG={p.proteinG} carbsG={p.carbsG} fatG={p.fatG} />}
-        </span>
+        {/* One line of facts, all about one portion like the energy beside it. */}
+        {p ? (
+          <MacroLine className="mt-1" proteinG={p.proteinG} carbsG={p.carbsG} fatG={p.fatG} />
+        ) : (
+          <span className="block text-body-sm text-muted-foreground">{formatPortions(recipe.servings)}</span>
+        )}
       </span>
       <span className="text-right">
         <span className="tabular block text-stat-sm text-foreground">{p ? formatNumber(p.kcal) : "–"}</span>
