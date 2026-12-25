@@ -11,7 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { ruledList } from "@/components/ui/tokens";
 import { parseQuickEntry } from "@/domain/quick-entry/parse";
-import { formatNumber } from "@/lib/format";
+import { formatKcal } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { FoodListItem } from "@/server/services/foods";
 
@@ -35,6 +35,26 @@ function listedFoods(query: string): number {
   const count = parseQuickEntry(query).phrases.length;
   if (count > 1) return count;
   return /^\d+([.,]\d+)?\s*[^\d\s]/.test(query) ? 1 : 0;
+}
+
+/** A first screenful of results; the ranking puts what is usually meant on top. */
+const RESULTS_SHOWN = 8;
+
+/**
+ * Every row states the energy per 100 first, so rows compare with each other. The portion (for
+ * history rows the one the plus repeats) comes second.
+ */
+function facts(item: FoodListItem): string {
+  const portion = item.repeat ?? item.serving;
+  return [
+    `${formatKcal(item.per100.kcal)} je 100 ${item.basis}`,
+    portion && portion.label !== `100 ${item.basis}`
+      ? `${portion.label}: ${formatKcal((item.per100.kcal * portion.grams) / 100)}`
+      : null,
+    item.brandName,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 /** Keeps the runs of equal sections together, in the order the server ranked them. */
@@ -71,7 +91,10 @@ export function LogSearch({
   const quickAdd = useQuickAdd(date, mealId);
 
   const q = query.trim();
-  const items = q ? search.items : quickPicks;
+  const all = q ? search.items : quickPicks;
+  // Remembered per query, so a new search starts short again.
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const items = q && expanded !== q ? all.slice(0, RESULTS_SHOWN) : all;
   const listed = q ? listedFoods(q) : 0;
   const detailHref = (id: string) => `/log/food/${id}?date=${date}&meal=${mealId}`;
   const textHref = `/log/text?date=${date}&meal=${mealId}`;
@@ -185,21 +208,12 @@ export function LogSearch({
               <section key={`${group.section}-${index}`} aria-label={SECTION_LABEL[group.section]}>
                 <h2 className="pb-1.5 text-overline text-muted-foreground">{SECTION_LABEL[group.section]}</h2>
                 <ul className={ruledList}>
-                  {group.items.map((item) => {
-                    // Recent foods show the portion the plus adds, everything else its default serving.
-                    const s = item.repeat ?? item.serving;
-                    const kcal = s ? (item.per100.kcal * s.grams) / 100 : item.per100.kcal;
-                    return (
+                  {group.items.map((item) => (
                       <FoodRow
                         key={item.id}
                         href={detailHref(item.id)}
                         name={item.name}
-                        meta={[
-                          item.brandName,
-                          `${formatNumber(kcal)} kcal · ${s?.label ?? `100 ${item.basis}`}`,
-                        ]
-                          .filter(Boolean)
-                          .join(" · ")}
+                        meta={facts(item)}
                         action={
                           ADDABLE.has(item.section) && (
                             <AddButton
@@ -216,11 +230,15 @@ export function LogSearch({
                           )
                         }
                       />
-                    );
-                  })}
+                  ))}
                 </ul>
               </section>
             ))}
+            {items.length < all.length && (
+              <Button variant="secondary" onClick={() => setExpanded(q)}>
+                Mehr anzeigen
+              </Button>
+            )}
           </div>
         )}
         <p className="text-center text-caption text-muted-foreground">

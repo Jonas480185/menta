@@ -234,7 +234,7 @@ function SearchStep({
                       {formatKcal(food.per100.kcal)}
                     </span>
                     <span className="text-caption text-muted-foreground">
-                      pro 100{NBSP}
+                      je 100{NBSP}
                       {food.basis}
                     </span>
                   </span>
@@ -304,7 +304,7 @@ function AmountStep({
         <div className="flex min-w-0 flex-col gap-0.5 pt-1.5">
           <p className="text-headline text-foreground">{food.name}</p>
           <p className="text-body-sm text-muted-foreground">
-            {formatKcal(food.per100.kcal)} pro 100{NBSP}
+            {formatKcal(food.per100.kcal)} je 100{NBSP}
             {food.basis}
             {food.brandName ? ` · ${food.brandName}` : ""}
           </p>

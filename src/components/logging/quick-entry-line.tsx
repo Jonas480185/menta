@@ -152,7 +152,7 @@ function FoodSwap({
                   {pendingId === food.id ? (
                     <Spinner />
                   ) : (
-                    `${formatNumber(food.per100.kcal)} kcal / 100 ${food.basis}`
+                    `${formatNumber(food.per100.kcal)} kcal je 100 ${food.basis}`
                   )}
                 </span>
               </button>

@@ -50,7 +50,7 @@ export default async function FoodsPage() {
                   key={f.id}
                   href={`/foods/${f.id}/edit`}
                   name={f.name}
-                  meta={[f.brandName, `${formatNumber(f.kcal)} kcal / 100 ${f.nutrientBasis}`]
+                  meta={[`${formatNumber(f.kcal)} kcal je 100 ${f.nutrientBasis}`, f.brandName]
                     .filter(Boolean)
                     .join(" · ")}
                 />
@@ -68,7 +68,7 @@ export default async function FoodsPage() {
                   key={f.id}
                   href={`/log/food/${f.id}`}
                   name={f.name}
-                  meta={[f.brandName, `${formatNumber(f.per100.kcal)} kcal / 100 ${f.basis}`]
+                  meta={[`${formatNumber(f.per100.kcal)} kcal je 100 ${f.basis}`, f.brandName]
                     .filter(Boolean)
                     .join(" · ")}
                 />
