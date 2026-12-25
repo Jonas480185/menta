@@ -55,7 +55,8 @@ export default async function ProgressPage({ searchParams }: PageProps<"/progres
 
   return (
     <Page>
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      {/* The range applies to both columns, so it closes a header that runs across both. */}
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:border-b lg:border-border lg:pb-4">
         <h1 className="text-title lg:text-[2.25rem]">Fortschritt</h1>
         <div className="lg:w-[22rem]">
           <RangeSwitch value={range} />
@@ -273,12 +274,6 @@ function Expenditure({ report }: { report: EnergyBalanceReport }) {
               estimateKcal={estimate.expenditureKcal}
               targetKcal={report.currentTargetKcal}
             />
-            {report.currentTargetKcal !== null && (
-              <p className="tabular flex items-center gap-2 text-caption text-muted-foreground">
-                <span aria-hidden className="h-3 border-l-2 border-dashed border-band-mark" />
-                Dein Tagesziel {formatNumber(report.currentTargetKcal)} kcal
-              </p>
-            )}
             {suggestion.status === "available" && (
               <p className="text-body-sm text-muted-foreground">
                 Menta schlägt ein Tagesziel von{" "}
@@ -293,10 +288,9 @@ function Expenditure({ report }: { report: EnergyBalanceReport }) {
               {done} von {requirements.length} Voraussetzungen erfüllt.
             </p>
             <span aria-hidden className="flex gap-1">
+              {/* One segment per requirement, filled once it is met: the bar says what the count says. */}
               {requirements.map((r) => (
-                <span key={r.kind} className="h-1.5 flex-1 overflow-hidden rounded-full bg-band-free">
-                  <span className="block h-full bg-band-1" style={{ width: `${r.progress * 100}%` }} />
-                </span>
+                <span key={r.kind} className={cn("h-1.5 flex-1 rounded-full", r.done ? "bg-band-1" : "bg-band-free")} />
               ))}
             </span>
           </>

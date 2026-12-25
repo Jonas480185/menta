@@ -192,36 +192,38 @@ export function WeightProgressView({ trend, entries, today }: WeightProgressView
             )}
           </section>
 
-          <Section title="Verlauf">
-            <div className="flex flex-col gap-4">
-              <SegmentedControl
-                aria-label="Zeitraum"
-                options={WEIGHT_RANGES.map((r) => ({ value: r.value, label: r.label, ariaLabel: r.ariaLabel }))}
-                value={range}
-                onValueChange={setRange}
-                size="sm"
-                block
-              />
-              <RangeChart
-                points={trend.points}
-                range={range}
-                today={today}
-                goalKg={trend.goal?.targetKg ?? null}
-                showAverage={showAverage}
-                showTrend={hasTrend}
-              />
-              <div className="flex min-h-11 items-center justify-between gap-3 border-t border-border pt-1">
-                <Label htmlFor="weight-show-avg" className="font-normal text-muted-foreground">
-                  7-Tage-Durchschnitt anzeigen
-                </Label>
-                <Switch id="weight-show-avg" checked={showAverage} onCheckedChange={setShowAverage} />
+          {/* Fewer readings than a trend needs make no curve worth reading. */}
+          {hasTrend && (
+            <Section title="Verlauf">
+              <div className="flex flex-col gap-4">
+                <SegmentedControl
+                  aria-label="Zeitraum"
+                  options={WEIGHT_RANGES.map((r) => ({ value: r.value, label: r.label, ariaLabel: r.ariaLabel }))}
+                  value={range}
+                  onValueChange={setRange}
+                  size="sm"
+                  block
+                />
+                <RangeChart
+                  points={trend.points}
+                  range={range}
+                  today={today}
+                  goalKg={trend.goal?.targetKg ?? null}
+                  showAverage={showAverage}
+                />
+                <div className="flex min-h-11 items-center justify-between gap-3 border-t border-border pt-1">
+                  <Label htmlFor="weight-show-avg" className="font-normal text-muted-foreground">
+                    7-Tage-Durchschnitt anzeigen
+                  </Label>
+                  <Switch id="weight-show-avg" checked={showAverage} onCheckedChange={setShowAverage} />
+                </div>
               </div>
-            </div>
-          </Section>
+            </Section>
+          )}
         </div>
 
         <div className="flex min-w-0 flex-col gap-section">
-          {trend.goal ? <Goal goal={trend.goal} /> : null}
+          {trend.goal ? <Goal goal={trend.goal} showProgress={hasTrend} /> : null}
           <Section title="Einträge">
             <EntryList entries={visibleEntries} today={today} onEdit={startEdit} onDelete={onDelete} />
           </Section>
@@ -240,9 +242,9 @@ export function WeightProgressView({ trend, entries, today }: WeightProgressView
 }
 
 /** Start to goal as one band: how much of the way is done, both ends named. */
-function Goal({ goal }: { goal: NonNullable<WeightTrend["goal"]> }) {
+function Goal({ goal, showProgress }: { goal: NonNullable<WeightTrend["goal"]>; showProgress: boolean }) {
   const { progress } = goal;
-  const pct = progress.fraction === null ? null : Math.round(progress.fraction * 100);
+  const pct = !showProgress || progress.fraction === null ? null : Math.round(progress.fraction * 100);
   return (
     <Section title="Ziel">
       <div className="flex flex-col gap-2 border-t border-border pt-4">
@@ -273,7 +275,7 @@ function Goal({ goal }: { goal: NonNullable<WeightTrend["goal"]> }) {
         )}
         <p className="text-body-sm text-muted-foreground">
           {pct === null && `Ziel ${formatWeightKg(goal.targetKg)}. `}
-          {projectionText(goal.targetKg, goal.projectedDate, progress)}
+          {projectionText(goal.targetKg, showProgress ? goal.projectedDate : null, progress)}
         </p>
       </div>
     </Section>
@@ -286,21 +288,19 @@ function RangeChart({
   today,
   goalKg,
   showAverage,
-  showTrend,
 }: {
   points: WeightTrend["points"];
   range: WeightRange;
   today: IsoDate;
   goalKg: number | null;
   showAverage: boolean;
-  showTrend: boolean;
 }) {
   const wide = useMediaQuery("(min-width: 64rem)");
   const visible = useMemo(() => slicePoints(points, range, today), [points, range, today]);
   const measured = visible.filter((p) => p.weightKg !== null).length;
   const trendValues = visible.filter((p) => p.trend !== null);
   const change =
-    showTrend && trendValues.length > 1 ? trendValues.at(-1)!.trend! - trendValues[0].trend! : null;
+    trendValues.length > 1 ? trendValues.at(-1)!.trend! - trendValues[0].trend! : null;
 
   if (measured === 0 && trendValues.length === 0) {
     return (
@@ -323,7 +323,6 @@ function RangeChart({
         range={range}
         goalKg={goalKg}
         showAverage={showAverage}
-        showTrend={showTrend}
         className="motion-safe:animate-fade-in"
       />
       <p className="text-body-sm text-muted-foreground tabular">

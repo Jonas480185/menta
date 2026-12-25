@@ -16,7 +16,13 @@ export interface ExpenditureRangeProps {
 /** Glyphs shared by the drawing and its key, so the two cannot drift apart. */
 function Marker({ kind }: { kind: "estimate" | "target" | "formula" }) {
   if (kind === "estimate") return <span className="h-full w-1 rounded-full bg-foreground" />;
-  if (kind === "target") return <span className="h-full border-l-2 border-dashed border-band-mark" />;
+  // Drawn as a line so that the dashes stay dashes at the size of the key, too.
+  if (kind === "target")
+    return (
+      <svg className="h-full w-0.5 overflow-visible">
+        <line x1="1" x2="1" y1="0" y2="100%" strokeWidth="2" strokeDasharray="3 2.5" className="stroke-band-mark" />
+      </svg>
+    );
   return <span className="size-2.5 rotate-45 border-2 border-foreground bg-background" />;
 }
 
@@ -86,8 +92,7 @@ export function ExpenditureRange({
           </span>
         </div>
       </div>
-      {size === "lg" && (
-        <ul aria-hidden className="flex flex-wrap gap-x-5 gap-y-1.5">
+      <ul aria-hidden className="flex flex-wrap gap-x-5 gap-y-1.5">
           {keys.map((k) => (
             <li key={k.kind} className="flex items-center gap-2 text-caption text-muted-foreground">
               <span className="flex h-4 w-3 items-center justify-center">
@@ -98,7 +103,6 @@ export function ExpenditureRange({
             </li>
           ))}
         </ul>
-      )}
     </div>
   );
 }

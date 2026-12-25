@@ -15,7 +15,7 @@ import {
 
 import { chartColors } from "@/components/theme/tokens";
 import { useMediaQuery } from "@/components/ui/use-media-query";
-import { thinPoints, type WeightRange, type WeightTrendPoint } from "@/domain/weight";
+import { thinPoints, weightTicks, type WeightRange, type WeightTrendPoint } from "@/domain/weight";
 import type { IsoDate } from "@/lib/dates";
 import { formatDateLong, formatWeightKg } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -70,12 +70,12 @@ interface ChartRow {
   trend: number | null;
 }
 
-function yDomain(
+function yScale(
   rows: ChartRow[],
   goalKg: number | null,
   showAverage: boolean,
 ): {
-  domain: [number, number];
+  ticks: number[];
   goalVisible: boolean;
 } {
   const values: number[] = [];
@@ -84,7 +84,7 @@ function yDomain(
     if (r.trend !== null) values.push(r.trend);
     if (showAverage && r.avg7 !== null) values.push(r.avg7);
   }
-  if (values.length === 0) return { domain: [0, 1], goalVisible: false };
+  if (values.length === 0) return { ticks: [0, 1], goalVisible: false };
   let min = Math.min(...values);
   let max = Math.max(...values);
   const span = Math.max(max - min, 1);
@@ -95,7 +95,7 @@ function yDomain(
     max = Math.max(max, goalKg);
   }
   const pad = Math.max((max - min) * 0.12, 0.5);
-  return { domain: [Math.floor((min - pad) * 2) / 2, Math.ceil((max + pad) * 2) / 2], goalVisible };
+  return { ticks: weightTicks(min - pad, max + pad), goalVisible };
 }
 
 interface TooltipRow {
@@ -190,10 +190,11 @@ export function WeightTrendChart({
   const animate = firstRender && !reduceMotion;
 
   const rows = useMemo<ChartRow[]>(() => thinPoints(points, compact ? 120 : 400), [points, compact]);
-  const { domain, goalVisible } = useMemo(
-    () => yDomain(rows, compact ? null : goalKg, showAverage && !compact),
+  const { ticks, goalVisible } = useMemo(
+    () => yScale(rows, compact ? null : goalKg, showAverage && !compact),
     [rows, goalKg, showAverage, compact],
   );
+  const domain: [number, number] = [ticks[0]!, ticks.at(-1)!];
   const lastYear = rows.at(-1)?.date.slice(0, 4) ?? "";
   const summary = describeWeightChart(points, goalKg);
   const plotHeight = height ?? (compact ? 56 : 240);
@@ -253,8 +254,8 @@ export function WeightTrendChart({
             />
             <YAxis
               domain={domain}
-              tickCount={4}
-              allowDecimals
+              ticks={ticks}
+              interval={0}
               tickFormatter={(v: number) => formatWeightKg(v).replace(/\s?kg$/, "")}
               tick={{ fill: chartColors.chrome.axis, fontSize: 12 }}
               tickLine={false}

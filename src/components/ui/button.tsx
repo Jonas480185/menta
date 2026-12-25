@@ -18,8 +18,14 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        /** Mint fill with ink text: one per view. */
-        primary: "bg-primary text-primary-foreground shadow-xs hover:bg-primary/90",
+        /**
+         * Mint fill with ink text: one per view. Disabled it turns neutral, a faded mint still reads as
+         * pressable; while loading it stays mint.
+         */
+        primary: cn(
+          "bg-primary text-primary-foreground shadow-xs hover:bg-primary/90",
+          "disabled:not-aria-busy:bg-secondary disabled:not-aria-busy:text-muted-foreground disabled:not-aria-busy:opacity-100 disabled:not-aria-busy:shadow-none",
+        ),
         secondary: "bg-secondary text-secondary-foreground hover:bg-accent",
         /** Secondary action: neutral surface, mint label. Mint fills are kept for the one primary. */
         soft: "bg-secondary text-primary-strong hover:bg-primary-soft",
