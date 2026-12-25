@@ -160,7 +160,7 @@ export function BarcodeScanner({ query }: { query: string }) {
       <div
         className={cn(
           "relative overflow-hidden rounded-card bg-surface-inset",
-          viewing ? "aspect-[4/3]" : "flex flex-col items-start gap-3 p-4",
+          viewing ? "aspect-[4/3] max-h-[55dvh] w-full" : "flex flex-col items-start gap-3 p-4",
         )}
       >
         <video
@@ -173,7 +173,7 @@ export function BarcodeScanner({ query }: { query: string }) {
         {camera.phase === "scanning" && (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-10 top-1/2 h-24 -translate-y-1/2 rounded-lg border-2 border-primary"
+            className="pointer-events-none absolute top-1/2 left-1/2 aspect-[2/1] w-[70%] -translate-1/2 rounded-lg border-2 border-primary"
           />
         )}
         <p

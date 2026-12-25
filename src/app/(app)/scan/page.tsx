@@ -11,9 +11,12 @@ export default async function ScanPage({ searchParams }: PageProps<"/scan">) {
   if (typeof sp.date === "string") q.set("date", sp.date);
   if (typeof sp.meal === "string") q.set("meal", sp.meal);
   return (
-    <Page className="space-y-4 lg:max-w-content">
-      <PageHeader title="Barcode scannen" back={{ href: `/log?${q}`, label: "Zurück" }} />
-      <BarcodeScanner query={q.toString()} />
+    <Page>
+      {/* A camera picture as wide as a desktop window pushes every other way to enter a code away. */}
+      <div className="space-y-4 lg:max-w-xl">
+        <PageHeader title="Barcode scannen" back={{ href: `/log?${q}`, label: "Zurück" }} />
+        <BarcodeScanner query={q.toString()} />
+      </div>
     </Page>
   );
 }
