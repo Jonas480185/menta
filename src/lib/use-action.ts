@@ -16,8 +16,9 @@ import type { ActionError, ActionResult } from "./result";
  *
  * - Runs inside `useTransition` → `isPending` stays true until the action AND the
  *   RSC refresh triggered by revalidatePath() have finished.
- * - Errors: `toast.error(message)` by default (disable with `toastOnError: false`, e.g. when a
- *   form shows `fieldErrors` inline). VALIDATION errors with fieldErrors don't toast by default.
+ * - Errors: always a toast by default, naming the first field problem if there is one, so no
+ *   failure is silent. A form that shows every `fieldErrors` entry inline passes "auto" (no toast
+ *   for VALIDATION with fieldErrors) or `false`.
  * - Network failures / thrown errors are mapped to an INTERNAL ActionError (never an unhandled rejection).
  * - `execute` is stable and resolves with the ActionResult, so callers can also `await` it.
  */
@@ -25,7 +26,7 @@ import type { ActionError, ActionResult } from "./result";
 export interface UseActionOptions<TData, TArgs extends unknown[]> {
   onSuccess?: (data: TData, ...args: TArgs) => void | Promise<void>;
   onError?: (error: ActionError, ...args: TArgs) => void;
-  /** Toast on error: true (always), false (never), "auto" (default: not for VALIDATION with fieldErrors). */
+  /** Toast on error: true (default), false (never), "auto" (not for VALIDATION with fieldErrors). */
   toastOnError?: boolean | "auto";
   /** Optional success toast text. */
   successMessage?: string | ((data: TData) => string);
@@ -109,7 +110,9 @@ export function useAction<TData, TArgs extends unknown[]>(
           }
 
           setError(result.error);
-          if (shouldToast(result.error, opts.toastOnError ?? "auto")) toast.error(result.error.message);
+          if (shouldToast(result.error, opts.toastOnError ?? true)) {
+            toast.error(Object.values(result.error.fieldErrors ?? {})[0]?.[0] ?? result.error.message);
+          }
           opts.onError?.(result.error, ...args);
           resolve(result);
         });

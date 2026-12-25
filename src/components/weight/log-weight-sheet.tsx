@@ -67,6 +67,7 @@ export function LogWeightForm({ today, lastWeightKg, entry, existing, onSaved }:
     isPending,
     fieldErrors: serverErrors,
   } = useAction(logWeightAction, {
+    toastOnError: "auto",
     successMessage: ({ entry: saved }) => `Gewicht eingetragen: ${formatWeightKg(saved.weightKg)}.`,
     onSuccess: () => onSaved?.(),
   });

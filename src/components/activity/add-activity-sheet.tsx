@@ -207,6 +207,7 @@ function DetailStep({
     isPending,
     fieldErrors: serverErrors,
   } = useAction(addActivityAction, {
+    toastOnError: "auto",
     successMessage: (entry) => `${entry.name} hinzugefügt.`,
     onSuccess: (entry) => onAdded(entry),
   });

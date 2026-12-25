@@ -113,6 +113,22 @@ const OPTIONAL_NUMERIC = [
 ] as const;
 const GRAM_FIELDS = ["proteinG", "carbsG", "fatG", "fiberG", "sugarG", "saturatedFatG", "saltG"] as const;
 
+/** Field names as people read them: issue messages end up in the UI. */
+const FIELD_LABEL: Record<(typeof CORE)[number] | (typeof OPTIONAL_NUMERIC)[number], string> = {
+  kcal: "Kalorien",
+  proteinG: "Protein",
+  carbsG: "Kohlenhydrate",
+  fatG: "Fett",
+  fiberG: "Ballaststoffe",
+  sugarG: "Zucker",
+  saturatedFatG: "Gesättigte Fettsäuren",
+  saltG: "Salz",
+  sodiumMg: "Natrium",
+  potassiumMg: "Kalium",
+  calciumMg: "Calcium",
+  ironMg: "Eisen",
+};
+
 const round = (v: number, digits: number) => {
   const f = 10 ** digits;
   return Math.round(v * f) / f;
@@ -134,12 +150,16 @@ export function validateNutrients(
       continue;
     }
     if (typeof raw !== "number" || !Number.isFinite(raw)) {
-      errors.push({ code: "not_a_number", field, message: `${field} ist keine gültige Zahl.` });
+      errors.push({ code: "not_a_number", field, message: `${FIELD_LABEL[field]} ist keine gültige Zahl.` });
       values[field] = null;
       continue;
     }
     if (raw < 0) {
-      errors.push({ code: "negative_value", field, message: `${field} darf nicht negativ sein.` });
+      errors.push({
+        code: "negative_value",
+        field,
+        message: `${FIELD_LABEL[field]} darf nicht negativ sein.`,
+      });
     }
     values[field] = raw;
   }
@@ -158,7 +178,7 @@ export function validateNutrients(
       errors.push({
         code: "value_out_of_range",
         field,
-        message: `${field} liegt über ${gramLimit} g pro 100 ${basis}.`,
+        message: `${FIELD_LABEL[field]} liegt über ${gramLimit} g pro 100 ${basis}.`,
       });
     }
   }

@@ -63,9 +63,21 @@ describe("useAction", () => {
     expect(result.current.fieldErrors).toEqual({});
   });
 
-  it("exposes fieldErrors without toasting by default", async () => {
+  it("names the first field problem in a toast, so no form fails silently", async () => {
     const { result } = renderHook(() =>
       useAction(async () => fail("VALIDATION", "Bitte Eingaben prüfen.", { grams: ["Zu groß"] })),
+    );
+    await act(async () => {
+      await result.current.execute();
+    });
+    expect(toastMock.error).toHaveBeenCalledWith("Zu groß");
+  });
+
+  it("stays quiet with 'auto' for forms that show fieldErrors themselves", async () => {
+    const { result } = renderHook(() =>
+      useAction(async () => fail("VALIDATION", "Bitte Eingaben prüfen.", { grams: ["Zu groß"] }), {
+        toastOnError: "auto",
+      }),
     );
     await act(async () => {
       await result.current.execute();
@@ -87,7 +99,7 @@ describe("useAction", () => {
     await act(async () => {
       await on.result.current.execute();
     });
-    expect(toastMock.error).toHaveBeenCalledWith("Bitte prüfen.");
+    expect(toastMock.error).toHaveBeenCalledWith("x");
   });
 
   it("maps thrown errors (network) to a friendly INTERNAL error", async () => {

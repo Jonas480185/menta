@@ -1,12 +1,12 @@
 import { and, desc, eq } from "drizzle-orm";
-import { z } from "zod";
 import { inTransaction, type ServiceContext } from "@/server/context";
 import { refreshRecipesUsing } from "@/server/services/recipes";
 import { foods, foodServings } from "@/server/db/schema";
 import { normalizeFoodText } from "@/domain/food/normalize";
 import { validateNutrients } from "@/domain/food/validation";
 import { normalizeBarcode } from "@/domain/food/barcode";
-import { AppError, notFound } from "@/lib/errors";
+import { z } from "@/lib/zod";
+import { AppError, notFound, type FieldErrors } from "@/lib/errors";
 
 const opt = z.number().min(0).nullable().optional();
 
@@ -16,7 +16,7 @@ export const userFoodSchema = z.object({
   barcode: z.string().trim().max(20).nullable().optional(),
   basis: z.enum(["g", "ml"]).default("g"),
   /** Values are entered per serving; stored per 100 g/ml. */
-  servingLabel: z.string().trim().min(1).max(40).default("1 Portion"),
+  servingLabel: z.string().trim().min(1, "Bitte gib der Portion einen Namen.").max(40).default("1 Portion"),
   servingGrams: z.number().positive("Portionsgröße muss größer als 0 sein").max(5000),
   kcal: z.number().min(0, "Kalorien dürfen nicht negativ sein").max(20000),
   proteinG: z.number().min(0).max(5000),
@@ -42,9 +42,10 @@ function per100(input: z.output<typeof userFoodSchema>) {
   };
   const v = validateNutrients(nutrients, { basis: input.basis });
   if (!v.valid) {
-    throw new AppError("VALIDATION", v.errors[0]?.message ?? "Nährwerte sind nicht plausibel.", {
-      kcal: v.errors.map((e) => e.message),
-    });
+    // Under the field it is about; issues about several values together go under "nutrients".
+    const fieldErrors: FieldErrors = {};
+    for (const issue of v.errors) (fieldErrors[issue.field ?? "nutrients"] ??= []).push(issue.message);
+    throw new AppError("VALIDATION", v.errors[0]?.message ?? "Nährwerte sind nicht plausibel.", fieldErrors);
   }
   return { nutrients: v.nutrients, quality: v.quality, flags: v.flags };
 }
