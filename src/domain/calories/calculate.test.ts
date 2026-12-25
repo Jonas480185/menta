@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { deficitBlock, lowestHealthyWeightKg } from "./eligibility";
 import { calculateCalories, estimateGoalDate } from "./calculate";
 import { katchMcArdle, mifflinStJeor } from "./calculators";
 import { GOAL_PACES, getGoalPaces, KCAL_PER_KG_BODY_WEIGHT } from "./constants";
@@ -140,13 +141,13 @@ describe("safety floor", () => {
   });
 
   it("very low maintenance: no deficit at all, with a gentle hint", () => {
-    // female 80 y 150 cm 40 kg: BMR 400 + 937.5 − 400 − 161 = 776.5, TDEE 931.8
-    const tiny: BodyProfile = { ageYears: 80, sex: "female", heightCm: 150, weightKg: 40, activityLevel: "sedentary" };
-    const calc = calculateCalories(tiny, { type: "lose", pace: "slow", targetWeightKg: 38 });
-    expect(calc.bmr).toBeCloseTo(776.5, 9);
-    expect(calc.floorKcal).toBe(930);
+    // female 80 y 150 cm 42 kg: BMR 420 + 937.5 − 400 − 161 = 796.5, TDEE 955.8
+    const tiny: BodyProfile = { ageYears: 80, sex: "female", heightCm: 150, weightKg: 42, activityLevel: "sedentary" };
+    const calc = calculateCalories(tiny, { type: "lose", pace: "slow", targetWeightKg: 41.7 });
+    expect(calc.bmr).toBeCloseTo(796.5, 9);
+    expect(calc.floorKcal).toBe(950);
     expect(calc.floorApplied).toBe(true);
-    expect(calc.target).toBe(930);
+    expect(calc.target).toBe(950);
     expect(calc.adjustment).toBe(0);
     expect(calc.weeklyChangeKg).toBe(0);
     expect(calc.estimatedWeeksToGoal).toBeNull();
@@ -255,5 +256,37 @@ describe("age hints", () => {
   ])("age %d → hint %s", (ageYears, hint) => {
     const calc = calculateCalories({ ...jonas, ageYears }, { type: "maintain" });
     expect(codes(calc.warningDetails).includes("age_outside_range")).toBe(hint);
+  });
+});
+
+describe("no deficit for underweight or minors", () => {
+  const body = { ageYears: 30, sex: "female", heightCm: 175, weightKg: 45, activityLevel: "light" } as const;
+  const lose = { type: "lose", pace: "moderate", targetWeightKg: 35 } as const;
+
+  it.each([
+    ["current BMI below 18.5", body, lose],
+    ["target BMI below 18.5", { ...body, weightKg: 70 }, { ...lose, targetWeightKg: 50 }],
+    ["under 18", { ...body, ageYears: 14, weightKg: 70 }, { ...lose, targetWeightKg: 65 }],
+  ])("%s → maintenance", (_name, profile, goal) => {
+    const calc = calculateCalories(profile, goal);
+    expect(calc.adjustment).toBe(0);
+    expect(calc.target).toBe(Math.round(Math.round(calc.tdee) / 10) * 10);
+    expect(calc.weeklyChangeKg).toBe(0);
+    expect(calc.warningDetails.map((w) => w.code)).toContain("deficit_not_offered");
+  });
+
+  it("keeps the deficit for an adult in the normal range", () => {
+    const calc = calculateCalories({ ...body, weightKg: 70 }, { ...lose, targetWeightKg: 62 });
+    expect(calc.adjustment).toBeLessThan(0);
+  });
+});
+
+describe("deficitBlock", () => {
+  it("names the reason", () => {
+    expect(deficitBlock({ ageYears: 17, heightCm: 175, weightKg: 70 })).toBe("minor");
+    expect(deficitBlock({ ageYears: 30, heightCm: 175, weightKg: 56 })).toBe("underweight");
+    expect(deficitBlock({ ageYears: 30, heightCm: 175, weightKg: 70, targetWeightKg: 56 })).toBe("target_underweight");
+    expect(deficitBlock({ ageYears: 30, heightCm: 175, weightKg: 70, targetWeightKg: 57 })).toBeNull();
+    expect(lowestHealthyWeightKg(175)).toBe(56.7);
   });
 });

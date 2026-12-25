@@ -33,6 +33,7 @@ export interface GoalSettings {
 
 /** Machine-readable reason for a warning: lets the UI pick an icon/tone without parsing text. */
 export type CalorieWarningCode =
+  | "deficit_not_offered"
   | "deficit_capped"
   | "floor_applied"
   | "low_maintenance"

@@ -7,6 +7,7 @@ import {
   KCAL_PER_KG_BODY_WEIGHT,
   SAFETY,
 } from "./constants";
+import { DEFICIT_BLOCK_MESSAGES, deficitBlock } from "./eligibility";
 import { CalorieInputError } from "./errors";
 import type {
   BodyProfile,
@@ -155,8 +156,10 @@ export function computeCalorieTarget(input: ComputeTargetInput): CalorieCalculat
   const tdee = input.tdee ?? bmr * activityMultiplier;
   const roundedTdee = Math.round(tdee);
 
+  const block = goal.type === "lose" ? deficitBlock({ ...profile, targetWeightKg: goal.targetWeightKg }) : null;
+  if (block) warn("deficit_not_offered", DEFICIT_BLOCK_MESSAGES[block]);
   if (resolveGoalPace(goal).adjusted) warn("pace_adjusted", WARNING_MESSAGES.paceAdjusted());
-  const requestedAdjustment = requestedAdjustmentKcal(goal);
+  const requestedAdjustment = block ? 0 : requestedAdjustmentKcal(goal);
 
   // 1) Cap the deficit at 25 % of the TDEE (rounded down to 10 kcal → never more aggressive).
   let adjustment = requestedAdjustment;

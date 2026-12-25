@@ -35,3 +35,4 @@ export {
 } from "./breakdown";
 export { checkManualTarget, MANUAL_TARGET_LIMITS, type ManualTargetCheck } from "./manual";
 export * from "./schemas";
+export * from "./eligibility";
