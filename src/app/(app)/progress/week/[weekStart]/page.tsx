@@ -257,7 +257,8 @@ function Comparison({ review }: { review: WeeklyReview }) {
 function AverageDay({ review }: { review: WeeklyReview }) {
   if (review.mealSplit.length === 0) return null;
   const geometry = computeDayBand({
-    meals: review.mealSplit.map((m) => ({ id: m.mealId, label: m.name, kcal: Math.round(m.kcal) })),
+    // Unrounded, so that the band adds up to the same average as the number above it.
+    meals: review.mealSplit.map((m) => ({ id: m.mealId, label: m.name, kcal: m.kcal })),
     targetKcal: review.target ? Math.round(review.target.budgetKcal) : null,
   });
   return (

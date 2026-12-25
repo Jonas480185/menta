@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BAND_WIDTH_TIERS, computeDayBand, distribute, segmentLabel } from "./index";
+import { BAND_WIDTH_TIERS, bandLabels, computeDayBand, distribute, segmentLabel } from "./index";
 
 const meal = (id: string, kcal: number) => ({ id, label: id, kcal });
 const sum = (ns: number[]) => ns.reduce((a, b) => a + b, 0);
@@ -96,6 +96,21 @@ describe("segmentLabel", () => {
   it("labels a sliver only once the band is wide enough, or never", () => {
     expect(segmentLabel(0.07, "Snacks", "2")).toBeGreaterThan(0);
     expect(segmentLabel(0.07, "Zwischenmahlzeit am Schreibtisch", "260")).toBeNull();
+  });
+});
+
+describe("bandLabels", () => {
+  const share = (kcal: number, name: string) => ({ share: kcal / 2200, name, value: String(kcal) });
+
+  it("decides for the band: one name that never fits takes the names out of all segments", () => {
+    const labels = bandLabels([share(490, "Frühstück"), share(160, "Zwischenmahlzeit am Schreibtisch")]);
+    expect(labels.names).toBeNull();
+    expect(labels.values).not.toBeNull();
+  });
+
+  it("keeps names where the widest band has room for every one", () => {
+    const labels = bandLabels([share(600, "Frühstück"), share(700, "Mittagessen"), share(800, "Abendessen")]);
+    expect(BAND_WIDTH_TIERS[labels.names!]).toBeLessThanOrEqual(400);
   });
 });
 

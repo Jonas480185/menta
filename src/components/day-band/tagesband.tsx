@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { type DayBandGeometry, type DayBandSegment, segmentLabel } from "@/domain/day-band";
+import { bandLabels, type BandLabels, type DayBandGeometry, type DayBandSegment } from "@/domain/day-band";
 import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -11,7 +11,7 @@ export interface TagesbandProps {
   hrefFor?: (id: string) => string;
   /** `lg` is the day's hero, `md` sits inside a page section. */
   size?: "lg" | "md";
-  /** A segment that is not logged yet, drawn with a dashed frame. */
+  /** A segment that is not logged yet: hatched, with a dashed edge. */
   pendingId?: string;
   /** What an empty track says; a past or future day words it differently. */
   emptyLabel?: string;
@@ -25,6 +25,9 @@ export interface TagesbandProps {
 }
 
 const percent = (fraction: number) => `${fraction * 100}%`;
+
+/** Room a pending segment needs so that its dashed edge keeps 6 px from the text. */
+const PENDING_INSET = 4;
 
 /* Container classes per BAND_WIDTH_TIERS entry; spelled out so Tailwind can see them. */
 const SHOW_FROM = [
@@ -65,7 +68,14 @@ export function Tagesband({
   className,
 }: TagesbandProps) {
   const { segments, mark, activityStart, status } = geometry;
-  const labels = segments.map((s) => segmentLabel(s.width, s.label, formatNumber(s.kcal)));
+  const labels = bandLabels(
+    segments.map((s) => ({
+      share: s.width,
+      name: s.label,
+      value: formatNumber(s.kcal),
+      inset: s.id === pendingId ? PENDING_INSET : 0,
+    })),
+  );
   // Under or on target the end of the band is the target, so a mark there would only look like a
   // stray cursor. It appears once something continues past it.
   const showMark = mark !== null && (status === "over" || mark < 0.995);
@@ -107,14 +117,13 @@ export function Tagesband({
                 className="absolute inset-y-0 transition-[left,width] duration-300 ease-emphasized"
                 style={{ left: percent(segment.start), width: percent(segment.width) }}
               >
-                <Segment segment={segment} label={labels[index]!} index={index} href={hrefFor?.(segment.id)} />
-                {segment.id === pendingId && (
-                  <span
-                    aria-hidden
-                    data-slot="tagesband-pending"
-                    className="pointer-events-none absolute inset-y-0.5 right-1 left-0.5 rounded-sm border-2 border-dashed border-band-ink/70"
-                  />
-                )}
+                <Segment
+                  segment={segment}
+                  labels={labels}
+                  alt={index % 2 === 1}
+                  pending={segment.id === pendingId}
+                  href={hrefFor?.(segment.id)}
+                />
               </li>
             ))}
           </ol>
@@ -140,14 +149,14 @@ export function Tagesband({
         )}
       </div>
 
-      <BandLegend segments={segments} labels={labels} hrefFor={hrefFor} />
+      <BandLegend segments={segments} namesFrom={labels.names} pendingId={pendingId} hrefFor={hrefFor} />
       <BandAxis geometry={geometry} showEaten={eatenOnAxis} eatenLabel={eatenLabel} />
     </div>
   );
 }
 
 /** The segment's colour, including the part past the target. Band and legend swatch share it. */
-function SegmentFill({ within, alt }: { within: number; alt: boolean }) {
+function SegmentFill({ within, alt, pending }: { within: number; alt: boolean; pending: boolean }) {
   return (
     <>
       <span aria-hidden className={cn("absolute inset-0", alt ? "bg-band-2" : "bg-band-1")} />
@@ -159,44 +168,58 @@ function SegmentFill({ within, alt }: { within: number; alt: boolean }) {
           style={{ left: percent(within) }}
         />
       )}
+      {pending && (
+        // Hatched and dashed on the very edge: not logged yet, without anything crossing the text.
+        <span
+          aria-hidden
+          data-slot="tagesband-pending"
+          className="absolute inset-0 border-2 border-dashed border-band-ink/60 bg-[repeating-linear-gradient(135deg,color-mix(in_oklab,var(--background)_45%,transparent)_0_3px,transparent_3px_8px)]"
+        />
+      )}
     </>
   );
 }
 
 function Segment({
   segment,
-  label,
-  index,
+  labels,
+  alt,
+  pending,
   href,
 }: {
   segment: DayBandSegment;
-  /** First width tier with room for name and calories. */
-  label: number | null;
-  index: number;
+  labels: BandLabels;
+  alt: boolean;
+  pending: boolean;
   href?: string;
 }) {
+  const { names, values } = labels;
+  const text = cn("text-caption leading-[1.3] whitespace-nowrap @min-[40rem]/band:text-body-sm");
   const content = (
     <>
-      <SegmentFill within={segment.within} alt={index % 2 === 1} />
-      {/* Name and calories together, or else the number that leads to the legend entry. */}
-      <span aria-hidden className="relative flex h-full flex-col justify-center px-1.5 text-band-ink @min-[40rem]/band:px-2">
-        <span className={cn("text-caption leading-[1.3] whitespace-nowrap @min-[40rem]/band:text-body-sm", showFrom(label))}>
-          <span className="block font-semibold">{segment.label}</span>
-          <span className="tabular block">{formatNumber(segment.kcal)}</span>
-        </span>
+      <SegmentFill within={segment.within} alt={alt} pending={pending} />
+      <span
+        aria-hidden
+        className={cn(
+          "relative flex h-full flex-col justify-center text-band-ink",
+          pending ? "px-2" : "px-1.5 @min-[40rem]/band:px-2",
+        )}
+      >
+        {names !== null && (
+          <span data-slot="tagesband-name" className={cn(text, showFrom(names))}>
+            <span className="block font-semibold">{segment.label}</span>
+            <span className="tabular block">{formatNumber(segment.kcal)}</span>
+          </span>
+        )}
+        {names !== 0 && values !== null && (
+          <span
+            data-slot="tagesband-value"
+            className={cn("tabular text-center font-semibold", text, showFrom(values), hideFrom(names))}
+          >
+            {formatNumber(segment.kcal)}
+          </span>
+        )}
       </span>
-      {label !== 0 && (
-        <span
-          aria-hidden
-          data-slot="tagesband-number"
-          className={cn(
-            "tabular absolute inset-0 flex items-center justify-center text-caption font-bold text-band-ink",
-            hideFrom(label),
-          )}
-        >
-          {index + 1}
-        </span>
-      )}
     </>
   );
   const classes = "relative block h-full w-full overflow-hidden border-r-2 border-background";
@@ -219,30 +242,29 @@ function Segment({
 }
 
 /**
- * Names every segment that only shows a number, in band order, keyed by a swatch in the segment's
- * colour with the same number. It repeats the segment links (which carry the accessible names) as a
- * comfortable touch target, so it stays out of the tab order.
+ * Names all meals in the order of the day whenever the band cannot name them all itself. It repeats
+ * the segment links (which carry the accessible names) as a comfortable touch target, so it stays
+ * out of the tab order.
  */
 function BandLegend({
   segments,
-  labels,
+  namesFrom,
+  pendingId,
   hrefFor,
 }: {
   segments: DayBandSegment[];
-  labels: (number | null)[];
+  namesFrom: number | null;
+  pendingId?: string;
   hrefFor?: (id: string) => string;
 }) {
-  if (labels.every((from) => from === 0)) return null;
+  if (namesFrom === 0 || segments.length === 0) return null;
   return (
-    <ul aria-hidden data-slot="tagesband-legend" className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1">
+    <ul aria-hidden data-slot="tagesband-legend" className={cn("mt-2.5 flex flex-wrap gap-x-4 gap-y-1", hideFrom(namesFrom))}>
       {segments.map((segment, index) => {
-        const from = labels[index]!;
-        if (from === 0) return null;
         const text = (
           <>
-            <span className="relative flex size-4.5 shrink-0 items-center justify-center overflow-hidden rounded-xs">
-              <SegmentFill within={segment.within} alt={index % 2 === 1} />
-              <span className="tabular relative font-bold text-band-ink">{index + 1}</span>
+            <span className="relative size-3 shrink-0 overflow-hidden rounded-xs">
+              <SegmentFill within={segment.within} alt={index % 2 === 1} pending={segment.id === pendingId} />
             </span>
             <span className="min-w-0 wrap-anywhere text-muted-foreground">{segment.label}</span>
             <span className="tabular font-semibold text-foreground">{formatNumber(segment.kcal)}</span>
@@ -250,7 +272,7 @@ function BandLegend({
         );
         const row = "flex items-center gap-1.5 text-caption";
         return (
-          <li key={segment.id} data-segment={segment.id} className={cn("flex min-w-0 items-center", hideFrom(from))}>
+          <li key={segment.id} data-segment={segment.id} className="flex min-w-0 items-center">
             {hrefFor ? (
               // 44 px to touch, one line of text to the layout.
               <Link href={hrefFor(segment.id)} tabIndex={-1} className={cn(row, "focus-ring -my-3 min-h-11 min-w-11 rounded-sm hover:underline")}>

@@ -1,8 +1,8 @@
 /**
- * Which segments of the Tagesband can carry their own label. A segment shows the full name and
- * calories, or only its position number; numbered segments are named in the legend under the band.
- * Names are never abbreviated: a clipped meal name reads as a different word. Both sides are decided
- * from the same numbers, so server and client agree without measuring text.
+ * What the segments of the Tagesband can carry. The decision is made for the whole band: names in
+ * every segment, or calories in every segment (or nothing) with all meals named in a legend. Mixing
+ * both reads like a rendering error. Names are never abbreviated, and both sides are decided from the
+ * same numbers, so server and client agree without measuring text.
  */
 
 /** Band widths (px) the label decision is made for; 350 is the band on a 390 px phone. */
@@ -29,13 +29,31 @@ function textWidth(text: string): number {
 
 /**
  * Index of the narrowest tier at which `name` over `value` fits into `share` of the band,
- * `null` = never.
+ * `null` = never. `inset` is room the segment needs on top of the usual padding.
  */
-export function segmentLabel(share: number, name: string, value: string): number | null {
+export function segmentLabel(share: number, name: string, value: string, inset = 0): number | null {
   const text = Math.max(textWidth(name), textWidth(value));
   const tier = BAND_WIDTH_TIERS.findIndex((band) => {
     const scale = band >= LARGE_TEXT_FROM ? LARGE_TEXT_SCALE : 1;
-    return text * scale + CHROME_PX <= share * band;
+    return text * scale + CHROME_PX + inset <= share * band;
   });
   return tier === -1 ? null : tier;
+}
+
+export interface BandLabels {
+  /** From this tier on every segment shows name and calories, and no legend is needed. */
+  names: number | null;
+  /** Below that: from this tier on every segment shows its calories. */
+  values: number | null;
+}
+
+export function bandLabels(
+  segments: readonly { share: number; name: string; value: string; inset?: number }[],
+): BandLabels {
+  const widest = (tiers: (number | null)[]) =>
+    tiers.some((t) => t === null) ? null : Math.max(0, ...(tiers as number[]));
+  return {
+    names: widest(segments.map((s) => segmentLabel(s.share, s.name, s.value, s.inset))),
+    values: widest(segments.map((s) => segmentLabel(s.share, "", s.value, s.inset))),
+  };
 }

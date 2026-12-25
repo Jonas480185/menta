@@ -68,13 +68,17 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
         {day.targets && (
           <div>
             <p className={cn("mb-2.5 text-body-sm", geometry.status === "over" ? "text-over-strong" : "text-muted-foreground")}>
-              {budgetSentence(geometry, isToday, activity.activeKcal)}
+              {day.consumed.kcal > 0
+                ? budgetSentence(geometry, isToday, activity.activeKcal)
+                : // Missing food is missing data, not a day eaten under the target.
+                  "Kein Essen eingetragen"}
             </p>
             <Tagesband
               geometry={geometry}
               size="md"
               eatenOnAxis={false}
-              emptyLabel={isToday ? undefined : "Nichts eingetragen"}
+              // Under "Keine Aktivität" a bare "nothing logged" would read as being about activity.
+              emptyLabel="Noch nichts gegessen"
               hrefFor={() => `/diary/${date}`}
             />
           </div>

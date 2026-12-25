@@ -132,7 +132,8 @@ function Eating({
   rangeDays: number;
 }) {
   const geometry = computeDayBand({
-    meals: meals.map((m) => ({ id: m.id, label: m.name, kcal: Math.round(m.kcal) })),
+    // Unrounded, so that the band adds up to the same average as the number above it.
+    meals: meals.map((m) => ({ id: m.id, label: m.name, kcal: m.kcal })),
     targetKcal: summary.target ? Math.round(summary.target.kcal) : null,
   });
   const average = Math.round(summary.kcal);

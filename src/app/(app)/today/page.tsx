@@ -86,7 +86,7 @@ export default async function TodayPage() {
     streak.current > 0 && (
       <Link
         href="/achievements"
-        aria-label={`${streak.current} Tage in Folge geloggt`}
+        aria-label={`${streak.current} ${streak.current === 1 ? "Tag" : "Tage"} in Folge geloggt`}
         className={cn(
           "h-11 items-center gap-1.5 rounded-control px-2.5 text-body-sm font-semibold text-muted-foreground focus-ring hover:bg-accent hover:text-foreground",
           className,
