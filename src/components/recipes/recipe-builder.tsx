@@ -223,6 +223,7 @@ export function RecipeBuilder({ initial }: RecipeBuilderProps) {
                     decimals={0}
                     unit="g"
                     placeholder="optional"
+                    showRangeError={!errorOf("totalWeightG") && !weightTooLow}
                     aria-invalid={!!errorOf("totalWeightG") || weightTooLow || undefined}
                     aria-describedby={`${ids.weight}-hint ${ids.weight}-error`}
                   />

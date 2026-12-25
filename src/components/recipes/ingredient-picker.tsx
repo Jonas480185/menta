@@ -269,7 +269,7 @@ function AmountStep({
   const servings = pickableServings(food);
   const amountId = useId();
   const [quantity, setQuantity] = useState<number | null>(value.quantity);
-  const valid = quantity != null && quantity > 0;
+  const valid = quantity != null && quantity > 0 && quantity <= 100_000;
   const grams = valid ? draftGrams({ ...value, quantity }) : 0;
   const f = grams / 100;
 
@@ -347,6 +347,7 @@ function AmountStep({
           value={quantity}
           min={0}
           max={100_000}
+          showRangeError={false}
           step={value.servingId ? 0.5 : 10}
           decimals={value.servingId ? 2 : 1}
           unit={value.servingId ? "×" : food.basis}
@@ -357,7 +358,7 @@ function AmountStep({
           aria-invalid={!valid || undefined}
           aria-describedby={`${amountId}-preview`}
         />
-        {!valid && <p className="text-body-sm text-destructive">Bitte gib eine Menge größer als 0 an.</p>}
+        {!valid && <p className="text-body-sm text-destructive">Bitte gib eine Menge über 0 und bis 100.000 an.</p>}
       </div>
 
       <div

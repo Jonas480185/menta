@@ -118,6 +118,7 @@ export function ValueSheet({
           decimals={0}
           unit={unit}
           autoFocus
+          showRangeError={false}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${id}-error` : undefined}
         />

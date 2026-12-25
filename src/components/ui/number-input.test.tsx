@@ -32,17 +32,26 @@ describe("NumberInput", () => {
     expect(input).toHaveValue("2,25");
   });
 
-  it("clamps and rounds on blur", async () => {
+  it("keeps what was typed and states the range instead of rewriting it", async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
     render(
-      <NumberInput aria-label="Gewicht" min={20} max={300} decimals={1} onValueChange={onValueChange} />,
+      <NumberInput aria-label="Gewicht" unit="kg" min={30} max={300} decimals={1} onValueChange={onValueChange} />,
     );
     const input = screen.getByRole("textbox", { name: "Gewicht" });
-    await user.type(input, "412,345");
+    await user.type(input, "-5");
+    expect(input).toHaveValue("-5");
     await user.tab();
-    expect(input).toHaveValue("300");
-    expect(onValueChange).toHaveBeenLastCalledWith(300);
+    expect(input).toHaveValue("-5");
+    expect(onValueChange).toHaveBeenLastCalledWith(-5);
+    expect(input).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByRole("alert")).toHaveTextContent("Bitte zwischen 30 und 300 kg.");
+
+    await user.clear(input);
+    await user.type(input, "72,345");
+    await user.tab();
+    expect(input).toHaveValue("72,3");
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 
   it("emits null when cleared", async () => {

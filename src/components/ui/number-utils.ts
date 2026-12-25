@@ -44,6 +44,22 @@ export function stepValue(
   return Math.min(max, Math.max(min, next));
 }
 
+/** The German sentence for a value outside its limits, or null when it fits (or is empty). */
+export function rangeMessage(
+  value: number | null,
+  { min, max, unit }: { min?: number; max?: number; unit?: string },
+): string | null {
+  if (value === null) return null;
+  if ((min === undefined || value >= min) && (max === undefined || value <= max)) return null;
+  const suffix = unit ? ` ${unit}` : "";
+  if (min !== undefined && max !== undefined) {
+    return `Bitte zwischen ${formatNumber(min, { maxFractionDigits: 2 })} und ${formatNumber(max, { maxFractionDigits: 2 })}${suffix}.`;
+  }
+  return min !== undefined
+    ? `Bitte mindestens ${formatNumber(min, { maxFractionDigits: 2 })}${suffix}.`
+    : `Bitte höchstens ${formatNumber(max!, { maxFractionDigits: 2 })}${suffix}.`;
+}
+
 const draftFormatters = new Map<number, Intl.NumberFormat>();
 
 /**

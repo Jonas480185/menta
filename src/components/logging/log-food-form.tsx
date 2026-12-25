@@ -7,6 +7,7 @@ import { useState } from "react";
 import { MacroMeters } from "@/components/day-band";
 import { Button } from "@/components/ui/button";
 import { toast, undoToast } from "@/components/ui/sonner";
+import { isImplausibleAmount } from "@/domain/quick-entry/serving";
 import { formatNumber } from "@/lib/format";
 import { useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
@@ -121,7 +122,8 @@ export function LogFoodForm({
   });
   const fav = useAction(toggleFavoriteAction, { onSuccess: (v) => setFavorite(v) });
 
-  const valid = amount != null && amount > 0;
+  const implausible = isImplausibleAmount(grams, n.kcal);
+  const valid = amount != null && amount > 0 && amount <= 10_000 && !implausible;
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
     if (!valid) return;
@@ -201,6 +203,11 @@ export function LogFoodForm({
               amount={amount}
               onChange={setPortion}
             />
+            {implausible && (
+              <p role="status" className="text-body-sm font-medium text-over-strong">
+                Ungewöhnlich große Menge ({formatNumber(grams)} {food.basis}). Bitte prüfen.
+              </p>
+            )}
           </section>
           <section aria-labelledby="meal-heading" className="flex flex-col gap-3">
             <h2 id="meal-heading" className="text-heading">

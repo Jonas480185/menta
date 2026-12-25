@@ -5,7 +5,7 @@ export function Row({ label, children }: { label: string; children: React.ReactN
   return (
     <label className="grid gap-1.5 py-3 sm:grid-cols-[minmax(0,1fr)_18rem] sm:items-center sm:gap-4">
       <span className="text-body-sm font-medium">{label}</span>
-      {children}
+      <div className="flex min-w-0 flex-col gap-1.5">{children}</div>
     </label>
   );
 }

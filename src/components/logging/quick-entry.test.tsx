@@ -130,6 +130,22 @@ describe("QuickEntry", () => {
     expect(screen.getByRole("button", { name: "2 Einträge loggen" })).toBeTruthy();
   });
 
+  it("leaves an absurd or zero amount out until it is corrected", async () => {
+    const user = await review();
+    const amount = screen.getByRole("textbox", { name: "Menge für Haferflocken" });
+
+    await user.clear(amount);
+    await user.type(amount, "10000");
+    expect(screen.getByText(/Ungewöhnlich große Menge/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "1 Eintrag loggen" })).toBeTruthy();
+
+    await user.clear(amount);
+    await user.type(amount, "0");
+    await user.tab();
+    expect((amount as HTMLInputElement).value).toBe("0");
+    expect(screen.getByText("Menge fehlt. Wird so nicht geloggt.")).toBeTruthy();
+  });
+
   it("switches the unit without changing how much food it is", async () => {
     const user = await review();
     const unit = screen.getByRole("combobox", { name: "Einheit für Banane" });

@@ -22,7 +22,7 @@ import {
 import { DayPreview, type PreviewDay } from "./day-preview";
 import { MealPicker, type MealOption } from "./meal-picker";
 import { amountToQuantity } from "./portion";
-import { lineKcal, QuickEntryLine, withChoice, type ReviewLine } from "./quick-entry-line";
+import { lineKcal, lineProblem, QuickEntryLine, withChoice, type ReviewLine } from "./quick-entry-line";
 import { takeQuickEntry } from "./quick-entry-stash";
 
 const EXAMPLE = "2 Eier, 80 g Haferflocken und eine Banane";
@@ -127,8 +127,12 @@ export function QuickEntry({
 
   const matched = review?.lines.filter((l) => l.choice) ?? [];
   const unmatched = (review?.lines.length ?? 0) - matched.length;
-  const total = matched.reduce((sum, line) => sum + lineKcal(line), 0);
-  const complete = matched.every((l) => l.amount !== null && l.amount > 0);
+  const loggable = matched.filter((l) => lineProblem(l) === null);
+  const toCheck = matched.length - loggable.length;
+  const total = loggable.reduce((sum, line) => sum + lineKcal(line), 0);
+  const leftOut = [unmatched > 0 && `${unmatched} ohne Treffer`, toCheck > 0 && `${toCheck} zu prüfen`].filter(
+    Boolean,
+  );
 
   if (resolving) {
     const count = Math.max(parseQuickEntry(text).phrases.length, 1);
@@ -172,6 +176,11 @@ export function QuickEntry({
         <p id={`${formId}-hint`} className="text-body-sm text-muted-foreground">
           Trenne mit Komma, „und“ oder einer neuen Zeile. Du prüfst alles, bevor es geloggt wird.
         </p>
+        {text.length >= MAX_TEXT_LENGTH && (
+          <p role="status" className="text-body-sm font-medium text-over-strong">
+            {formatNumber(MAX_TEXT_LENGTH)} Zeichen erreicht. Was darüber hinausgeht, wird nicht übernommen.
+          </p>
+        )}
         {error && (
           <p role="alert" className="text-destructive text-body-sm">
             {error}
@@ -232,8 +241,9 @@ export function QuickEntry({
       <div className="sticky bottom-0 -mx-gutter flex flex-col gap-2 border-t border-border bg-background px-gutter py-3 pb-safe-offset-3 lg:-mx-10 lg:flex-row lg:items-center lg:justify-end lg:gap-6 lg:px-10">
         <p className="flex items-baseline justify-between gap-3 text-body-sm text-muted-foreground">
           <span>
-            {unmatched > 0 && `${unmatched} ohne Treffer ${unmatched === 1 ? "bleibt" : "bleiben"} weg`}
-            {unmatched === 0 && "Zusammen"}
+            {leftOut.length > 0
+              ? `${leftOut.join(", ")} ${unmatched + toCheck === 1 ? "bleibt" : "bleiben"} weg`
+              : "Zusammen"}
           </span>
           <span>
             <span className="text-stat-sm text-foreground tabular">{formatNumber(total)}</span> kcal
@@ -243,13 +253,13 @@ export function QuickEntry({
           size="lg"
           block
           className="lg:w-64"
-          disabled={matched.length === 0 || !complete}
+          disabled={loggable.length === 0}
           loading={log.isPending}
           onClick={() =>
             void log.execute({
               date,
               mealId,
-              items: matched.map((l) => ({
+              items: loggable.map((l) => ({
                 foodId: l.choice!.food.id,
                 servingId: l.servingId,
                 quantity: amountToQuantity(l.servingId, l.amount!),
@@ -257,11 +267,11 @@ export function QuickEntry({
             })
           }
         >
-          {matched.length === 0
+          {loggable.length === 0
             ? "Nichts zu loggen"
-            : matched.length === 1
+            : loggable.length === 1
               ? "1 Eintrag loggen"
-              : `${matched.length} Einträge loggen`}
+              : `${loggable.length} Einträge loggen`}
         </Button>
       </div>
     </div>

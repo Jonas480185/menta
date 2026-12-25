@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NumberInput } from "@/components/ui/number-input";
 import { Spinner } from "@/components/ui/spinner";
+import { isImplausibleAmount } from "@/domain/quick-entry/serving";
 import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { QuickEntryChoice, QuickEntryItem } from "@/server/services/quick-entry";
@@ -41,7 +42,8 @@ export function withChoice(line: ReviewLine, choice: QuickEntryChoice): ReviewLi
       ? line.options
       : [...line.options, choice],
     servingId,
-    amount: servingId ? choice.quantity : Math.round(choice.grams * 10) / 10,
+    // A typed zero leaves the field empty: any number here would be made up.
+    amount: choice.needsAmount ? null : servingId ? choice.quantity : Math.round(choice.grams * 10) / 10,
     touched: false,
   };
 }
@@ -52,6 +54,15 @@ export function lineGrams(line: ReviewLine): number {
 
 export function lineKcal(line: ReviewLine): number {
   return line.choice ? (line.choice.food.per100.kcal * lineGrams(line)) / 100 : 0;
+}
+
+/** Why a matched line is left out of logging until its amount is corrected, or null. */
+export function lineProblem(line: ReviewLine): string | null {
+  if (line.amount === null || line.amount <= 0) return "Menge fehlt. Wird so nicht geloggt.";
+  if (isImplausibleAmount(lineGrams(line), lineKcal(line))) {
+    return `Ungewöhnlich große Menge (${formatNumber(lineGrams(line))} ${line.choice?.food.basis ?? "g"}). Bitte prüfen, so wird das nicht geloggt.`;
+  }
+  return null;
 }
 
 /** Pick a different food: the close matches first, then the normal food search. */
@@ -221,6 +232,7 @@ export function QuickEntryLine({
   }
 
   const servings = namedServings(choice.servings);
+  const problem = lineProblem(line);
   // Repeating the typed words only helps when they differ from the food found for them.
   const echo = item.raw.trim().toLowerCase() !== choice.food.name.toLowerCase();
   const notes = line.touched
@@ -255,6 +267,7 @@ export function QuickEntryLine({
           decimals={2}
           wrapperClassName="w-20"
           className="w-20"
+          showRangeError={false}
         />
         <select
           aria-label={`Einheit für ${choice.food.name}`}
@@ -290,6 +303,12 @@ export function QuickEntryLine({
           <ArrowLeftRight aria-hidden />
         </Button>
       </div>
+
+      {problem && (
+        <p role="status" className="text-body-sm font-medium text-over-strong">
+          {problem}
+        </p>
+      )}
 
       {notes.length > 0 && (
         <ul className="flex flex-col gap-0.5 text-caption text-muted-foreground">

@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import { parseDecimalInput } from "@/lib/format";
 
 import { Input, type InputProps } from "./input";
-import { formatDraft, roundToPrecision, stepPrecision, stepValue } from "./number-utils";
+import { formatDraft, rangeMessage, roundToPrecision, stepPrecision, stepValue } from "./number-utils";
 
 export interface NumberInputProps extends Omit<
   InputProps,
@@ -13,7 +13,7 @@ export interface NumberInputProps extends Omit<
 > {
   value?: number | null;
   defaultValue?: number | null;
-  /** Called with the parsed number while typing (`null` when empty) and with the clamped value on blur. */
+  /** Called with the parsed number while typing (`null` when empty) and with the rounded value on blur. */
   onValueChange?: (value: number | null) => void;
   min?: number;
   max?: number;
@@ -23,12 +23,15 @@ export interface NumberInputProps extends Omit<
   decimals?: number;
   /** Unit shown inside the field, e.g. "g", "kcal", "kg". */
   unit?: React.ReactNode;
+  /** Off where the form words the range error itself. */
+  showRangeError?: boolean;
 }
 
 /**
  * Numeric text field for German users: accepts "1,5" as well as "1.5" (parsed by
  * `parseDecimalInput` from `@/lib/format`), shows the
- * numeric keypad on mobile (`inputMode="decimal"`), clamps to min/max on blur, supports
+ * numeric keypad on mobile (`inputMode="decimal"`). A typed value outside min/max stays as
+ * typed and is reported below the field (callers must not submit it). Supports
  * ↑/↓ stepping and an inline unit suffix. Works controlled, uncontrolled and with
  * react-hook-form (`value` / `onValueChange` / `onBlur` / `ref`).
  */
@@ -44,6 +47,7 @@ function NumberInput({
   onBlur,
   onKeyDown,
   placeholder,
+  showRangeError = true,
   ...props
 }: NumberInputProps) {
   const decimals = decimalsProp ?? stepPrecision(step);
@@ -59,68 +63,79 @@ function NumberInput({
     if (value !== parseDecimalInput(draft)) setDraft(formatDraft(value, decimals));
   }
 
-  const allowNegative = min === undefined || min < 0;
+  // Only once the field is left: "8" on the way to "80" is not a mistake.
+  const [focused, setFocused] = useState(false);
+  const outOfRange = focused
+    ? null
+    : rangeMessage(value, { min, max, unit: typeof unit === "string" ? unit : "" });
+  const errorId = useId();
 
   const emit = (next: number | null) => {
     if (!isControlled) setInternal(next);
     onValueChange?.(next);
   };
 
-  const clampValue = (n: number) => {
-    let v = roundToPrecision(n, decimals);
-    if (min !== undefined) v = Math.max(min, v);
-    if (max !== undefined) v = Math.min(max, v);
-    return v;
-  };
-
   return (
-    <Input
-      type="text"
-      inputMode={decimals === 0 && !allowNegative ? "numeric" : "decimal"}
-      autoComplete="off"
-      autoCorrect="off"
-      spellCheck={false}
-      enterKeyHint="done"
-      placeholder={placeholder}
-      suffix={unit}
-      className="tabular"
-      {...props}
-      value={draft}
-      onChange={(event) => {
-        const pattern = allowNegative ? /[^\d.,\-]/g : /[^\d.,]/g;
-        let next = event.target.value.replace(pattern, "");
-        if (allowNegative) next = next.replace(/(?!^)-/g, "");
-        setDraft(next);
-        if (next.trim() === "") {
-          if (value !== null) emit(null);
-          return;
-        }
-        const parsed = parseDecimalInput(next);
-        if (parsed !== null && parsed !== value) emit(parsed);
-      }}
-      onBlur={(event) => {
-        const parsed = parseDecimalInput(draft);
-        if (parsed === null) {
-          setDraft("");
-          if (value !== null) emit(null);
-        } else {
-          const clamped = clampValue(parsed);
-          setDraft(formatDraft(clamped, decimals));
-          if (clamped !== value) emit(clamped);
-        }
-        onBlur?.(event);
-      }}
-      onKeyDown={(event) => {
-        onKeyDown?.(event);
-        if (event.defaultPrevented) return;
-        if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
-        event.preventDefault();
-        const current = parseDecimalInput(draft) ?? value ?? min ?? 0;
-        const next = stepValue(current, event.key === "ArrowUp" ? 1 : -1, { step, min, max });
-        setDraft(formatDraft(next, decimals));
-        if (next !== value) emit(next);
-      }}
-    />
+    <>
+      <Input
+        type="text"
+        inputMode={decimals === 0 && !(min === undefined || min < 0) ? "numeric" : "decimal"}
+        autoComplete="off"
+        autoCorrect="off"
+        spellCheck={false}
+        enterKeyHint="done"
+        placeholder={placeholder}
+        suffix={unit}
+        className="tabular"
+        {...props}
+        {...(outOfRange && { "aria-invalid": true })}
+        {...(outOfRange && showRangeError && { "aria-describedby": errorId })}
+        value={draft}
+        onChange={(event) => {
+          // A leading minus stays visible: dropping it would turn "-5" into a different number.
+          const next = event.target.value.replace(/[^\d.,\-]/g, "").replace(/(?!^)-/g, "");
+          setDraft(next);
+          if (next.trim() === "") {
+            if (value !== null) emit(null);
+            return;
+          }
+          const parsed = parseDecimalInput(next);
+          if (parsed !== null && parsed !== value) emit(parsed);
+        }}
+        onFocus={(event) => {
+          setFocused(true);
+          props.onFocus?.(event);
+        }}
+        onBlur={(event) => {
+          setFocused(false);
+          const parsed = parseDecimalInput(draft);
+          if (parsed === null) {
+            setDraft("");
+            if (value !== null) emit(null);
+          } else {
+            const rounded = roundToPrecision(parsed, decimals);
+            setDraft(formatDraft(rounded, decimals));
+            if (rounded !== value) emit(rounded);
+          }
+          onBlur?.(event);
+        }}
+        onKeyDown={(event) => {
+          onKeyDown?.(event);
+          if (event.defaultPrevented) return;
+          if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+          event.preventDefault();
+          const current = parseDecimalInput(draft) ?? value ?? min ?? 0;
+          const next = stepValue(current, event.key === "ArrowUp" ? 1 : -1, { step, min, max });
+          setDraft(formatDraft(next, decimals));
+          if (next !== value) emit(next);
+        }}
+      />
+      {outOfRange && showRangeError && (
+        <span id={errorId} role="alert" className="block text-body-sm font-normal text-destructive">
+          {outOfRange}
+        </span>
+      )}
+    </>
   );
 }
 
