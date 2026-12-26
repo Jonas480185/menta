@@ -214,17 +214,22 @@ export function buildFoodSearchSql(input: FoodSearchSqlInput): SQL | null {
   //    early-stop seq scan: both measured 50-600 ms on misestimates.
   //  - trigram brand: same forced-bitmap shape, always on (brand hit sets are small).
   // UNION dedups. Stage 2: score only the candidates (≤ sum of caps rows).
+  // Several words match few rows, but the planner cannot estimate that reliably: depending on the
+  // ANALYZE sample it walked the popularity index through most of the table (5x slower) looking
+  // for names that start with "joghurt erdbeere". Ordering by an expression rules that walk out.
+  const byPopularity = sql.raw(q.includes(" ") ? "f.popularity + 0 desc" : "f.popularity desc");
+
   return sql`
     with fts as materialized (
       select f.id from foods f where ${PUB} and f.search_vector @@ ${tsq}
-      order by f.popularity desc limit ${cap(c.fts)}
+      order by ${byPopularity} limit ${cap(c.fts)}
     ),
     candidates as (
       (select f.id from foods f where ${PUB} and f.name_normalized = ${pq}
-        order by f.popularity desc limit ${cap(c.exact)})
+        order by ${byPopularity} limit ${cap(c.exact)})
       union
       (select f.id from foods f where ${PUB} and f.name_normalized like ${nq.likePrefix}
-        order by f.popularity desc limit ${cap(c.prefix)})
+        order by ${byPopularity} limit ${cap(c.prefix)})
       union
       (select id from fts)
       union
