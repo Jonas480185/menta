@@ -7,16 +7,17 @@
  *   pnpm screens --out .shots/after --scale 2
  *   --reuse (keep any existing build)  --rebuild  --reseed  --concurrency 4  --list
  */
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { chromium, type Browser, type BrowserContext, type Page } from "@playwright/test";
-import { ensureBuild, freePort, hashPaths, isolatedEnv, ROOT, run, startApp } from "../lib/app-server";
+import { ensureBuild, freePort, isolatedEnv, ROOT, startApp } from "../lib/app-server";
 import { browserChannel } from "../lib/browser";
 import { SCREENS_NOW, SCREENS_TIMEZONE } from "./clock";
 import type { Fixtures, PersonaKey } from "./fixtures";
 import { buildSheets, type Shot } from "./sheets";
 import { STATES, type Device, type ScreenState } from "./states";
+import { clockEnv, ensureSeed } from "./seeded-db";
 
 const VIEWPORTS = {
   mobile: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
@@ -41,50 +42,6 @@ const { values: args } = parseArgs({
 const workDir = path.join(ROOT, ".shots/.work");
 const outDir = path.resolve(args.out);
 const sheetDir = path.join(outDir, "_sheets");
-
-const clockEnv = {
-  SCREENS_NOW,
-  TZ: SCREENS_TIMEZONE,
-  NODE_OPTIONS:
-    `${process.env.NODE_OPTIONS ?? ""} --require "${path.join(__dirname, "fixed-clock.cjs")}"`.trim(),
-};
-
-/** Seeded database, cached until the schema, the data or the code that writes it changes. */
-async function ensureSeed(): Promise<{ dir: string; reused: boolean }> {
-  const hash = hashPaths([
-    "drizzle",
-    "data/seed/manifest.json",
-    "scripts/db",
-    "scripts/food",
-    "scripts/screens/seed.ts",
-    "scripts/screens/clock.ts",
-    "src/domain",
-    "src/server",
-  ]);
-  const dir = path.join(workDir, `seed-${hash}`);
-  if (existsSync(path.join(dir, "fixtures.json")) && !args.reseed) return { dir, reused: true };
-  for (const name of readdirSync(workDir)) {
-    if (name.startsWith("seed-")) rmSync(path.join(workDir, name), { recursive: true, force: true });
-  }
-  const tmp = `${dir}.tmp`;
-  mkdirSync(tmp, { recursive: true });
-  await run(
-    [
-      "--import",
-      "tsx",
-      "--require",
-      "./scripts/server-only-stub.cjs",
-      "scripts/screens/seed.ts",
-      path.join(tmp, "pglite"),
-      path.join(tmp, "fixtures.json"),
-    ],
-    isolatedEnv(path.join(tmp, "pglite"), clockEnv),
-    "seeding",
-  );
-  rmSync(path.join(tmp, "pglite.lock"), { force: true });
-  renameSync(tmp, dir);
-  return { dir, reused: false };
-}
 
 interface Job {
   state: ScreenState;
@@ -248,7 +205,7 @@ async function main() {
   mkdirSync(sheetDir, { recursive: true });
 
   step(`build ${await ensureBuild({ reuse: args.reuse, rebuild: args.rebuild })}`);
-  const seed = await ensureSeed();
+  const seed = await ensureSeed(workDir, args.reseed);
   step(`database ${seed.reused ? "reused" : "seeded"}`);
 
   // Every run works on its own copy, so nothing a state changes leaks into the next run.
