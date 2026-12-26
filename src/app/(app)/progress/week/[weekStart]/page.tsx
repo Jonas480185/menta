@@ -153,7 +153,8 @@ function Summary({ review }: { review: WeeklyReview }) {
       </p>
     );
   }
-  const delta = target ? Math.round(target.deltaKcal) : null;
+  // From the rounded figures, so that the sentence agrees with the numbers it names.
+  const delta = target ? Math.round(target.kcal) - Math.round(target.budgetKcal) : null;
   return (
     <div>
       <p className="flex flex-wrap items-baseline gap-x-2.5">

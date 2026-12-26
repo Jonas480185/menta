@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BAND_WIDTH_TIERS, bandNames, computeDayBand, distribute, segmentLabel } from "./index";
+import { BAND_WIDTH_TIERS, bandNames, computeDayBand, distribute, roundToTotal, segmentLabel } from "./index";
 
 const meal = (id: string, kcal: number) => ({ id, label: id, kcal });
 const sum = (ns: number[]) => ns.reduce((a, b) => a + b, 0);
@@ -96,6 +96,32 @@ describe("computeDayBand", () => {
   it("ignores broken numbers", () => {
     const g = computeDayBand({ meals: [meal("a", Number.NaN), meal("b", -5)], targetKcal: 2000 });
     expect(g.status).toBe("empty");
+  });
+});
+
+describe("whole kcal", () => {
+  it("rounds parts so that they add up to the rounded total", () => {
+    expect(roundToTotal([489.6, 689.6])).toEqual([490, 689]);
+    expect(roundToTotal([0.5, 0.5, 0.5])).toEqual([1, 1, 0]);
+    expect(roundToTotal([490.5, 689.5])).toEqual([491, 689]);
+    expect(roundToTotal([Number.NaN, -3, 2.5])).toEqual([0, 0, 3]);
+  });
+
+  it("derives what is left from the numbers on screen", () => {
+    const g = computeDayBand({
+      meals: [meal("a", 490.4), meal("b", 689.4)],
+      targetKcal: 2199.5,
+      activityKcal: 100.5,
+    });
+    expect(g.segments.map((s) => s.kcal)).toEqual([491, 689]);
+    expect(g).toMatchObject({ eatenKcal: 1180, budgetKcal: 2301, activityKcal: 101, freeKcal: 1121 });
+  });
+
+  it("derives the overshoot the same way", () => {
+    const g = computeDayBand({ meals: [meal("a", 1000.5), meal("b", 1200.5)], targetKcal: 2000.5 });
+    expect(g.eatenKcal).toBe(2201);
+    expect(sum(g.segments.map((s) => s.kcal))).toBe(2201);
+    expect(g.overKcal).toBe(g.eatenKcal - g.budgetKcal);
   });
 });
 

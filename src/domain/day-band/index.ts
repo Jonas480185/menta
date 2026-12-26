@@ -80,16 +80,36 @@ export function distribute(values: readonly number[], min: number): number[] {
   }
 }
 
+/**
+ * Whole numbers that add up to the rounded total (largest remainder, earlier values first on a tie).
+ * Rounding each meal on its own would let a reader find "490 + 689 = 1.180". Every result stays
+ * within 1 of its value; broken or negative numbers count as 0.
+ */
+export function roundToTotal(values: readonly number[]): number[] {
+  const clean = values.map(positive);
+  const result = clean.map(Math.floor);
+  let spare = Math.round(clean.reduce((sum, v) => sum + v, 0)) - result.reduce((sum, v) => sum + v, 0);
+  const byRemainder = clean.map((v, i) => [v - result[i]!, i] as const).sort((a, b) => b[0] - a[0]);
+  for (const [, i] of byRemainder) {
+    if (spare <= 0) break;
+    result[i]! += 1;
+    spare -= 1;
+  }
+  return result;
+}
+
 export function computeDayBand({
   meals,
   targetKcal,
   activityKcal = 0,
   minShare = DEFAULT_MIN_SHARE,
 }: DayBandInput): DayBandGeometry {
-  const parts = meals.filter((m) => positive(m.kcal) > 0);
+  // Whole kcal from here on, so that every number shown with the band adds up.
+  const kcals = roundToTotal(meals.map((m) => m.kcal));
+  const parts = meals.map((m, i) => ({ ...m, kcal: kcals[i]! })).filter((m) => m.kcal > 0);
   const eatenKcal = parts.reduce((sum, m) => sum + m.kcal, 0);
-  const target = positive(targetKcal);
-  const activity = target ? positive(activityKcal) : 0;
+  const target = Math.round(positive(targetKcal));
+  const activity = target ? Math.round(positive(activityKcal)) : 0;
   const budgetKcal = target + activity;
   const freeKcal = Math.max(0, budgetKcal - eatenKcal);
   const overKcal = budgetKcal ? Math.max(0, eatenKcal - budgetKcal) : 0;
@@ -98,7 +118,7 @@ export function computeDayBand({
   const status: DayBandStatus =
     eatenKcal === 0
       ? "empty"
-      : overKcal >= 1
+      : overKcal > 0
         ? "over"
         : budgetKcal && eatenKcal >= budgetKcal * 0.97
           ? "full"

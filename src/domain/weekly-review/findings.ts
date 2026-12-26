@@ -48,6 +48,9 @@ function coverage({ elapsedDays, loggedDays }: Facts): Finding[] {
   ];
 }
 
+/** Difference of the two figures as displayed, so a reader who subtracts them gets the same. */
+const formatGap = (a: number, b: number): string => formatKcal(Math.abs(Math.round(a) - Math.round(b)));
+
 function calories({ target }: Facts): Finding[] {
   if (!target || target.days < MIN_DAYS || target.budgetKcal <= 0) return [];
   const ratio = target.deltaKcal / target.budgetKcal;
@@ -58,7 +61,7 @@ function calories({ target }: Facts): Finding[] {
     deltaKcal: target.deltaKcal,
   };
   const basis = `Im Schnitt ${formatKcal(target.kcal)} bei einem Ziel von ${formatKcal(target.budgetKcal)}, an ${days(target.days)}.`;
-  const delta = formatKcal(Math.abs(target.deltaKcal));
+  const delta = formatGap(target.kcal, target.budgetKcal);
 
   if (ratio > OFF_TARGET_RATIO) {
     return [
@@ -103,7 +106,7 @@ function caloriesChange({ averages, comparison }: Facts): Finding[] {
     {
       id: "calories-change",
       topic: "calories",
-      title: `${formatKcal(Math.abs(delta.kcal))} ${direction} pro Tag`,
+      title: `${formatGap(averages.kcal, previous.kcal)} ${direction} pro Tag`,
       text: `Im Schnitt ${formatKcal(averages.kcal)}, in der Vorwoche ${formatKcal(previous.kcal)}.`,
       data: {
         days: averages.days,
@@ -164,7 +167,7 @@ function weekend({ pattern }: Facts): Finding[] {
     {
       id: "weekend",
       topic: "rhythm",
-      title: `Am Wochenende ${formatKcal(Math.abs(pattern.diffKcal))} ${direction}`,
+      title: `Am Wochenende ${formatGap(pattern.weekend.kcal, pattern.weekday.kcal)} ${direction}`,
       text: `Samstag und Sonntag im Schnitt ${formatKcal(pattern.weekend.kcal)}, Montag bis Freitag ${formatKcal(pattern.weekday.kcal)}.`,
       data: {
         weekdayDays: pattern.weekday.days,

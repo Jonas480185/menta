@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { MacroChips } from "@/components/ui/macro-chips";
 import { addButtonClass } from "@/components/ui/tokens";
+import { roundToTotal } from "@/domain/day-band";
 import { portionText } from "@/domain/diary";
 import type { IsoDate } from "@/lib/dates";
 import { formatNumber, NBSP } from "@/lib/format";
@@ -41,6 +42,8 @@ export function MealLedger({ meals, date, today, action }: MealLedgerProps) {
     .filter((m) => !m.meal.isArchived)
     .map(({ meal }) => ({ id: meal.id, name: meal.name }));
   const hasEntries = meals.some((m) => m.entries.length > 0);
+  // Rounded as in the band, so both show the same number for a meal and the rows add up.
+  const mealKcal = roundToTotal(meals.map((m) => m.totals.kcal));
 
   return (
     <section aria-labelledby="meals-heading" className="@container/ledger min-w-0">
@@ -69,8 +72,15 @@ export function MealLedger({ meals, date, today, action }: MealLedgerProps) {
         </span>
       </div>
       {action && <div className="flex justify-start border-b border-border py-3">{action}</div>}
-      {meals.map((group) => (
-        <Meal key={group.meal.id} group={group} date={date} today={today} options={options} />
+      {meals.map((group, index) => (
+        <Meal
+          key={group.meal.id}
+          group={group}
+          kcal={mealKcal[index]!}
+          date={date}
+          today={today}
+          options={options}
+        />
       ))}
     </section>
   );
@@ -78,11 +88,14 @@ export function MealLedger({ meals, date, today, action }: MealLedgerProps) {
 
 function Meal({
   group: { meal, totals, entries },
+  kcal,
   date,
   today,
   options,
 }: {
   group: DayMealGroup;
+  /** Rounded together with the other meals, as in the band. */
+  kcal: number;
   date: IsoDate;
   today: IsoDate;
   options: MealOption[];
@@ -134,7 +147,7 @@ function Meal({
         <span className="text-right text-headline tabular">
           {filled && (
             <>
-              {formatNumber(totals.kcal)}
+              {formatNumber(kcal)}
               <span className="sr-only"> kcal</span>
             </>
           )}
