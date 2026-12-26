@@ -15,7 +15,7 @@ import { browserChannel } from "../lib/browser";
 import type { Fixtures } from "../screens/fixtures";
 import { clockEnv, ensureSeed } from "../screens/seeded-db";
 import { renderAnimation } from "./animation";
-import { createCamera } from "./capture";
+import { createCamera, type Camera } from "./capture";
 import { PANELS, renderPanel } from "./panels";
 
 const { values: args } = parseArgs({ options: { only: { type: "string" } } });
@@ -28,44 +28,61 @@ async function main() {
   mkdirSync(outDir, { recursive: true });
   console.log(`build ${await ensureBuild()}`);
   const seed = await ensureSeed(workDir);
-  const runDir = path.join(workDir, `media-${process.pid}`);
-  cpSync(path.join(seed.dir, "pglite"), path.join(runDir, "pglite"), { recursive: true });
   const fixtures = JSON.parse(readFileSync(path.join(seed.dir, "fixtures.json"), "utf8")) as Fixtures;
-  const server = await startApp(await freePort(), isolatedEnv(path.join(runDir, "pglite"), clockEnv));
   const browser = await chromium.launch({ channel: browserChannel() });
   const report = (file: string) =>
     console.log(`${path.relative(ROOT, file)} ${Math.round(statSync(file).size / 1024)} kB`);
 
-  try {
-    const camera = createCamera(browser, server.url, fixtures);
-    // Today opens with a one-off note about the first achievement; close it like a user would.
-    await camera.shoot({
-      user: "demo",
-      theme: "light",
-      path: "/today",
-      act: async (page) => {
-        await page.getByRole("button", { name: "Hinweis ausblenden" }).click();
-        await page.waitForLoadState("networkidle");
-      },
-    });
-    for (const panel of PANELS.filter((p) => wanted(p.name))) {
-      for (const theme of panel.themes) {
-        const suffix = panel.themes.length > 1 ? `-${theme}` : "";
-        const file = path.join(outDir, `${panel.name}${suffix}.webp`);
-        await renderPanel({ browser, camera, appUrl: server.url, panel, theme, file });
-        report(file);
-      }
+  /** Serves the app on a fresh copy of the seeded database for the duration of `work`. */
+  async function withApp(work: (camera: Camera, appUrl: string) => Promise<void>) {
+    const runDir = path.join(workDir, `media-${process.pid}`);
+    cpSync(path.join(seed.dir, "pglite"), path.join(runDir, "pglite"), { recursive: true });
+    const server = await startApp(await freePort(), isolatedEnv(path.join(runDir, "pglite"), clockEnv));
+    try {
+      const camera = createCamera(browser, server.url, fixtures);
+      // Today opens with a one-off note about the first achievement; close it like a user would.
+      await camera.shoot({
+        user: "demo",
+        theme: "light",
+        path: "/today",
+        act: async (page) => {
+          await page.getByRole("button", { name: "Hinweis ausblenden" }).click();
+          await page.waitForLoadState("networkidle");
+        },
+      });
+      await work(camera, server.url);
+    } finally {
+      await server.stop();
+      rmSync(runDir, { recursive: true, force: true });
     }
-    // Last, because it saves entries to the diary.
+  }
+
+  try {
+    const panels = PANELS.filter((p) => wanted(p.name));
+    if (panels.length > 0) {
+      await withApp(async (camera, appUrl) => {
+        for (const panel of panels) {
+          for (const theme of panel.themes) {
+            const suffix = panel.themes.length > 1 ? `-${theme}` : "";
+            const file = path.join(outDir, `${panel.name}${suffix}.webp`);
+            await renderPanel({ browser, camera, appUrl, panel, theme, file });
+            report(file);
+          }
+        }
+      });
+    }
     if (wanted("animation")) {
-      const file = path.join(outDir, "texteingabe.webp");
-      await renderAnimation({ browser, camera, appUrl: server.url, file });
-      report(file);
+      // The animation saves a meal, so each theme starts from the seeded diary again.
+      for (const theme of ["light", "dark"] as const) {
+        await withApp(async (camera, appUrl) => {
+          const file = path.join(outDir, `texteingabe-${theme}.webp`);
+          await renderAnimation({ browser, camera, appUrl, theme, file });
+          report(file);
+        });
+      }
     }
   } finally {
     await browser.close().catch(() => {});
-    await server.stop();
-    rmSync(runDir, { recursive: true, force: true });
   }
 }
 

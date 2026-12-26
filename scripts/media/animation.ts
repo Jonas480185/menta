@@ -8,7 +8,6 @@ import type { Camera, Theme } from "./capture";
 import { phone, PHONE_OUTER } from "./frames";
 import { compose, MEAL } from "./panels";
 
-const THEME: Theme = "light";
 const ZOOM = 0.8;
 /** Room around the phone for its ring and shadow. */
 const MARGIN = 14;
@@ -23,10 +22,11 @@ export async function renderAnimation(opts: {
   browser: Browser;
   camera: Camera;
   appUrl: string;
+  theme: Theme;
   file: string;
 }): Promise<void> {
-  const { browser, camera, appUrl, file } = opts;
-  const context = await camera.open("demo", THEME, "phone");
+  const { browser, camera, appUrl, theme, file } = opts;
+  const context = await camera.open("demo", theme, "phone");
   const frames: Frame[] = [];
   const snap = async (page: Page, ms: number) => {
     await page.waitForTimeout(400);
@@ -68,7 +68,7 @@ export async function renderAnimation(opts: {
   const width = Math.ceil(PHONE_OUTER.width * ZOOM) + 2 * MARGIN;
   const composed: Buffer[] = [];
   for (const frame of frames) {
-    const html = `<div style="width:${width}px;padding:${MARGIN}px">${await phone(frame.png, THEME, ZOOM)}</div>`;
+    const html = `<div style="width:${width}px;padding:${MARGIN}px">${await phone(frame.png, theme, ZOOM)}</div>`;
     composed.push(await compose(browser, appUrl, html, width, 1.75));
   }
   await sharp(composed, { join: { animated: true } })

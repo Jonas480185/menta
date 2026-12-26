@@ -41,12 +41,9 @@ const lastWeek = addDays(SCREENS_TODAY, -9);
 
 /** The Tagesband in the situations it has to handle, each from its own fictional account. */
 const BAND_STATES: [PersonaKey, string][] = [
-  ["empty", "Am Morgen"],
   ["partial", "Zwei Mahlzeiten"],
-  ["counted", "Mit angerechneter Aktivität"],
-  ["full", "Fast ausgeschöpft"],
+  ["counted", "Mit Aktivität"],
   ["over", "Über dem Ziel"],
-  ["many", "Sechs Mahlzeiten"],
 ];
 
 async function tagesband(camera: Camera, theme: Theme): Promise<string> {
@@ -58,12 +55,12 @@ async function tagesband(camera: Camera, theme: Theme): Promise<string> {
       path: "/today",
       crop: ['[data-slot="band-balance"]', '[data-slot="tagesband"]'],
     });
-    tiles.push(`<figure style="margin:0;background:${PALETTE[theme].sheet};border-radius:20px;padding:22px 24px 24px">
-      <figcaption style="font:700 24px/1.2 Nunito;margin:0 8px 12px">${label}</figcaption>
+    tiles.push(`<figure style="margin:0;background:${PALETTE[theme].sheet};border-radius:18px;padding:18px 8px 16px">
+      <figcaption style="font:700 24px/1.2 Nunito;margin:0 10px 10px">${label}</figcaption>
       <img src="${dataUrl(png)}" style="display:block;width:100%">
     </figure>`);
   }
-  return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:28px">${tiles.join("")}</div>`;
+  return `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:20px">${tiles.join("")}</div>`;
 }
 
 async function phones(camera: Camera, theme: Theme, shots: [Omit<Shot, "theme">, string][], zoom: number) {
@@ -149,21 +146,6 @@ export const PANELS: Panel[] = [
           <img src="${dataUrl(png)}" style="display:block;width:${width - 2}px;height:${((width - 2) * DESKTOP.height) / DESKTOP.width}px">
         </div></div>`;
     },
-  },
-  {
-    name: "dunkel",
-    themes: ["dark"],
-    body: (camera, theme) =>
-      phones(
-        camera,
-        theme,
-        [
-          [{ user: "demo", path: "/today" }, "Heute"],
-          [{ user: "demo", path: "/recipes" }, "Rezepte"],
-          [{ user: "demo", path: "/progress" }, "Fortschritt"],
-        ],
-        0.79,
-      ),
   },
 ];
 
