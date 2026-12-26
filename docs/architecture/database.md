@@ -116,24 +116,28 @@ werden zusammengefasst. Zu `ae`, `oe` und `ue` wird auch die Umlaut-Schreibweise
 
 `pnpm exec tsx scripts/db/bench-search.ts [--rows=200000] [--runs=20]`
 
-Gemessen im September 2026 mit PGlite 0.5.8 auf einem belasteten Laptop, seitdem nicht wiederholt. Werte sind
-p50 / p95 in Millisekunden, nur die SQL-Abfrage.
+Gemessen am 26. Dezember 2026 mit PGlite 0.5.17 im Arbeitsspeicher auf einem Apple M4 mit 16 GB unter Last.
+Werte sind p50 / p95 in Millisekunden aus je 20 Wiederholungen, nur die SQL-Abfrage. Für 200.000 Zeilen steht
+die Spanne aus drei Läufen, für 1.000.000 Zeilen ein einzelner Lauf.
 
-| Anfrage                          | 200.000 Zeilen | 1.000.000 Zeilen |
-| -------------------------------- | -------------: | ---------------: |
-| haferflocken                     |    23,0 / 26,9 |      17,5 / 19,6 |
-| milch                            |      5,9 / 7,1 |        6,4 / 7,2 |
-| joghurt erdbeere                 |    27,3 / 29,4 |      20,1 / 20,6 |
-| hähnchenbr                       |    26,4 / 29,1 |      40,1 / 42,5 |
-| haferflokcen (Tippfehler)        |    31,6 / 34,6 |      60,9 / 62,7 |
-| müller joghurt                   |    15,9 / 17,6 |      25,7 / 32,3 |
-| pastinake                        |    12,1 / 14,5 |     96,9 / 109,8 |
-| ha                               |      6,0 / 7,6 |                  |
-| Barcode                          |      0,1 / 0,2 |                  |
-| zum Vergleich: `LIKE` ohne Index |        78 / 85 |        311 / 312 |
+| Anfrage                          |    200.000 Zeilen | 1.000.000 Zeilen |
+| -------------------------------- | ----------------: | ---------------: |
+| haferflocken                     |     19–34 / 31–56 |          24 / 46 |
+| milch                            |        6–7 / 6–19 |           8 / 12 |
+| joghurt erdbeere                 |     26–27 / 41–46 |          21 / 26 |
+| hähnchenbr                       |     24–29 / 53–72 |         50 / 113 |
+| haferflokcen (Tippfehler)        |     30–40 / 43–69 |         78 / 161 |
+| mueller joghurt                  |     12–14 / 18–28 |          39 / 88 |
+| pastinake                        |      9–23 / 14–44 |        121 / 299 |
+| ha                               |        3–6 / 3–13 |           7 / 14 |
+| Barcode                          | unter 1 / unter 1 |          unter 1 |
+| zum Vergleich: `LIKE` ohne Index |   66–79 / 100–114 |        415 / 581 |
+
+Die Werte schwanken von Lauf zu Lauf deutlich und hängen an der Auslastung des Rechners. Bei einer Million
+Zeilen sind mittelhäufige Begriffe wie „pastinake“ und Tippfehler die bekannte Schwäche.
 
 Eine einstufige Abfrage (`ODER` über alle Bedingungen, dann sortieren) brauchte für „milch“ bei 200.000
-Zeilen 709 ms. Die bekannte Schwäche bei einer Million Zeilen sind mittelhäufige Begriffe wie „pastinake“.
+Zeilen 709 ms. Dieser Vergleichswert stammt vom September 2026 (PGlite 0.5.8), das Skript misst ihn nicht.
 
 ## 8. Indizes
 

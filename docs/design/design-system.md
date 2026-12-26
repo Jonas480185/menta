@@ -53,6 +53,15 @@ space above a heading than below it.
 `band-over-2`, `band-ink` (labels on filled segments), `band-free` (empty track, also used for thin
 meters), `band-mark` (target line), `protein-deep` / `carbs-deep` / `fat-deep` (past a macro target).
 
+### Data colors
+
+Every data colour is a graphic fill (`bg-x`), a tint (`bg-x-soft`) and a text colour (`text-x-strong`).
+Text shades meet 4.5:1, fills meet 3:1 on cards, with one exception: the light fills of `carbs` (2.0:1),
+`fiber` (2.5:1) and `water` (2.8:1) stay below 3:1, because amber, lime and sky blue would turn brown or
+olive. Their dark variants are well above 3:1. The exception is acceptable because these fills never carry
+information alone: they always come with a label or value, and bars sit on a visible track. The token test
+keeps them at 2:1 or more.
+
 ## Primitives (`src/components/ui`)
 
 | Component                        | Notes                                                                                       |

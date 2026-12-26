@@ -16,6 +16,12 @@ Verbrauch aus Tagebuch und Gewicht schätzen lassen.
 
 </div>
 
+- **[Verbrauch aus Tagebuch und Gewicht geschätzt](#1-verbrauch-schätzen)**, mit 90-%-Spanne. Geprüft in einer
+  Simulation, nicht an Menschen.
+- **[Deutsche Texteingabe ohne Sprachmodell](#2-texteingabe-ohne-sprachmodell):** 68 von 70 Lebensmitteln
+  richtig im Fallkatalog des Repositorys, eine Obergrenze für freie Eingaben.
+- **[1701 Tests in Vitest und 5 Ende-zu-Ende-Tests](#qualität)** mit Playwright.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/hero-dark.webp">
   <img src="docs/media/hero-light.webp" width="100%" alt="Drei Ansichten auf dem Smartphone: die Prüfliste der Texteingabe, die Seite Heute mit dem Tagesband und das Tagebuch von gestern">
@@ -34,7 +40,7 @@ wieder.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/tagesband-dark.webp">
-  <img src="docs/media/tagesband-light.webp" width="100%" alt="Das Tagesband in sechs Zuständen: leer, zwei Mahlzeiten, mit Aktivität, fast ausgeschöpft, über dem Ziel und mit sechs Mahlzeiten">
+  <img src="docs/media/tagesband-light.webp" width="100%" alt="Das Tagesband in drei Zuständen: zwei Mahlzeiten, mit angerechneter Aktivität und über dem Ziel">
 </picture>
 
 ### Als Text eintragen
@@ -43,7 +49,10 @@ wieder.
 Portion und Lebensmittel ändern, danach lässt sich alles mit einem Schritt rückgängig machen.
 
 <p align="center">
-  <img src="docs/media/texteingabe.webp" width="320" alt="Animation: ein Satz wird auf der Seite Heute eingetippt, die erkannten Lebensmittel erscheinen als Liste, nach dem Speichern wächst das Tagesband">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/texteingabe-dark.webp">
+    <img src="docs/media/texteingabe-light.webp" width="320" alt="Animation: ein Satz wird auf der Seite Heute eingetippt, die erkannten Lebensmittel erscheinen als Liste, nach dem Speichern wächst das Tagesband">
+  </picture>
 </p>
 
 ### Passt noch und Barcode
@@ -74,8 +83,6 @@ mit neuem Tagesziel. Der Wochenrückblick stellt sieben Tage auf eine Skala und 
   <img src="docs/media/desktop-light.webp" width="100%" alt="Die Seite Heute am Desktop mit Seitenleiste, Tagesband und Vorschlägen">
 </picture>
 
-<img src="docs/media/dunkel.webp" width="100%" alt="Heute, Rezepte und Fortschritt im dunklen Modus">
-
 Dazu kommen Rezepte mit Nährwerten je Portion, eigene Lebensmittel und Favoriten, Kalorien- und Makroziele
 je Wochentag, Gewicht, Wasser, Aktivität und Schritte, Erfolge, ein Datenexport als JSON und das Löschen des
 Kontos. Milo, das Maskottchen, meldet sich mit kurzen Hinweisen aus festen Regeln.
@@ -101,6 +108,11 @@ Personen mit bekanntem Verbrauch:
 | 28 Tage                  |      92 kcal |      226 kcal |                      95 % |
 | 21 Tage                  |     138 kcal |      348 kcal |                      92 % |
 | Wiegen jeden dritten Tag |      64 kcal |      179 kcal |                      92 % |
+| Verrauschte Waage        |     102 kcal |      242 kcal |                      92 % |
+| 25 % fehlende Tage       |      59 kcal |      148 kcal |                      95 % |
+
+Die letzten drei Zeilen rechnen mit 42 Tagen. Die simulierten Personen folgen genau dem Energiemodell des
+Schätzers (7700 kcal je kg). Die Tabelle prüft also den Umgang mit Rauschen und Lücken, nicht das Modell.
 
 **Grenze:** Die Zahlen gelten nur unter den Annahmen der Simulation, nicht für echte Personen. Wer dauerhaft
 zu wenig einträgt, bekommt einen zu niedrigen Verbrauch, und Wasserschwankungen zu Beginn einer Diät
@@ -118,15 +130,18 @@ API-Schlüssel und kein Text verlässt den Server.
 
 | Messung                                               | Lebensmittel richtig | Menge oder Portion richtig |
 | ----------------------------------------------------- | -------------------: | -------------------------: |
-| Fallkatalog im Repository, 58 Eingaben, 70 Positionen |              68 / 70 |                    64 / 64 |
-| Einmalige Stichprobe, 30 neue Eingaben, 35 Positionen |              32 / 35 |                    30 / 35 |
+| Fallkatalog im Repository, 58 Eingaben, 70 Positionen |              68 / 70 |        64 / 64<sup>1</sup> |
+| Einmalige Stichprobe, 30 neue Eingaben, 35 Positionen |              32 / 35 |        30 / 35<sup>2</sup> |
 
-**Grenze:** Der Fallkatalog wurde beim Entwickeln benutzt, seine Werte sind eine Obergrenze. Die Stichprobe
-(erster Lauf, ohne Nachbessern) liegt näher am Alltag, ist aber klein, liegt nicht im Repository und wurde
-nach den folgenden Korrekturen nicht wiederholt. Gerichte wie „Rührei aus 3 Eiern“ werden nicht verstanden,
-und Text ohne Trennzeichen gilt als eine Position. In der ersten Tabellenzeile zählt die Menge nur dort, wo
-das Lebensmittel stimmt, in der zweiten zählen Positionen mit richtigem Lebensmittel und richtiger Portion.
-[Entscheidung](docs/entscheidungen/0005-texteingabe-ohne-llm.md) ·
+<sup>1</sup> Gezählt nur, wo das Lebensmittel stimmt.
+<sup>2</sup> Positionen, bei denen Lebensmittel und Portion stimmen.
+
+Der Fallkatalog wurde beim Entwickeln benutzt, seine Werte sind eine Obergrenze. Die Stichprobe liegt näher am
+Alltag, ist aber klein und liegt nicht im Repository. Ihre Zahlen stammen aus dem ersten Lauf ohne
+Nachbessern. Die meisten Fehler daraus sind seitdem behoben, der Lauf wurde nicht wiederholt.
+
+**Grenze:** Gerichte wie „Rührei aus 3 Eiern“ werden nicht verstanden, und Text ohne Trennzeichen gilt als
+eine Position. [Entscheidung](docs/entscheidungen/0005-texteingabe-ohne-llm.md) ·
 [Test](src/server/services/quick-entry/evaluation.test.ts)
 
 ### 3. Daten, die sich nicht nachträglich ändern, und eine Suche, die sie findet
@@ -141,14 +156,16 @@ das Lebensmittel stimmt, in der zweiten zählen Positionen mit richtigem Lebensm
 - **Zweistufige Suche.** PostgreSQL sammelt mit Präfix, Volltext und Trigrammen (für Tippfehler) eine
   begrenzte Zahl von Kandidaten, danach ordnet die App: eigene Historie, Grundlebensmittel, exakte Namen,
   Rest. Mit 200.000 erzeugten Zeilen lag der Median der SQL-Abfrage bei allen acht Suchbegriffen des
-  [Benchmarks](scripts/db/bench-search.ts) unter 25 ms, das 95. Perzentil unter 55 ms (PGlite im
-  Arbeitsspeicher, Apple-Laptop). Ein Server mit echtem PostgreSQL wurde nicht gemessen.
+  [Benchmarks](scripts/db/bench-search.ts) unter 45 ms, das 95. Perzentil unter 80 ms (drei Läufe, PGlite im
+  Arbeitsspeicher, Apple M4 unter Last, [Einzelwerte](docs/architecture/database.md#7-benchmark)). Ein Server
+  mit echtem PostgreSQL wurde nicht gemessen.
   [Entscheidung](docs/entscheidungen/0004-such-ranking.md) ·
   [SQL](src/server/db/food-search-sql.ts)
 
 ## Lokal starten
 
-Voraussetzungen: **Node.js 24** und **pnpm** (Version in `package.json`). Ein Datenbankserver ist nicht nötig,
+Voraussetzungen: **Node.js 24.15 oder neuer** (auch 22.22.2+ und 26+) und **pnpm** (Version in
+`package.json`). Ein Datenbankserver ist nicht nötig,
 lokal läuft PostgreSQL eingebettet als [PGlite](https://pglite.dev).
 
 ```bash
@@ -204,7 +221,7 @@ Die Schichtgrenzen werden per [ESLint-Regel](eslint.config.mjs) geprüft.
 
 Stand Dezember 2026, lokal gemessen:
 
-- **Tests:** 1699 Vitest-Tests in 118 Dateien, darunter Services und Constraints gegen eine echte
+- **Tests:** 1701 Vitest-Tests in 118 Dateien, darunter Services und Constraints gegen eine echte
   Postgres-Engine.
 - **Ende zu Ende:** 5 Playwright-Tests gegen den Produktionsbuild (Registrierung bis Erfassung,
   Barcode per Kamera und Foto, Tastaturfokus, abgelaufene Sitzung).

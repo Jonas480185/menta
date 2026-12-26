@@ -66,9 +66,10 @@ fehlenden Tagen. Für 600 Personen je Szenario ergaben sich:
 | Verrauschte Waage (0,8 kg, ρ 0,6) |          102 |           242 |               254 |                   92 % |
 | 25 % fehlende Tage                |           59 |           148 |               164 |                   95 % |
 
-Die Verzerrung liegt unter 10 kcal. Alle Werte in kcal je Tag. Der Test verlangt für sechs Wochen unter
-anderem ein 90. Perzentil unter 260 kcal und mindestens 84 % Abdeckung. Die Zahlen beschreiben den Schätzer
-unter diesen Annahmen, nicht seine Genauigkeit bei echten Personen.
+Die Verzerrung liegt unter 10 kcal. Alle Werte in kcal je Tag. Der Test hält die Tabelle als Snapshot fest
+und schlägt fehl, wenn sich ein Wert ändert. Die simulierten Personen folgen demselben Energiemodell wie der
+Schätzer (7700 kcal/kg): Die Zahlen beschreiben den Umgang mit Rauschen und Lücken unter diesen Annahmen,
+nicht die Genauigkeit bei echten Personen.
 
 ## Zielvorschlag
 

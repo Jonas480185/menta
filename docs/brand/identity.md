@@ -82,16 +82,22 @@ durchführen. Bis dahin ist der Name ein Arbeitsname, der zentral in `BRAND.name
 
 ### Konstruktion der Bildmarke
 
-Raster 48 × 48 Einheiten.
+Raster 48 × 48 Einheiten, Maße aus `menta-mark.svg`.
 
-- **Körper:** Kreis (r = 24), dessen **oberes rechtes Viertel** zu einer fast spitzen Ecke (Radius 6) wird.
-  Eine Form, drei Lesarten: **Blatt** (Lebensmittel, Frische), **Tropfen** (Wasser) und **Sprechblase** (Coach, Milo spricht).
-- **Augen:** zwei Pillen (7 × 9, voll gerundet), Mittelpunkte bei (21,5 | 21,5) und (33,5 | 21,5), leicht nach oben rechts versetzt:
-  der Blick geht zur Blattspitze: nach vorn, nach oben. Das ist Milos Ruhe-Gesicht in reduzierter Form.
-- **Farben:** Körper Mint `#1FC98E`, Augen Ink `#0B0F0E` (9 : 1 Kontrast). Auf dunklem Grund bleiben die Augen Ink
-  und wirken wie Aussparungen: gewollt.
-- Die Bildmarke ist die **statische Glyphe von Milo** (Milo in 16-32 px). Das Logo selbst zeigt **nie** andere Stimmungen,
-  wird nie animiert (außer einem einmaligen, dezenten Blinzeln im Splash, optional).
+- **Körper:** Kreis (Mittelpunkt 24 | 28, r = 18), dessen **oberes rechtes Viertel** zu einer Ecke (Radius 5)
+  wird. Eine Form, drei Lesarten: **Blatt** (Lebensmittel, Frische), **Tropfen** (Wasser) und **Sprechblase**
+  (Coach, Milo spricht).
+- **Trieb:** kurzer Stiel (Strich 2) mit zwei Blättern über dem Körper, Mint mit Kontur in Mint Deep.
+- **Augen:** zwei Pillen (4,6 × 7,4, voll gerundet), Mittelpunkte bei (18,7 | 25,7) und (28,9 | 25,7), je ein
+  weißer Lichtpunkt (r = 0,95) oben.
+- **Mund:** kleiner Bogen von (19,8 | 33) nach (27,8 | 33), Strich 2,4, runde Enden.
+- **Wangen:** zwei Ellipsen (2,6 × 1,5) in Rosa `#FF94B0` bei (13,6 | 31) und (34 | 31).
+- **Licht:** eine Glanz-Ellipse oben links (Weiß, 38 %) und ein Schatten am Bauch (Ink, 8 %).
+- **Farben:** Körper Mint `#1FC98E`, Augen und Mund Ink `#0B0F0E`. Auf dunklem Grund bleiben sie Ink.
+- **Varianten:** Die einfarbige Marke stanzt Augen und Mund aus und hat weder Wangen noch Licht. Das Favicon
+  (`src/app/icon.svg`) lässt Wangen und Licht weg.
+- Die Bildmarke ist die **statische Fassung von Milo**. Das Logo zeigt **nie** andere Stimmungen und wird nie
+  animiert.
 
 ### Wortmarke
 
@@ -127,7 +133,7 @@ Im Lockup ist der Abstand Bildmarke → Wortmarke fix (14 Einheiten) und die x-H
 
 - Proportionen verzerren, drehen, spiegeln (die Blattspitze zeigt immer nach oben rechts).
 - Farben außerhalb der Markenfarben; Verläufe, Schatten, Glow, Outlines, 3D.
-- Augen entfernen, vergrößern, anders platzieren oder durch andere Gesichtszüge ersetzen (Mimik gehört Milo, nicht dem Logo).
+- Gesicht, Trieb oder Wangen verändern, verschieben oder ergänzen. Andere Mimik gehört Milo, nicht dem Logo.
 - Mint-Bildmarke auf Mint- oder mittelgrünem Grund (Kontrast); auf unruhigen Bildern.
 - Wortmarke in einer Schrift nachbauen, sperren, fett/kursiv stellen, in Versalien setzen.
 - Elemente neu anordnen (z. B. Wortmarke links, Marke rechts; gestapelte Varianten sind nicht freigegeben).
@@ -217,30 +223,34 @@ Hinweise. Er ist **Funktion, keine Deko**: Wenn Milo erscheint, hat er etwas zu 
 
 ### Formensprache
 
-- **Silhouette = Bildmarke:** Kreis mit einer Blattecke oben rechts. Er darf sich leicht strecken, stauchen, neigen
-  (Squash & Stretch max. ±8 %), bleibt aber immer als diese Form erkennbar.
-- **Augen tragen die Emotion:** Pillenaugen in Ink. Ausdruck über Höhe, Rundung, Lidlinie (halb geschlossen, „Lächel-Augen“ ∩),
-  Blickrichtung, Abstand. **Kein dauerhafter Mund**; höchstens ein minimaler Strich/Bogen in happy/celebrating.
-- **Keine Gliedmaßen, keine Kleidung, keine Accessoires mit Realismus.** Erlaubt sind abstrakte Begleitelemente aus der
-  Markengrammatik: Ringsegment (Fortschritt), kleine Punkte/Pillen (Funken, „Z“ als Pillen), ein kleiner Blatt-Trieb.
+- **Silhouette = Bildmarke:** Kreis mit einer Blattecke oben rechts, darüber der Trieb mit zwei Blättern. Glanz
+  und Bauchschatten gehören dazu. Die Form bleibt in jeder Stimmung gleich, nur Gesicht und kleine
+  Begleitelemente ändern sich.
+- **Augen und Mund tragen die Emotion:** Pillenaugen in Ink mit Lichtpunkt oder Bögen. Der Mund ist in jeder
+  Stimmung da, als Bogen, offenes Lachen, Strich oder Punkt.
+- **Wangen:** rosa, bei freudigen Stimmungen und `encouraging`.
+- **Keine Gliedmaßen, keine Kleidung, keine Accessoires.** Erlaubt sind kleine flache Zeichen wie Funken,
+  Punkte, ein „z“, eine Flamme oder ein Häkchen.
 - **Leicht futuristisch:** präzise Geometrie, kein Chrome, kein Neon, keine Sci-Fi-Klischees.
-- **Farben:** Körper Mint, Augen Ink; Begleitelemente Mint oder die passende Makro-Farbe (z. B. Protein-Blau beim Protein-Ziel).
-  Muss in Light **und** Dark Mode funktionieren, ohne Farbwechsel des Körpers.
-- **Größen:** 16-32 px = statische Glyphe (entspricht der Bildmarke, keine Details) · 48-96 px = Inline-Coach ·
-  120-200 px = Leere Zustände, Onboarding, Meilensteine.
+- **Farben:** Körper Mint, Gesicht Ink. Begleitelemente nutzen die Tokens der App. Der Körper wechselt die Farbe
+  nicht zwischen Light und Dark Mode.
+- **Größen:** bis 32 px die vereinfachte Glyphe (nur Körper und Augen) · darüber die volle Figur, typisch 48-96 px
+  als Coach und 120-200 px in leeren Zuständen, Onboarding und Meilensteinen.
+- **Reaktionen:** Die antippbare Figur (`milo-buddy.tsx`) zeigt kurzzeitig weitere Gesichter, etwa Herzaugen,
+  Zwinkern oder Staunen.
 
 ### Die 8 Zustände (`MiloMood`)
 
-| Mood           | Ausdruck (Augen / Körper / Extras)                                                                           | Wann                                                 | Beispiel-Nudge                                                                  |
-| -------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `neutral`      | Pillenaugen offen, Blick leicht nach oben rechts; Körper ruhig; langsames Blinzeln                           | Standard, Begrüßung, leere Zustände                  | „Guten Morgen. Heute sind 2.100 kcal dein Ziel.“                                |
-| `happy`        | Augen als weiche Bögen (∩), Körper minimal gestreckt                                                         | kleines Ziel erreicht (Wasser), positive Bestätigung | „Wasserziel erreicht.“                                                          |
-| `celebrating`  | Bogen-Augen, Körper hüpft einmal (Stretch), 3-5 geometrische Funken (Punkte/Pillen in Mint + Makro-Farbe)    | seltene große Momente: Rekord-Serie, Zielgewicht     | „30 Tage in Folge geloggt. Das ist jetzt Routine!“                              |
-| `thinking`     | ein Auge leicht kleiner/zusammengekniffen, Blick zur Seite oben; Körper leicht geneigt; optional drei Punkte | Tipps, Analyse, Such-/Ladezustand, Fehlerscreen      | „Dir fehlen noch 38 g Protein. Skyr oder Linsen wären eine einfache Ergänzung.“ |
-| `sleepy`       | Augen halb geschlossen (flache Pillen), Körper leicht gesunken; kleine „Z“-Pillen                            | spät abends, lange Inaktivität, Nachtrag             | „Späte Mahlzeit? Ich trag sie gern noch für heute ein.“                         |
-| `encouraging`  | Augen offen und warm (leicht gerundete Unterkante), Blick zum Nutzer; Körper neigt sich nach vorn            | über/unter Ziel, Rückkehr nach Pause, Serie gerissen | „Morgen ist ein neuer Tag: dein Wochentrend passt.“                             |
-| `streak`       | entschlossene Augen (leicht flache Oberkante), zuversichtliches Lächeln                                      | Serien-Meilensteine (3, 7, 14, 30 …)                 | „7 Tage in Folge. Ich hab mitgezählt.“                                          |
-| `goal_reached` | Bogen-Augen, breites Lächeln, Funken                                                                         | Makro-/Tagesziel erreicht                            | „Protein-Ziel erreicht.“                                                        |
+| Mood           | Ausdruck (Augen, Mund, Extras)                        | Wann                                             | Beispiel-Nudge                                                                  |
+| -------------- | ----------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------- |
+| `neutral`      | Pillenaugen, kleines Lächeln                          | Standard, Begrüßung, leere Zustände              | „Guten Morgen. Heute sind 2.100 kcal dein Ziel.“                                |
+| `happy`        | Bogen-Augen (∩), Lächeln, Wangen                      | kleines Ziel erreicht (Wasser), Bestätigung      | „Wasserziel erreicht.“                                                          |
+| `celebrating`  | Bogen-Augen, offenes Lachen, Wangen, Stern und Punkte | seltene große Momente: Rekord-Serie, Zielgewicht | „30 Tage in Folge geloggt. Das ist jetzt Routine!“                              |
+| `thinking`     | versetzte Pillenaugen, gerader Mund, zwei Punkte      | Tipps, Analyse, Such-/Ladezustand, Fehlerscreen  | „Dir fehlen noch 38 g Protein. Skyr oder Linsen wären eine einfache Ergänzung.“ |
+| `sleepy`       | gesenkte Bögen, kleiner runder Mund, „z“              | spät abends, lange Inaktivität, Nachtrag         | „Späte Mahlzeit? Ich trag sie gern noch für heute ein.“                         |
+| `encouraging`  | Pillenaugen, Lächeln, Wangen, zwei kurze Striche      | über/unter Ziel, Rückkehr nach Pause             | „Morgen ist ein neuer Tag: dein Wochentrend passt.“                             |
+| `streak`       | Bogen-Augen, Lächeln, Wangen, Flamme                  | Serien-Meilensteine (3, 7, 14, 30 …)             | „7 Tage in Folge. Ich hab mitgezählt.“                                          |
+| `goal_reached` | Bogen-Augen, offenes Lachen, Wangen, Häkchen          | Makro-/Tagesziel erreicht                        | „Protein-Ziel erreicht.“                                                        |
 
 ### Verhaltensregeln
 
@@ -249,7 +259,7 @@ Hinweise. Er ist **Funktion, keine Deko**: Wenn Milo erscheint, hat er etwas zu 
 - Milo kommentiert **nie** Aussehen, Körper oder die Wahl eines Ziels, und bewertet nie Lebensmittel.
 - Kein Milo bei Routine-Bestätigungen (Eintrag gespeichert): dafür reicht ein Toast.
 - `celebrating` ist selten (Richtwert: < 1× pro Woche). Inflation zerstört den Effekt.
-- **Bewegung:** ruhig und kurz (Ease-out, 200-600 ms), Idle-Blinzeln alle 4-7 s, keine Dauerschleifen-Hüpfer.
+- **Bewegung:** ruhig. Im Leerlauf atmet Milo, blinzelt und bewegt den Trieb, ohne zu hüpfen.
   Bei `prefers-reduced-motion` nur statische Zustände (Stimmung bleibt über Augenform erkennbar).
 - **Barrierefreiheit:** Milo ist dekorativ, wenn die Nachricht daneben steht (`aria-hidden`); sonst deutschsprachiges
   `aria-label`, z. B. „Milo freut sich“.
