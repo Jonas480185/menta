@@ -5,7 +5,8 @@ sondern nach [SECURITY.md](SECURITY.md).
 
 ## Einrichten
 
-Voraussetzungen: Node.js ab 20.9 (CI nutzt 24) und pnpm in der Version aus `package.json`.
+Voraussetzungen: Node.js 24.15 oder neuer (auch 22.22.2+ und 26+, CI nutzt 24) und pnpm in der
+Version aus `package.json`.
 
 ```bash
 pnpm install
