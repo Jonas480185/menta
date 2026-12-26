@@ -11,16 +11,17 @@ Verbrauch aus Tagebuch und Gewicht schätzen lassen.
 [![CI](https://github.com/Jonas480185/menta/actions/workflows/ci.yml/badge.svg)](https://github.com/Jonas480185/menta/actions/workflows/ci.yml)
 [![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-1FC98E)](LICENSE)
 
-[Funktionen](#was-menta-kann) · [Technik](#drei-teile-genauer) · [Lokal starten](#lokal-starten) ·
-[Grenzen](#grenzen) · [Dokumentation](docs/README.md)
+[Funktionen](#was-menta-kann) · [Technik](#drei-teile-genauer) · [Weitere Funktionen](#weitere-funktionen) ·
+[Lokal starten](#lokal-starten) · [Grenzen](#grenzen) · [Dokumentation](docs/README.md)
 
 </div>
 
 - **[Verbrauch aus Tagebuch und Gewicht geschätzt](#1-verbrauch-schätzen)**, mit 90-%-Spanne. Geprüft in einer
   Simulation, nicht an Menschen.
 - **[Deutsche Texteingabe ohne Sprachmodell](#2-texteingabe-ohne-sprachmodell):** 68 von 70 Lebensmitteln
-  richtig im Fallkatalog des Repositorys, eine Obergrenze für freie Eingaben.
-- **[1701 Tests in Vitest und 5 Ende-zu-Ende-Tests](#qualität)** mit Playwright.
+  richtig im eigenen Fallkatalog, mit dem auch entwickelt wurde. Freie Eingaben treffen seltener.
+- **[Barcode-Scan auch ohne Browser-Erkennung](docs/entscheidungen/0007-wasm-scanner-und-csp.md)** per
+  WebAssembly, unter einer strengen Content Security Policy.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/hero-dark.webp">
@@ -55,6 +56,76 @@ Portion und Lebensmittel ändern, danach lässt sich alles mit einem Schritt rü
   </picture>
 </p>
 
+## Drei Teile genauer
+
+### 1. Verbrauch schätzen
+
+`Verbrauch = mittlere Aufnahme je Tag − Gewichtstrend × 7700 kcal/kg`
+
+Die Steigung des Gewichts kommt aus einer robusten Regression (Huber) über die einzelnen Wägungen, damit ein
+Tippfehler wenig verschiebt. Das Ergebnis ist ein 90-%-Intervall aus der Unsicherheit des Trends, der nicht
+eingetragenen Tage und der Energiedichte. Eine Schätzung gibt es erst ab 14 nutzbaren Tagen, 70 % Abdeckung
+und 6 Wägungen über mindestens 14 Tage. Ein neues Ziel wird nie unter der Untergrenze der
+[Kalorienberechnung](docs/architecture/calorie-engine.md) vorgeschlagen.
+
+Eine [Simulation im Test](src/domain/energy-balance/energy-balance.test.ts) prüft das an je 600 erfundenen
+Personen mit bekanntem Verbrauch. Sie wiegen sich an 80 % der Tage auf einer Waage mit 0,5 kg Rauschen, die
+Aufnahme streut um 250 kcal, und 12 % der Tage fehlen im Tagebuch.
+
+| Daten                              | Medianfehler | 90. Perzentil | Median-Spanne (±) | wahrer Wert in der Spanne |
+| ---------------------------------- | -----------: | ------------: | ----------------: | ------------------------: |
+| 42 Tage                            |      53 kcal |      130 kcal |          158 kcal |                      95 % |
+| 28 Tage                            |      92 kcal |      226 kcal |          264 kcal |                      95 % |
+| 21 Tage                            |     138 kcal |      348 kcal |          382 kcal |                      92 % |
+| 42 Tage, Waage mit 0,8 kg Rauschen |     102 kcal |      242 kcal |          254 kcal |                      92 % |
+
+Die simulierten Personen folgen genau dem Energiemodell des Schätzers (7700 kcal je kg). Die Tabelle prüft
+also den Umgang mit Rauschen und Lücken, nicht das Modell.
+[Weitere Szenarien](docs/architecture/energy-balance.md#simulation)
+
+**Grenze:** Die Zahlen gelten nur unter den Annahmen der Simulation, nicht für echte Personen. Wer dauerhaft
+zu wenig einträgt, bekommt einen zu niedrigen Verbrauch, und Wasserschwankungen zu Beginn einer Diät
+verzerren den Trend. [Herleitung](docs/architecture/energy-balance.md) ·
+[Entscheidung](docs/entscheidungen/0006-energiebilanz-spanne.md) ·
+[Code](src/domain/energy-balance/estimate.ts)
+
+### 2. Texteingabe ohne Sprachmodell
+
+Ein fester [Parser](src/domain/quick-entry/parse.ts) zerlegt den Satz in Menge, Einheit und Name. Die
+[Zuordnung](src/server/services/quick-entry) sucht zuerst in der eigenen Historie, dann in kuratierten
+Grundlebensmitteln, dann in der ganzen Datenbank. Angenommene Mengen und Varianten stehen an der Position,
+ohne sicheren Treffer bleibt sie offen. Gleiche Eingabe ergibt gleiches Ergebnis, es braucht keinen
+API-Schlüssel und kein Text verlässt den Server.
+
+Im [Fallkatalog des Repositorys](src/server/services/quick-entry/evaluation-cases.ts) (58 Eingaben) stimmt
+bei 68 von 70 Positionen das Lebensmittel, die übrigen zwei bleiben offen. Wo das Lebensmittel stimmt, stimmt
+auch die Menge (64 von 64). Der Katalog wurde beim Entwickeln benutzt, die Werte sind also eine Obergrenze.
+
+**Grenze:** Gerichte wie „Rührei aus 3 Eiern“ werden nicht verstanden, und Text ohne Trennzeichen gilt als
+eine Position. [Entscheidung](docs/entscheidungen/0005-texteingabe-ohne-llm.md) ·
+[Test](src/server/services/quick-entry/evaluation.test.ts)
+
+### 3. Feste Tageswerte und Lebensmittelsuche
+
+- **Nährwerte als Kopie.** Ein Tagebucheintrag speichert Name, Portion und Nährwerte zum Zeitpunkt der
+  Erfassung. Wird das Lebensmittel später bearbeitet oder gelöscht, bleibt der alte Tag stehen.
+  [Entscheidung](docs/entscheidungen/0001-naehrwert-snapshots.md) ·
+  [Test](src/server/services/logging/entry-integrity.test.ts)
+- **Eingefrorene Tagesziele.** Ein neues Ziel gilt ab heute, vergangene Tage behalten ihres.
+  [Entscheidung](docs/entscheidungen/0002-eingefrorene-tagesziele.md) ·
+  [Code](src/server/services/nutrition/targets.ts)
+- **Zweistufige Suche.** PostgreSQL sammelt mit Präfix, Volltext und Trigrammen (für Tippfehler) eine
+  begrenzte Zahl von Kandidaten, danach ordnet die App: eigene Historie, Grundlebensmittel, exakte Namen,
+  Rest. Mit 200.000 erzeugten Zeilen liegt der Median der SQL-Abfrage im
+  [Benchmark](scripts/db/bench-search.ts) meist unter 45 ms. Das sind typische Werte, keine Obergrenze:
+  Unter Last liegen einzelne Läufe auch über 100 ms (PGlite im Arbeitsspeicher, Apple M4,
+  [Einzelwerte](docs/architecture/database.md#7-benchmark)). Ein Server mit echtem PostgreSQL wurde nicht
+  gemessen.
+  [Entscheidung](docs/entscheidungen/0004-such-ranking.md) ·
+  [SQL](src/server/db/food-search-sql.ts)
+
+## Weitere Funktionen
+
 ### Passt noch und Barcode
 
 „Passt noch“ schlägt bis zu drei Lebensmittel oder Rezepte vor, die du ohnehin isst und die in das restliche
@@ -76,91 +147,20 @@ mit neuem Tagesziel. Der Wochenrückblick stellt sieben Tage auf eine Skala und 
   <img src="docs/media/auswertung-light.webp" width="100%" alt="Die Seite Verbrauch mit Schätzwert und Spanne neben dem Wochenrückblick">
 </picture>
 
-### Desktop und dunkler Modus
+<details>
+<summary>Die Seite Heute am Desktop</summary>
+<br>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/desktop-dark.webp">
   <img src="docs/media/desktop-light.webp" width="100%" alt="Die Seite Heute am Desktop mit Seitenleiste, Tagesband und Vorschlägen">
 </picture>
 
+</details>
+
 Dazu kommen Rezepte mit Nährwerten je Portion, eigene Lebensmittel und Favoriten, Kalorien- und Makroziele
 je Wochentag, Gewicht, Wasser, Aktivität und Schritte, Erfolge, ein Datenexport als JSON und das Löschen des
 Kontos. Milo, das Maskottchen, meldet sich mit kurzen Hinweisen aus festen Regeln.
-
-## Drei Teile genauer
-
-### 1. Verbrauch schätzen
-
-`Verbrauch = mittlere Aufnahme je Tag − Gewichtstrend × 7700 kcal/kg`
-
-Die Steigung des Gewichts kommt aus einer robusten Regression (Huber) über die einzelnen Wägungen, damit ein
-Tippfehler wenig verschiebt. Das Ergebnis ist ein 90-%-Intervall aus der Unsicherheit des Trends, der nicht
-eingetragenen Tage und der Energiedichte. Eine Schätzung gibt es erst ab 14 nutzbaren Tagen, 70 % Abdeckung
-und 6 Wägungen über mindestens 14 Tage. Ein neues Ziel wird nie unter der Untergrenze der
-[Kalorienberechnung](docs/architecture/calorie-engine.md) vorgeschlagen.
-
-Eine [Simulation im Test](src/domain/energy-balance/energy-balance.test.ts) prüft das an je 600 erfundenen
-Personen mit bekanntem Verbrauch:
-
-| Daten                    | Medianfehler | 90. Perzentil | wahrer Wert in der Spanne |
-| ------------------------ | -----------: | ------------: | ------------------------: |
-| 42 Tage                  |      53 kcal |      130 kcal |                      95 % |
-| 28 Tage                  |      92 kcal |      226 kcal |                      95 % |
-| 21 Tage                  |     138 kcal |      348 kcal |                      92 % |
-| Wiegen jeden dritten Tag |      64 kcal |      179 kcal |                      92 % |
-| Verrauschte Waage        |     102 kcal |      242 kcal |                      92 % |
-| 25 % fehlende Tage       |      59 kcal |      148 kcal |                      95 % |
-
-Die letzten drei Zeilen rechnen mit 42 Tagen. Die simulierten Personen folgen genau dem Energiemodell des
-Schätzers (7700 kcal je kg). Die Tabelle prüft also den Umgang mit Rauschen und Lücken, nicht das Modell.
-
-**Grenze:** Die Zahlen gelten nur unter den Annahmen der Simulation, nicht für echte Personen. Wer dauerhaft
-zu wenig einträgt, bekommt einen zu niedrigen Verbrauch, und Wasserschwankungen zu Beginn einer Diät
-verzerren den Trend. [Herleitung](docs/architecture/energy-balance.md) ·
-[Entscheidung](docs/entscheidungen/0006-energiebilanz-spanne.md) ·
-[Code](src/domain/energy-balance/estimate.ts)
-
-### 2. Texteingabe ohne Sprachmodell
-
-Ein fester [Parser](src/domain/quick-entry/parse.ts) zerlegt den Satz in Menge, Einheit und Name. Die
-[Zuordnung](src/server/services/quick-entry) sucht zuerst in der eigenen Historie, dann in kuratierten
-Grundlebensmitteln, dann in der ganzen Datenbank. Angenommene Mengen und Varianten stehen an der Position,
-ohne sicheren Treffer bleibt sie offen. Gleiche Eingabe ergibt gleiches Ergebnis, es braucht keinen
-API-Schlüssel und kein Text verlässt den Server.
-
-| Messung                                               | Lebensmittel richtig | Menge oder Portion richtig |
-| ----------------------------------------------------- | -------------------: | -------------------------: |
-| Fallkatalog im Repository, 58 Eingaben, 70 Positionen |              68 / 70 |        64 / 64<sup>1</sup> |
-| Einmalige Stichprobe, 30 neue Eingaben, 35 Positionen |              32 / 35 |        30 / 35<sup>2</sup> |
-
-<sup>1</sup> Gezählt nur, wo das Lebensmittel stimmt.
-<sup>2</sup> Positionen, bei denen Lebensmittel und Portion stimmen.
-
-Der Fallkatalog wurde beim Entwickeln benutzt, seine Werte sind eine Obergrenze. Die Stichprobe liegt näher am
-Alltag, ist aber klein und liegt nicht im Repository. Ihre Zahlen stammen aus dem ersten Lauf ohne
-Nachbessern. Die meisten Fehler daraus sind seitdem behoben, der Lauf wurde nicht wiederholt.
-
-**Grenze:** Gerichte wie „Rührei aus 3 Eiern“ werden nicht verstanden, und Text ohne Trennzeichen gilt als
-eine Position. [Entscheidung](docs/entscheidungen/0005-texteingabe-ohne-llm.md) ·
-[Test](src/server/services/quick-entry/evaluation.test.ts)
-
-### 3. Daten, die sich nicht nachträglich ändern, und eine Suche, die sie findet
-
-- **Nährwerte als Kopie.** Ein Tagebucheintrag speichert Name, Portion und Nährwerte zum Zeitpunkt der
-  Erfassung. Wird das Lebensmittel später bearbeitet oder gelöscht, bleibt der alte Tag stehen.
-  [Entscheidung](docs/entscheidungen/0001-naehrwert-snapshots.md) ·
-  [Test](src/server/services/logging/entry-integrity.test.ts)
-- **Eingefrorene Tagesziele.** Ein neues Ziel gilt ab heute, vergangene Tage behalten ihres.
-  [Entscheidung](docs/entscheidungen/0002-eingefrorene-tagesziele.md) ·
-  [Code](src/server/services/nutrition/targets.ts)
-- **Zweistufige Suche.** PostgreSQL sammelt mit Präfix, Volltext und Trigrammen (für Tippfehler) eine
-  begrenzte Zahl von Kandidaten, danach ordnet die App: eigene Historie, Grundlebensmittel, exakte Namen,
-  Rest. Mit 200.000 erzeugten Zeilen lag der Median der SQL-Abfrage bei allen acht Suchbegriffen des
-  [Benchmarks](scripts/db/bench-search.ts) unter 45 ms, das 95. Perzentil unter 80 ms (drei Läufe, PGlite im
-  Arbeitsspeicher, Apple M4 unter Last, [Einzelwerte](docs/architecture/database.md#7-benchmark)). Ein Server
-  mit echtem PostgreSQL wurde nicht gemessen.
-  [Entscheidung](docs/entscheidungen/0004-such-ranking.md) ·
-  [SQL](src/server/db/food-search-sql.ts)
 
 ## Lokal starten
 
@@ -181,18 +181,7 @@ Danach läuft die App unter [localhost:3000](http://localhost:3000). `pnpm db:se
 Lebensmittel und ein Demokonto mit zwölf Wochen Beispieldaten an: `demo@menta.app` mit dem Passwort
 `menta-demo-2026`. Die Daten liegen in `.data/pglite`.
 
-| Befehl          | Zweck                                                        |
-| --------------- | ------------------------------------------------------------ |
-| `pnpm check`    | Typprüfung, Lint, Tests und Produktionsbuild                 |
-| `pnpm test:e2e` | Playwright mit eigenem Server und temporärer Datenbank       |
-| `pnpm screens`  | alle Zustände der Oberfläche hell und dunkel als Screenshots |
-| `pnpm media`    | die Bilder dieser Seite neu erzeugen                         |
-| `pnpm db:reset` | lokale Datenbank löschen und neu anlegen                     |
-
-`test:e2e`, `screens` und `media` nutzen das installierte Google Chrome. Ohne Chrome:
-`pnpm exec playwright install chromium` und `PLAYWRIGHT_CHANNEL=chromium`. Für eine gehostete Instanz braucht
-es PostgreSQL ab Version 14 mit `pg_trgm` und `unaccent`, `DATABASE_URL` und `BETTER_AUTH_SECRET`. Alle
-Variablen stehen in [.env.example](.env.example).
+Weitere Befehle und die Hinweise zum Hosten stehen in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Aufbau
 
@@ -221,7 +210,7 @@ Die Schichtgrenzen werden per [ESLint-Regel](eslint.config.mjs) geprüft.
 
 Stand Dezember 2026, lokal gemessen:
 
-- **Tests:** 1701 Vitest-Tests in 118 Dateien, darunter Services und Constraints gegen eine echte
+- **Tests:** 1704 Vitest-Tests in 118 Dateien, darunter Services und Constraints gegen eine echte
   Postgres-Engine.
 - **Ende zu Ende:** 5 Playwright-Tests gegen den Produktionsbuild (Registrierung bis Erfassung,
   Barcode per Kamera und Foto, Tastaturfokus, abgelaufene Sitzung).

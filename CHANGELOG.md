@@ -24,6 +24,7 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
   abgefangen.
 - Das Onboarding übernimmt die Zeitzone des Browsers; im Profil lässt sie sich ändern.
 - Tagesband-Legenden und Segmente tragen Mahlzeitennummern statt Farbfeldern.
+- Gegessen, übrig und die Werte der Mahlzeiten werden gemeinsam gerundet und gehen auf.
 - Marken stehen in Suchtreffern im Titel, Grundlebensmittel weiter oben.
 - Die Demo meldet ohne Passwortprüfung an, legt für Crawler keine Sitzungen an und entfernt abgelaufene.
 - Voraussetzung ist Node.js 22.22.2, 24.15 oder 26 beziehungsweise neuer.

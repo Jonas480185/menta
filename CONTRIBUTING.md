@@ -17,6 +17,24 @@ pnpm dev
 Ohne `DATABASE_URL` läuft die Datenbank als PGlite in `.data/`. Vor `db:*`-Befehlen den Entwicklungsserver
 beenden, weil nur ein Prozess auf das Datenverzeichnis zugreifen darf.
 
+## Befehle
+
+| Befehl          | Zweck                                                        |
+| --------------- | ------------------------------------------------------------ |
+| `pnpm check`    | Typprüfung, Lint, Tests und Produktionsbuild                 |
+| `pnpm test:e2e` | Playwright mit eigenem Server und temporärer Datenbank       |
+| `pnpm screens`  | alle Zustände der Oberfläche hell und dunkel als Screenshots |
+| `pnpm media`    | die Bilder des README neu erzeugen                           |
+| `pnpm db:reset` | lokale Datenbank löschen und neu anlegen                     |
+
+`test:e2e`, `screens` und `media` nutzen das installierte Google Chrome. Ohne Chrome:
+`pnpm exec playwright install chromium` und `PLAYWRIGHT_CHANNEL=chromium`.
+
+## Hosten
+
+Für eine gehostete Instanz braucht es PostgreSQL ab Version 14 mit `pg_trgm` und `unaccent`,
+`DATABASE_URL` und `BETTER_AUTH_SECRET`. Alle Variablen stehen in [.env.example](.env.example).
+
 ## Vor dem Pull Request
 
 ```bash

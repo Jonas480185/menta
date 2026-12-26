@@ -109,6 +109,9 @@ werden zusammengefasst. Zu `ae`, `oe` und `ue` wird auch die Umlaut-Schreibweise
   `ORDER BY x DESC` passt.
 - `ORDER BY popularity + 0` in den Trigramm-Zweigen ist Absicht: Es erzwingt den GIN-Index, weil der Planer
   die Kosten von `<%` unterschätzt.
+- Anfragen aus mehreren Wörtern sortieren in allen Zweigen nach `popularity + 0`. Sonst lief der Planer je
+  nach `ANALYZE`-Stichprobe für „joghurt erdbeere“ den Beliebtheitsindex rückwärts durch (rund 109.000 statt
+  2.500 gelesene Seiten).
 - Bei sehr häufigen Begriffen erscheinen Komposita, die nicht damit beginnen, nur unter den 300
   beliebtesten Volltexttreffern. Weiteres Tippen findet sie.
 
@@ -116,25 +119,26 @@ werden zusammengefasst. Zu `ae`, `oe` und `ue` wird auch die Umlaut-Schreibweise
 
 `pnpm exec tsx scripts/db/bench-search.ts [--rows=200000] [--runs=20]`
 
-Gemessen am 26. Dezember 2026 mit PGlite 0.5.17 im Arbeitsspeicher auf einem Apple M4 mit 16 GB unter Last.
-Werte sind p50 / p95 in Millisekunden aus je 20 Wiederholungen, nur die SQL-Abfrage. Für 200.000 Zeilen steht
-die Spanne aus drei Läufen, für 1.000.000 Zeilen ein einzelner Lauf.
+Gemessen am 26. Dezember 2026 mit PGlite 0.5.17 im Arbeitsspeicher auf einem Apple M4 mit 16 GB. Werte sind
+p50 / p95 in Millisekunden aus je 20 Wiederholungen, nur die SQL-Abfrage. Für 200.000 Zeilen steht die Spanne
+aus vier Läufen, für 1.000.000 Zeilen ein einzelner Lauf.
 
 | Anfrage                          |    200.000 Zeilen | 1.000.000 Zeilen |
 | -------------------------------- | ----------------: | ---------------: |
-| haferflocken                     |     19–34 / 31–56 |          24 / 46 |
-| milch                            |        6–7 / 6–19 |           8 / 12 |
-| joghurt erdbeere                 |     26–27 / 41–46 |          21 / 26 |
-| hähnchenbr                       |     24–29 / 53–72 |         50 / 113 |
-| haferflokcen (Tippfehler)        |     30–40 / 43–69 |         78 / 161 |
-| mueller joghurt                  |     12–14 / 18–28 |          39 / 88 |
-| pastinake                        |      9–23 / 14–44 |        121 / 299 |
-| ha                               |        3–6 / 3–13 |           7 / 14 |
-| Barcode                          | unter 1 / unter 1 |          unter 1 |
-| zum Vergleich: `LIKE` ohne Index |   66–79 / 100–114 |        415 / 581 |
+| haferflocken                     |     15–18 / 18–20 |          25 / 54 |
+| milch                            |           5 / 5–6 |           8 / 11 |
+| joghurt erdbeere                 |     21–24 / 21–32 |          24 / 40 |
+| hähnchenbr                       |     15–20 / 17–22 |          49 / 74 |
+| haferflokcen (Tippfehler)        |     21–22 / 22–28 |         69 / 127 |
+| mueller joghurt                  |           10 / 10 |          31 / 49 |
+| pastinake                        |       7–13 / 7–15 |        106 / 220 |
+| ha                               |           3 / 3–4 |            3 / 4 |
+| Barcode                          | unter 1 / unter 1 |            1 / 3 |
+| zum Vergleich: `LIKE` ohne Index |     56–57 / 57–63 |        387 / 542 |
 
-Die Werte schwanken von Lauf zu Lauf deutlich und hängen an der Auslastung des Rechners. Bei einer Million
-Zeilen sind mittelhäufige Begriffe wie „pastinake“ und Tippfehler die bekannte Schwäche.
+Das sind typische Werte, keine Obergrenze: Bei 200.000 Zeilen liegt der Median meist unter 45 ms, unter Last
+liegen einzelne Läufe auch über 100 ms. Bei einer Million Zeilen sind mittelhäufige Begriffe wie „pastinake“
+und Tippfehler die bekannte Schwäche.
 
 Eine einstufige Abfrage (`ODER` über alle Bedingungen, dann sortieren) brauchte für „milch“ bei 200.000
 Zeilen 709 ms. Dieser Vergleichswert stammt vom September 2026 (PGlite 0.5.8), das Skript misst ihn nicht.
