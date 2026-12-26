@@ -43,6 +43,7 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 ### Entwicklung
 
 - `pnpm screens` rendert die Oberflächenzustände hell und dunkel als Screenshots.
+- `pnpm media` erzeugt die Bilder und die Animation im README aus der laufenden App.
 - Die End-to-End-Tests starten ihren eigenen Server und laufen in der CI, dazu Formatprüfung und
   Abhängigkeits-Audit.
 - Next.js 16.5.3, React 19.3.1, better-auth 1.7.32, Zod 4.6.7, pnpm 12.30.1; `date-fns` entfernt.

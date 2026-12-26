@@ -26,6 +26,10 @@ und kann sie ändern. Gespeichert wird in einer Transaktion, rückgängig machba
   mindestens 90 % richtige Lebensmittel, höchstens zwei falsche und 95 % richtige Mengen über einen festen
   Fallkatalog. Der Katalog wurde beim Entwickeln verwendet, die Werte sind daher eine Obergrenze für freie
   Eingaben.
+- Stichprobe mit unbekannten Eingaben (Dezember 2026, einmalig): 30 Sätze mit 35 Positionen, die nicht zum
+  Abstimmen dienten, gegen den vollen Bestand. Im ersten Lauf stimmte bei 32 Positionen das Lebensmittel,
+  bei 30 auch die Portion. Die meisten dieser Fehler sind seitdem behoben, deshalb taugen die Sätze nicht
+  mehr als unabhängiger Test. Sie liegen nicht im Repository.
 - Ungewöhnliche Formulierungen werden nicht verstanden und bleiben sichtbar offen.
 - Grenzen: 1.000 Zeichen und 25 Positionen je Eingabe.
 

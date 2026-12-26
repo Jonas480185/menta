@@ -5,81 +5,151 @@
   <img src="public/brand/menta-lockup-light.svg" alt="Menta" height="64">
 </picture>
 
-### Ernährung, Gewicht und Aktivität erfassen
+Ein deutschsprachiges Ernährungstagebuch als Web-App: Essen erfassen, Tagesbudget sehen und den eigenen
+Verbrauch aus Tagebuch und Gewicht schätzen lassen.
 
-Kalorien und Nährstoffe im Tagebuch festhalten.<br>
-Ziele festlegen und Veränderungen über mehrere Wochen auswerten.
-
-![Next.js](https://img.shields.io/badge/Next.js_16-000?logo=nextdotjs&logoColor=white)
-![React](https://img.shields.io/badge/React_19-149ECA?logo=react&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript_strict-3178C6?logo=typescript&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
-![Drizzle](https://img.shields.io/badge/Drizzle_ORM-C5F74F?logo=drizzle&logoColor=black)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_v4-06B6D4?logo=tailwindcss&logoColor=white)
 [![CI](https://github.com/Jonas480185/menta/actions/workflows/ci.yml/badge.svg)](https://github.com/Jonas480185/menta/actions/workflows/ci.yml)
 [![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-1FC98E)](LICENSE)
 
-[Lokal starten](#lokal-starten) · [Funktionen](#funktionen) · [Screenshots](#screenshots) · [Technischer Aufbau](#technischer-aufbau)
+[Funktionen](#was-menta-kann) · [Technik](#drei-teile-genauer) · [Lokal starten](#lokal-starten) ·
+[Grenzen](#grenzen) · [Dokumentation](docs/README.md)
 
 </div>
 
-<br>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/hero-dark.webp">
+  <img src="docs/media/hero-light.webp" width="100%" alt="Drei Ansichten auf dem Smartphone: die Prüfliste der Texteingabe, die Seite Heute mit dem Tagesband und das Tagebuch von gestern">
+</picture>
 
-![Menta: Ernährungstagebuch und Auswertungen auf dem Smartphone](docs/media/hero.png)
+## Was Menta kann
 
-## Überblick
+Alle Bilder zeigen die laufende App mit erfundenen Beispieldaten.
 
-Menta ist eine Web-App für ein Ernährungstagebuch. Lebensmittel lassen sich suchen, einer Mahlzeit zuordnen und mit der gegessenen Menge erfassen. Die App berechnet daraus Kalorien und Nährstoffe und zeigt sie zusammen mit den Tageszielen an. Zusätzlich können Gewicht, Wasser und Aktivitäten eingetragen werden.
+### Das Tagesband
 
-Die Auswertungen zeigen die Entwicklung über mehrere Wochen oder Monate. Ein geglätteter Gewichtstrend hilft dabei, Veränderungen über längere Zeit zu erkennen. Die Oberfläche ist auf Deutsch und bietet Ansichten für Smartphone und Desktop sowie einen hellen und einen dunklen Modus.
+Das Kalorienbudget eines Tages ist ein Balken. Jede Mahlzeit ist ein Abschnitt in der Reihenfolge des Tages,
+der Rest bleibt frei. Angerechnete Aktivität verlängert das Band, ein Überschuss läuft über die Zielmarke
+hinaus. Dieselbe Darstellung kehrt im Tagebuch, im Wochenrückblick und in der Vorschau vor dem Speichern
+wieder.
 
-**Die App lässt sich lokal mit Beispieldaten ausprobieren.** Eine eingebettete PostgreSQL-Datenbank speichert die Einträge; ein separater Datenbankserver ist für den lokalen Start nicht erforderlich.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/tagesband-dark.webp">
+  <img src="docs/media/tagesband-light.webp" width="100%" alt="Das Tagesband in sechs Zuständen: leer, zwei Mahlzeiten, mit Aktivität, fast ausgeschöpft, über dem Ziel und mit sechs Mahlzeiten">
+</picture>
 
-## Funktionen
+### Als Text eintragen
 
-| Bereich                      | Funktionen                                                                                                              |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| **Konto und Einrichtung**    | Registrierung, Anmeldung und schrittweise Einrichtung von Körperdaten und Zielen                                        |
-| **Ernährungstagebuch**       | Lebensmittel suchen, Mengen und Portionen erfassen, Mahlzeiten oder Tage kopieren und Einträge bearbeiten               |
-| **Lebensmittel und Rezepte** | Eigene Lebensmittel anlegen, Favoriten speichern und Nährwerte pro Rezeptportion berechnen                              |
-| **Barcode**                  | Produkte per Kamera suchen; unbekannte Produkte manuell anlegen                                                         |
-| **Ziele**                    | Kalorienziele berechnen oder manuell festlegen; Makros in Gramm oder Prozent einstellen und Ziele nach Wochentag wählen |
-| **Gewicht und Aktivität**    | Gewicht, Schritte, Aktivitäten und Wasser erfassen; den Gewichtstrend anzeigen                                          |
-| **Auswertungen**             | Kalorien, Protein, erfasste Tage und Zielerreichung über Zeiträume von sieben Tagen bis zu einem Jahr anzeigen          |
-| **Milo**                     | Hinweise zu den erfassten Werten, Serien von erfassten Tagen und freigeschaltete Erfolge anzeigen                       |
+„200 g Lachs, 150 g Reis und Brokkoli“ wird zu drei Positionen. Vor dem Speichern lassen sich Menge,
+Portion und Lebensmittel ändern, danach lässt sich alles mit einem Schritt rückgängig machen.
 
-Die lokale Lebensmitteldatenbank enthält rund 18.000 Einträge. Ergänzende Produktdaten und Barcodes können über Open Food Facts abgerufen werden. Zuletzt verwendete Lebensmittel, häufige Einträge und Favoriten erleichtern die erneute Auswahl.
+<p align="center">
+  <img src="docs/media/texteingabe.webp" width="320" alt="Animation: ein Satz wird auf der Seite Heute eingetippt, die erkannten Lebensmittel erscheinen als Liste, nach dem Speichern wächst das Tagesband">
+</p>
 
-## Screenshots
+### Passt noch und Barcode
 
-![Tagebuch, Suche, Portionseingabe, Auswertungen und Erfolge](docs/media/screens.png)
+„Passt noch“ schlägt bis zu drei Lebensmittel oder Rezepte vor, die du ohnehin isst und die in das restliche
+Budget passen. Der Barcode-Scan funktioniert auch in Browsern ohne eigene Barcode-Erkennung. Das Kamerabild
+im Screenshot ist gezeichnet, weil der Aufnahmebrowser keine Kamera hat.
 
-### Milo
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/passt-scan-dark.webp">
+  <img src="docs/media/passt-scan-light.webp" width="100%" alt="Die Vorschläge unter Passt noch und die Seite zum Scannen eines Barcodes">
+</picture>
 
-<table>
-<tr>
-<td width="52%"><img src="docs/media/milo.gif" alt="Milo reagiert auf Tippen, Doppeltippen, Gedrückthalten und Ziehen"></td>
-<td>
+### Verbrauch und Wochenrückblick
 
-Milo ist das Maskottchen der App. Er zeigt kurze Hinweise an, zum Beispiel zu einem erreichten Proteinziel oder einer fehlenden Mahlzeit. Die Hinweise entstehen aus festen Regeln und den erfassten Daten.
+Der Verbrauch wird aus dem eingetragenen Essen und dem Gewichtsverlauf geschätzt, mit Spanne und auf Wunsch
+mit neuem Tagesziel. Der Wochenrückblick stellt sieben Tage auf eine Skala und vergleicht mit der Vorwoche.
 
-Die Figur reagiert auf Tippen, Ziehen und Mausbewegungen. Sie lässt sich auch mit der Tastatur bedienen. Die Animationen berücksichtigen die Systemeinstellung für reduzierte Bewegung (`prefers-reduced-motion`).
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/auswertung-dark.webp">
+  <img src="docs/media/auswertung-light.webp" width="100%" alt="Die Seite Verbrauch mit Schätzwert und Spanne neben dem Wochenrückblick">
+</picture>
 
-</td>
-</tr>
-</table>
+### Desktop und dunkler Modus
 
-### Desktop
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/desktop-dark.webp">
+  <img src="docs/media/desktop-light.webp" width="100%" alt="Die Seite Heute am Desktop mit Seitenleiste, Tagesband und Vorschlägen">
+</picture>
 
-![Desktop-Ansicht im hellen und dunklen Modus](docs/media/desktop.png)
+<img src="docs/media/dunkel.webp" width="100%" alt="Heute, Rezepte und Fortschritt im dunklen Modus">
 
-### Dunkler Modus
+Dazu kommen Rezepte mit Nährwerten je Portion, eigene Lebensmittel und Favoriten, Kalorien- und Makroziele
+je Wochentag, Gewicht, Wasser, Aktivität und Schritte, Erfolge, ein Datenexport als JSON und das Löschen des
+Kontos. Milo, das Maskottchen, meldet sich mit kurzen Hinweisen aus festen Regeln.
 
-![Menta im dunklen Modus](docs/media/dark.png)
+## Drei Teile genauer
+
+### 1. Verbrauch schätzen
+
+`Verbrauch = mittlere Aufnahme je Tag − Gewichtstrend × 7700 kcal/kg`
+
+Die Steigung des Gewichts kommt aus einer robusten Regression (Huber) über die einzelnen Wägungen, damit ein
+Tippfehler wenig verschiebt. Das Ergebnis ist ein 90-%-Intervall aus der Unsicherheit des Trends, der nicht
+eingetragenen Tage und der Energiedichte. Eine Schätzung gibt es erst ab 14 nutzbaren Tagen, 70 % Abdeckung
+und 6 Wägungen über mindestens 14 Tage. Ein neues Ziel wird nie unter der Untergrenze der
+[Kalorienberechnung](docs/architecture/calorie-engine.md) vorgeschlagen.
+
+Eine [Simulation im Test](src/domain/energy-balance/energy-balance.test.ts) prüft das an je 600 erfundenen
+Personen mit bekanntem Verbrauch:
+
+| Daten                    | Medianfehler | 90. Perzentil | wahrer Wert in der Spanne |
+| ------------------------ | -----------: | ------------: | ------------------------: |
+| 42 Tage                  |      53 kcal |      130 kcal |                      95 % |
+| 28 Tage                  |      92 kcal |      226 kcal |                      95 % |
+| 21 Tage                  |     138 kcal |      348 kcal |                      92 % |
+| Wiegen jeden dritten Tag |      64 kcal |      179 kcal |                      92 % |
+
+**Grenze:** Die Zahlen gelten nur unter den Annahmen der Simulation, nicht für echte Personen. Wer dauerhaft
+zu wenig einträgt, bekommt einen zu niedrigen Verbrauch, und Wasserschwankungen zu Beginn einer Diät
+verzerren den Trend. [Herleitung](docs/architecture/energy-balance.md) ·
+[Entscheidung](docs/entscheidungen/0006-energiebilanz-spanne.md) ·
+[Code](src/domain/energy-balance/estimate.ts)
+
+### 2. Texteingabe ohne Sprachmodell
+
+Ein fester [Parser](src/domain/quick-entry/parse.ts) zerlegt den Satz in Menge, Einheit und Name. Die
+[Zuordnung](src/server/services/quick-entry) sucht zuerst in der eigenen Historie, dann in kuratierten
+Grundlebensmitteln, dann in der ganzen Datenbank. Angenommene Mengen und Varianten stehen an der Position,
+ohne sicheren Treffer bleibt sie offen. Gleiche Eingabe ergibt gleiches Ergebnis, es braucht keinen
+API-Schlüssel und kein Text verlässt den Server.
+
+| Messung                                               | Lebensmittel richtig | Menge oder Portion richtig |
+| ----------------------------------------------------- | -------------------: | -------------------------: |
+| Fallkatalog im Repository, 58 Eingaben, 70 Positionen |              68 / 70 |                    64 / 64 |
+| Einmalige Stichprobe, 30 neue Eingaben, 35 Positionen |              32 / 35 |                    30 / 35 |
+
+**Grenze:** Der Fallkatalog wurde beim Entwickeln benutzt, seine Werte sind eine Obergrenze. Die Stichprobe
+(erster Lauf, ohne Nachbessern) liegt näher am Alltag, ist aber klein, liegt nicht im Repository und wurde
+nach den folgenden Korrekturen nicht wiederholt. Gerichte wie „Rührei aus 3 Eiern“ werden nicht verstanden,
+und Text ohne Trennzeichen gilt als eine Position. In der ersten Tabellenzeile zählt die Menge nur dort, wo
+das Lebensmittel stimmt, in der zweiten zählen Positionen mit richtigem Lebensmittel und richtiger Portion.
+[Entscheidung](docs/entscheidungen/0005-texteingabe-ohne-llm.md) ·
+[Test](src/server/services/quick-entry/evaluation.test.ts)
+
+### 3. Daten, die sich nicht nachträglich ändern, und eine Suche, die sie findet
+
+- **Nährwerte als Kopie.** Ein Tagebucheintrag speichert Name, Portion und Nährwerte zum Zeitpunkt der
+  Erfassung. Wird das Lebensmittel später bearbeitet oder gelöscht, bleibt der alte Tag stehen.
+  [Entscheidung](docs/entscheidungen/0001-naehrwert-snapshots.md) ·
+  [Test](src/server/services/logging/entry-integrity.test.ts)
+- **Eingefrorene Tagesziele.** Ein neues Ziel gilt ab heute, vergangene Tage behalten ihres.
+  [Entscheidung](docs/entscheidungen/0002-eingefrorene-tagesziele.md) ·
+  [Code](src/server/services/nutrition/targets.ts)
+- **Zweistufige Suche.** PostgreSQL sammelt mit Präfix, Volltext und Trigrammen (für Tippfehler) eine
+  begrenzte Zahl von Kandidaten, danach ordnet die App: eigene Historie, Grundlebensmittel, exakte Namen,
+  Rest. Mit 200.000 erzeugten Zeilen lag der Median der SQL-Abfrage bei allen acht Suchbegriffen des
+  [Benchmarks](scripts/db/bench-search.ts) unter 25 ms, das 95. Perzentil unter 55 ms (PGlite im
+  Arbeitsspeicher, Apple-Laptop). Ein Server mit echtem PostgreSQL wurde nicht gemessen.
+  [Entscheidung](docs/entscheidungen/0004-such-ranking.md) ·
+  [SQL](src/server/db/food-search-sql.ts)
 
 ## Lokal starten
 
-Empfohlen: **Node.js 24 und pnpm**. Die CI verwendet Node.js 24. Die pnpm-Version ist in `package.json` festgelegt.
+Voraussetzungen: **Node.js 24** und **pnpm** (Version in `package.json`). Ein Datenbankserver ist nicht nötig,
+lokal läuft PostgreSQL eingebettet als [PGlite](https://pglite.dev).
 
 ```bash
 git clone https://github.com/Jonas480185/menta.git
@@ -90,99 +160,88 @@ pnpm db:seed
 pnpm dev
 ```
 
-Die App ist unter [localhost:3000](http://localhost:3000) erreichbar. `pnpm db:seed` führt die Migrationen aus und legt Lebensmittel sowie ein Demokonto mit drei Wochen Beispiel-Tagebuch an.
+Danach läuft die App unter [localhost:3000](http://localhost:3000). `pnpm db:seed` legt das Schema, die
+Lebensmittel und ein Demokonto mit zwölf Wochen Beispieldaten an: `demo@menta.app` mit dem Passwort
+`menta-demo-2026`. Die Daten liegen in `.data/pglite`.
 
-| Demo-Zugang | Wert              |
-| ----------- | ----------------- |
-| E-Mail      | `demo@menta.app`  |
-| Passwort    | `menta-demo-2026` |
+| Befehl          | Zweck                                                        |
+| --------------- | ------------------------------------------------------------ |
+| `pnpm check`    | Typprüfung, Lint, Tests und Produktionsbuild                 |
+| `pnpm test:e2e` | Playwright mit eigenem Server und temporärer Datenbank       |
+| `pnpm screens`  | alle Zustände der Oberfläche hell und dunkel als Screenshots |
+| `pnpm media`    | die Bilder dieser Seite neu erzeugen                         |
+| `pnpm db:reset` | lokale Datenbank löschen und neu anlegen                     |
 
-Die Beispielkonfiguration reicht für den lokalen Start. PGlite speichert die Daten in `.data/pglite`; Einträge bleiben nach einem Neustart erhalten. Für eine gehostete Instanz wird PostgreSQL ab Version 14 mit den Erweiterungen `pg_trgm` und `unaccent` benötigt. Die Verbindung wird über `DATABASE_URL` oder den Fallback `POSTGRES_URL` eingerichtet.
+`test:e2e`, `screens` und `media` nutzen das installierte Google Chrome. Ohne Chrome:
+`pnpm exec playwright install chromium` und `PLAYWRIGHT_CHANNEL=chromium`. Für eine gehostete Instanz braucht
+es PostgreSQL ab Version 14 mit `pg_trgm` und `unaccent`, `DATABASE_URL` und `BETTER_AUTH_SECRET`. Alle
+Variablen stehen in [.env.example](.env.example).
 
-| Befehl                      | Zweck                                                                                                     |
-| --------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `pnpm dev`                  | Entwicklungsserver starten                                                                                |
-| `pnpm build` · `pnpm start` | Anwendung bauen und starten                                                                               |
-| `pnpm check`                | Typprüfung, Lint, Vitest-Tests und Build ausführen                                                        |
-| `pnpm test:e2e`             | Playwright-Test mit eigenem Server und temporärer Datenbank ausführen                                     |
-| `pnpm screens`              | Alle Ansichten in Hell und Dunkel, mobil und am Desktop nach `.shots/` rendern (`--only today`, `--list`) |
-| `pnpm db:migrate`           | Datenbankschema aktualisieren                                                                             |
-| `pnpm db:seed`              | Lebensmittel und Beispieldaten anlegen                                                                    |
-| `pnpm db:reset`             | Lokale PGlite-Daten löschen und die Datenbank neu anlegen                                                 |
+## Aufbau
 
-<details>
-<summary><b>Umgebungsvariablen</b></summary>
+Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4, Drizzle ORM, better-auth, Zod.
 
-| Variable                          | Standardwert     | Beschreibung                                                                                                       |
-| --------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `DATABASE_URL`                    | leer             | `postgres://…` für echtes PostgreSQL, leer = PGlite                                                                |
-| `POSTGRES_URL`                    | leer             | Fallback für `DATABASE_URL` (setzt die Supabase-Integration auf Vercel)                                            |
-| `DATABASE_SSL_CA`                 | leer             | Root-Zertifikat des Postgres-Anbieters (PEM), aktiviert volle Zertifikatsprüfung, z. B. für Supabase               |
-| `PGLITE_DATA_DIR`                 | `./.data/pglite` | Datenverzeichnis für PGlite                                                                                        |
-| `BETTER_AUTH_SECRET`              | Dev-Fallback     | **In Produktion Pflicht**, ≥ 32 Zeichen (`openssl rand -base64 32`)                                                |
-| `BETTER_AUTH_URL`                 | leer             | Öffentliche URL der App                                                                                            |
-| `USDA_API_KEY`                    | `DEMO_KEY`       | USDA FoodData Central                                                                                              |
-| `OFF_USER_AGENT`                  | App-Name         | User-Agent für Open Food Facts                                                                                     |
-| `FOOD_EXTERNAL_PROVIDERS_ENABLED` | `true`           | `false` deaktiviert externe Lebensmittelabfragen; die Suche nutzt dann nur die lokale Datenbank                    |
-| `DEMO_MODE`                       | `false`          | `true` öffnet die App ohne Anmeldung im gemeinsamen Demo-Konto; Name, Passwort, Abmelden und Löschen sind gesperrt |
+```mermaid
+flowchart TD
+  UI["Seiten und Komponenten<br/>src/app, src/components"]
+  Actions["Server Actions und Route Handler<br/>Sitzung prüfen, mit Zod validieren"]
+  Services["Services<br/>src/server/services, immer je Nutzer"]
+  Domain["Fachlogik<br/>src/domain, ohne Framework und Datenbank"]
+  DB[("PostgreSQL oder PGlite<br/>Drizzle")]
+  Sources["Open Food Facts und USDA<br/>Import und Barcode-Abfrage"]
 
-</details>
-
-## Technischer Aufbau
-
-| Bereich         | Umsetzung                                                   |
-| --------------- | ----------------------------------------------------------- |
-| **Framework**   | Next.js 16 App Router, React 19, TypeScript im Strict-Modus |
-| **Datenbank**   | PostgreSQL und Drizzle ORM; lokal PGlite                    |
-| **Anmeldung**   | better-auth mit E-Mail und Passwort                         |
-| **Oberfläche**  | Tailwind CSS 4, Radix, Motion, Recharts und Lucide          |
-| **Validierung** | Zod und Prüfbedingungen in der Datenbank                    |
-| **Tests**       | Vitest, Testing Library und Playwright                      |
-
-### Architektur
-
-```text
-src/
-  domain/       Berechnungen für Nährwerte, Kalorienziele, Makros und Gewichtstrends
-  server/
-    db/         Datenbankschema, Migrationen und Suchabfragen
-    food/       Datenquellen, Normalisierung und Lebensmittelimport
-    services/   Funktionen zum Lesen und Ändern der Daten eines Nutzers
-  app/          Seiten, Server Components und Server Actions
-  components/   Gemeinsame UI-Komponenten und Komponenten für einzelne Funktionen
+  UI --> Actions --> Services --> DB
+  UI -->|Server Components lesen| Services
+  Services --> Domain
+  UI --> Domain
+  Sources --> Services
 ```
 
-- **Nährwerte im Tagebuch:** Ein Eintrag speichert die Nährwerte zum Zeitpunkt der Erfassung. Spätere Änderungen am Lebensmittel aktualisieren bestehende Tagebucheinträge nicht automatisch. Tagessummen werden aus den Einträgen berechnet.
-- **Tagesziele:** Ziele vergangener Tage bleiben gespeichert. Eine spätere Änderung des aktuellen Ziels verändert dadurch nicht die bisherige Auswertung.
-- **Lebensmitteldaten:** Open Food Facts liefert Markenprodukte und Barcodes, USDA FoodData Central generische Lebensmittel und Nährwerte. Hinzu kommen kuratierte deutsche Grundnahrungsmittel. Der Import vereinheitlicht die Daten, prüft Werte und behandelt doppelte Datensätze.
-- **Suche:** PostgreSQL-Volltextsuche, Trigram- und Präfix-Indizes unterstützen die Suche nach Namen, Marken und ähnlichen Schreibweisen. Messungen mit synthetischen Daten bis zu einer Million Einträgen sind in der [Datenbankdokumentation](docs/architecture/database.md) beschrieben. Sie wurden lokal mit PGlite durchgeführt.
-- **Datenintegrität:** Prüfbedingungen in der Datenbank begrenzen Mengen und Nährwerte auf zulässige Werte.
-- **Bedienung:** Die Oberfläche verwendet beschriftete Datenanzeigen, sichtbare Fokuszustände und Tastenkürzel. Tests prüfen ausgewählte Farbkontraste und Komponenten; die Details und bekannten Einschränkungen stehen im [Design-System](docs/design/design-system.md).
+Die Schichtgrenzen werden per [ESLint-Regel](eslint.config.mjs) geprüft.
+[Architektur](docs/ARCHITECTURE.md) · [alle Entscheidungen](docs/README.md#architekturentscheidungen)
 
-Weitere Dokumentation: [Architektur](docs/ARCHITECTURE.md) · [Lebensmitteldaten](docs/architecture/food-data-strategy.md) · [Kalorienberechnung](docs/architecture/calorie-engine.md) · [Makroberechnung](docs/architecture/macro-engine.md) · [Marke](docs/brand/identity.md).
+## Qualität
 
-## Tests und Sicherheit
+Stand Dezember 2026, lokal gemessen:
 
-Die [GitHub-Actions-Pipeline](.github/workflows/ci.yml) führt Typprüfung, Lint, Vitest-Tests und einen Produktionsbuild aus, in einem zweiten Job den Playwright-Test. Die Tests prüfen Berechnungen, UI-Komponenten und Datenbankzugriffe mit temporären PGlite-Datenbanken.
+- **Tests:** 1699 Vitest-Tests in 118 Dateien, darunter Services und Constraints gegen eine echte
+  Postgres-Engine.
+- **Ende zu Ende:** 5 Playwright-Tests gegen den Produktionsbuild (Registrierung bis Erfassung,
+  Barcode per Kamera und Foto, Tastaturfokus, abgelaufene Sitzung).
+- **Sichtprüfung:** `pnpm screens` rendert 155 Zustände, mobil und am Desktop, hell und dunkel.
+- **CI:** [Abhängigkeits-Audit, Format, Typen, Lint, Tests, Build und End-to-End](.github/workflows/ci.yml).
+  `pnpm audit --prod` meldet derzeit keine bekannten Lücken.
+- **Barrierefreiheit:** Die [Farbkontraste der Design-Tokens](src/components/theme/tokens.test.ts) werden
+  in beiden Themes gegen WCAG AA getestet, mit dokumentierten Ausnahmen für einzelne Datenfarben. Dazu
+  sichtbarer Fokus, beschriftete Diagramme und `prefers-reduced-motion`.
+- **Sicherheit:** Jede Abfrage persönlicher Daten ist an die Sitzung gebunden, Eingaben werden mit Zod
+  geprüft, die Content Security Policy arbeitet mit einer Nonce je Anfrage. [SECURITY.md](SECURITY.md)
 
-Ein separater [Playwright-Test](e2e/core-flow.spec.ts) prüft Registrierung, Einrichtung, Lebensmittelsuche, Erfassung, Mengenänderung und Speicherung nach dem Neuladen. Er wird mit `pnpm test:e2e` ausgeführt, baut die Anwendung selbst und legt dafür eine temporäre Datenbank an. Lokal nutzt er das installierte Google Chrome; mit `PLAYWRIGHT_CHANNEL=chromium` den Browser aus `playwright install chromium`.
+## Grenzen
 
-Zugriffe auf persönliche Daten werden serverseitig anhand der Sitzung und des jeweiligen Nutzers geprüft. Eingaben werden validiert, SQL-Abfragen verwenden Parameter. better-auth übernimmt Passwort-Hashing, Sitzungscookies und Rate-Limiting. Das Löschen eines Kontos erfordert das Passwort.
-
-Eine Content Security Policy mit einer Nonce pro Anfrage und weitere HTTP-Header beschränken unter anderem eingebettete Inhalte und Skripte. Hinweise zum vertraulichen Melden von Sicherheitslücken: [SECURITY.md](SECURITY.md).
-
-## Projektstand
-
-Passwort-Reset und E-Mail-Verifizierung sind noch nicht umgesetzt. Die Schnittstelle für externe Aktivitätsanbieter ist vorbereitet; eine Verbindung zu Wearables besteht derzeit nicht.
-
-Der Kamera-Scan nutzt die Browserfunktion `BarcodeDetector`. Fehlt sie (zum Beispiel auf dem iPhone oder in Firefox), lädt die Scan-Seite einen ZXing-Decoder als WebAssembly vom eigenen Server ([barcode-detector](https://github.com/Sec-ant/barcode-detector), MIT). Die Content Security Policy erlaubt dafür `'wasm-unsafe-eval'`. Ohne Kamera lässt sich ein Foto auswählen oder der Barcode eingeben. Die Kalorien- und Aktivitätsberechnungen liefern Schätzwerte; die verwendeten Formeln und Annahmen sind in der technischen Dokumentation beschrieben.
+- Kein Zurücksetzen des Passworts und keine Bestätigung der E-Mail-Adresse.
+- Keine Anbindung von Wearables und kein Offline-Betrieb.
+- Die Oberfläche gibt es nur auf Deutsch.
+- Nicht mit einem Screenreader und nicht auf einem echten iPhone oder in Firefox getestet. Der Scan wurde in
+  Chrome mit simulierter Kamera und erzeugten Bildern geprüft.
+- Die CSP erlaubt `'wasm-unsafe-eval'` für den Barcode-Decoder
+  ([Begründung](docs/entscheidungen/0007-wasm-scanner-und-csp.md)).
+- Alle Kalorien- und Verbrauchswerte sind Schätzungen und keine medizinische Beratung.
 
 ## Datenquellen und Lizenzen
 
-- Menta: Quellcode unter der [MIT-Lizenz](LICENSE).
-- [Open Food Facts](https://world.openfoodfacts.org): Lebensmitteldaten unter ODbL; die Quellenangabe wird in der App angezeigt.
-- [USDA FoodData Central](https://fdc.nal.usda.gov): Daten im Public Domain / unter CC0.
-- [Nunito](https://fonts.google.com/specimen/Nunito): Schrift unter der SIL Open Font License.
+Der mitgelieferte Bestand umfasst 17.986 Lebensmittel:
+
+| Quelle                                                   | Einträge | Lizenz                              |
+| -------------------------------------------------------- | -------: | ----------------------------------- |
+| [Open Food Facts](https://world.openfoodfacts.org)       |    9.311 | ODbL 1.0, in der App genannt        |
+| [USDA FoodData Central](https://fdc.nal.usda.gov)        |    8.229 | CC0 1.0                             |
+| kuratierte deutsche Grundnahrungsmittel (Werte aus USDA) |      446 | CC0 1.0 und eigene Zusammenstellung |
+
+Der Barcode-Decoder basiert auf ZXing-C++ (Apache-2.0), eingebunden über `zxing-wasm` und
+`barcode-detector` (beide MIT): [Hinweise zu Software von Dritten](THIRD-PARTY-NOTICES.md). Die Schriften
+Inter und Nunito stehen unter der SIL Open Font License. Der Quellcode von Menta steht unter der
+[MIT-Lizenz](LICENSE).
 
 ---
 
