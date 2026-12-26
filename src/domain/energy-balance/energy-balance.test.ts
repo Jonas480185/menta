@@ -102,15 +102,37 @@ describe("expenditure estimate on simulated people", () => {
     expect(s.p90Error).toBeLessThan(260);
   });
 
-  it.each([
-    ["six weeks, daily weighing", {}],
+  const scenarios: [string, SimOptions][] = [
+    ["six weeks", {}],
     ["four weeks", { days: 28 }],
+    ["three weeks", { days: 21 }],
     ["weighing every third day", { weighShare: 0.33 }],
     ["a noisy scale with strong water drift", { noiseKg: 0.8, rho: 0.6 }],
     ["many missing days", { missingShare: 0.25 }],
-  ] satisfies [string, SimOptions][])("its 90 %% range holds the truth: %s", (_, options) => {
-    const s = study(600, options);
-    expect(s.coverage).toBeGreaterThanOrEqual(0.84);
+  ];
+
+  it.each(scenarios)("its 90 %% range holds the truth: %s", (_, options) => {
+    expect(study(600, options).coverage).toBeGreaterThanOrEqual(0.84);
+  });
+
+  // The figures quoted in the README and in docs/architecture/energy-balance.md. A change to the
+  // estimator that moves them fails here, so the documents are updated with it.
+  it("reproduces the published figures", () => {
+    const rows = scenarios.map(([name, options]) => {
+      const s = study(600, options);
+      const kcal = (value: number) => Math.round(value);
+      return `${name}: median ${kcal(s.medianError)}, p90 ${kcal(s.p90Error)}, range ±${kcal(s.medianHalfWidth)}, covered ${Math.round(s.coverage * 100)} %`;
+    });
+    expect(rows).toMatchInlineSnapshot(`
+      [
+        "six weeks: median 53, p90 130, range ±158, covered 95 %",
+        "four weeks: median 92, p90 226, range ±264, covered 95 %",
+        "three weeks: median 138, p90 348, range ±382, covered 92 %",
+        "weighing every third day: median 64, p90 179, range ±200, covered 92 %",
+        "a noisy scale with strong water drift: median 102, p90 242, range ±254, covered 92 %",
+        "many missing days: median 59, p90 148, range ±164, covered 95 %",
+      ]
+    `);
   });
 
   it("is not uselessly wide", () => {
