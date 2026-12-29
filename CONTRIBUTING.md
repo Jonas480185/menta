@@ -24,7 +24,7 @@ beenden, weil nur ein Prozess auf das Datenverzeichnis zugreifen darf.
 | `pnpm check`    | Typprüfung, Lint, Tests und Produktionsbuild                 |
 | `pnpm test:e2e` | Playwright mit eigenem Server und temporärer Datenbank       |
 | `pnpm screens`  | alle Zustände der Oberfläche hell und dunkel als Screenshots |
-| `pnpm media`    | die Bilder des README neu erzeugen                           |
+| `pnpm media`    | die Bilder des README neu erzeugen, braucht Blender 5        |
 | `pnpm db:reset` | lokale Datenbank löschen und neu anlegen                     |
 
 `test:e2e`, `screens` und `media` nutzen das installierte Google Chrome. Ohne Chrome:
@@ -48,7 +48,7 @@ pnpm test:e2e    # bei Änderungen an Anmeldung, Eintragen oder Scanner
 - Schichten und Konventionen: [docs/architecture/technical.md](docs/architecture/technical.md).
 - Fachlogik gehört nach `src/domain` und bekommt Unit-Tests; siehe
   [Teststrategie](docs/architecture/testing.md).
-- Commits klein halten, Nachrichten auf Englisch nach Conventional Commits (`fix(search): …`).
+- Commits klein halten, Nachrichten auf Englisch in wenigen Worten (`Fix band rounding`).
 - Kommentare im Code auf Englisch, sie erklären das Warum.
 - Texte in der Oberfläche auf Deutsch nach [Stimme und Ton](docs/brand/voice-and-tone.md).
 - UI mit den vorhandenen Tokens und Komponenten ([Design-System](docs/design/design-system.md)), geprüft in
