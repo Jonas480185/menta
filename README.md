@@ -42,8 +42,8 @@ und nennt immer die Spanne dazu. Der Wochenrückblick legt sieben Tage übereina
 
 <img src="docs/media/desktop.webp" width="100%" alt="Menta im dunklen Design auf einem Laptop und einem Smartphone.">
 
-**Der ganze Tag auf einer Seite.** Am Laptop stehen Balken, Mahlzeiten und Vorschläge nebeneinander, hell oder
-dunkel. Außerdem dabei: Vorschläge, was noch ins Budget passt, Rezepte mit Nährwerten je Portion, eigene Lebensmittel,
+**Den ganzen Tag an deiner Seite.** Unterwegs auf dem Handy, zu Hause am Laptop, hell oder dunkel. Am Laptop stehen
+Balken, Mahlzeiten und Vorschläge nebeneinander. Außerdem dabei: Vorschläge, was noch ins Budget passt, Rezepte mit Nährwerten je Portion, eigene Lebensmittel,
 Ziele je Wochentag, Gewicht, Wasser, Aktivität, Erfolge und ein Export aller Daten.
 
 <sub>Die Displays zeigen echte Screenshots der laufenden App mit erfundenen Beispieldaten. Geräte, Packung und

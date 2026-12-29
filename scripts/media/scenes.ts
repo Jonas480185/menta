@@ -146,7 +146,7 @@ export const SCENES: Scene[] = [
       desktop: { user: "demo", theme: "dark", path: "/today", device: "desktop" },
       "today-dark": { user: "demo", theme: "dark", path: "/today" },
     },
-    headline: { text: "Der ganze Tag<br>auf einer Seite.", on: "dark", size: 43 },
+    headline: { text: "Den ganzen Tag<br>an deiner Seite.", on: "dark", size: 43 },
   },
 ];
 
